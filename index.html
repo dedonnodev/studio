@@ -1191,6 +1191,15 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <p>Vince la più grande (caso 1: le foglie; caso 3: la radice). Se pareggiano (caso 2), ogni livello costa uguale e paghi un fattore <var>lg n</var> in più per il numero di livelli.</p>
 <p>🔹 Nel caso 3 c'è una condizione in più, la <b>regolarità</b>: <var>af(n/b) ≤</var> cf(n) con <var>c &lt; 1</var>. A sinistra c'è il lavoro di tutti i figli della radice insieme (a sottoproblemi, ognuno costa <var>f(n/b)</var>); a destra quello della radice. Vuol dire: i figli insieme lavorano meno del padre, di un fattore fisso <var>c</var>. Allora scendendo l'albero il costo dei livelli cala come una serie geometrica, e il totale è dominato dalla radice: <var>Θ(f(n))</var>.</p>
 <p>Attenzione: nei casi 1 e 3 "vincere" deve essere netto: almeno di un fattore <var>n<sup>ε</sup></var> (<b>polinomialmente</b>). Vincere solo di un fattore <var>lg n</var> non basta: lì il teorema tace.</p>
+<p><b>Come si decide, in pratica: il test del rapporto.</b> Prima calcola <var>log<sub>b</sub> a</var> (es. <var>log<sub>2</sub> 8 = 3</var>, perché <var>2³ = 8</var>); poi fai il rapporto <var>f(n) / n<sup>log<sub>b</sub> a</sup></var> e guarda cosa resta.</p>
+<div class="scroll"><table>
+<tr><th>Il rapporto è…</th><th>Esempio</th><th>Caso</th></tr>
+<tr><td>una potenza con esponente negativo</td><td><var>n / n³ = n<sup>−2</sup></var></td><td>1 (con <var>ε = 2</var>)</td></tr>
+<tr><td>una costante</td><td><var>n / n = 1</var></td><td>2</td></tr>
+<tr><td>una potenza con esponente positivo, anche piccolo, eventualmente per un <var>lg n</var></td><td><var>n² lg n / n<sup>1,5</sup> = n<sup>0,5</sup> lg n</var></td><td>3 (poi controlla la regolarità)</td></tr>
+<tr><td>solo un logaritmo, es. <var>lg n</var> o <var>1/lg n</var></td><td><var>n lg n / n = lg n</var></td><td>nessuno: il teorema tace</td></tr>
+</table></div>
+<p>Perché il <var>lg n</var> da solo non basta: cresce più lentamente di qualsiasi <var>n<sup>ε</sup></var> con <var>ε &gt; 0</var>, anche <var>n<sup>0,01</sup></var>. Invece moltiplicare una potenza <var>n<sup>ε</sup></var> per <var>lg n</var> non la abbassa, perché <var>lg n ≥ 1</var> per <var>n ≥ 2</var>: resta polinomialmente grande. (Calcolato, non dal libro.)</p>
 </div>
 <div class="lett-book">
 <p class="lett-kicker">📖 Teorema 4.1 (Teorema dell'esperto) <span class="pg">pp. 79–80</span></p>
@@ -1228,6 +1237,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <p>🔹 (e) «[…] abbiamo <var>a = 3</var>, <var>b = 4</var>, f(n) <var>= n lg n</var> e <var>n<sup>log<sub>b</sub> a</sup> = n<sup>log<sub>4</sub> 3</sup> = O(n<sup>0,793</sup>)</var>. Poiché f(n) <var>= Ω(n<sup>log<sub>4</sub> 3+ε</sup>)</var>, dove <var>ε ≈ 0.2</var>, si applica il caso 3 se riusciamo a dimostrare che f(n) soddisfa la condizione di regolarità. Per <var>n</var> sufficientemente grande, <var>af(n/b) = 3(n/4) lg(n/4) ≤ (3/4)n lg n =</var> cf(n) per <var>c = 3/4</var>. Di conseguenza, per il caso 3, la soluzione della ricorrenza è T(n) <var>= Θ(n lg n)</var>.» <span class="pg">p. 80</span></p>
 </div>
 <p class="note">🔹 Perché <var>3(n/4) lg(n/4) ≤ (3/4) n lg n</var>? Perché <var>lg(n/4) = lg n − 2 &lt; lg n</var>. (Calcolato, non dal libro.)</p>
+<p class="note">🔹 All'orale <var>ε</var> va detto come un valore preciso, non "circa": <var>log<sub>4</sub> 3 ≈ 0,7925</var>, quindi va bene <var>ε = 0,2</var> (o qualunque <var>0 &lt; ε ≤ 0,2</var>). Infatti <var>log<sub>4</sub> 3 + 0,2 &lt; 1</var>, quindi per <var>n ≥ 2</var>: <var>n lg n ≥ n ≥ n<sup>log<sub>4</sub> 3 + 0,2</sup></var>. (Calcolato, non dal libro.)</p>
 <p>Il risultato (d) coincide con quello dell'albero di ricorsione: stessa risposta per due strade diverse.</p>
 </details>
 </div>

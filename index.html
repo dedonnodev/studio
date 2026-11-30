@@ -2581,10 +2581,10 @@ R
 
 <!-- Lettura: Blocco 6a, hashing (indirizzamento diretto, concatenamento, funzioni hash). Fonte: Cormen 3ª ed. it., cap. 11, pp. 209–219. BOZZA dall'OCR: le citazioni sono confrontate con l'OCR e con l'estratto, NON ancora con le immagini delle pagine (manca pdftoppm nella devShell). Formato: vedi AGENTS.md in questa cartella. Iniettata da build_docs.py -->
 <details class="block lett" id="lettura-6a">
-<summary><h3>Blocco 6a · Hashing: la tavola che calcola dove guardare</h3><span class="sec">Cormen pp. 209–219 · nucleo ⭐ ≈ 1 h 50 di studio · 🔹 ≈ 7'</span></summary>
+<summary><h3>Blocco <span class="mono">6a</span> · Hashing: la tavola che calcola dove guardare</h3><span class="sec">Cormen pp. 209–219 · nucleo ⭐ ≈ 1 h 50 di studio · 🔹 ≈ 7'</span></summary>
 <div class="lett-body">
 
-<p class="note">Due passate. Alla prima leggi solo il nucleo ⭐ e salti le parti che cominciano con 🔹. Alla fine del 🍅 1 trovi tre domande ✍️ da fare senza guardare. ✂️ Fuori dal 20% (puoi saltare): gli esercizi, il calcolo con le parole di <var>w</var> bit del metodo della moltiplicazione (Figura 11.4), le dimostrazioni dei Teoremi 11.3 e 11.5 e del Corollario 11.4, la costruzione di una classe universale, l'hashing perfetto (11.5). L'indirizzamento aperto (11.4) è il blocco 6b.</p>
+<p class="note">Due passate. Alla prima leggi solo il nucleo ⭐ e salti le parti che cominciano con 🔹. Alla fine del 🍅 1 trovi tre domande ✍️ da fare senza guardare. ✂️ Fuori dal 20% (puoi saltare): gli esercizi, il calcolo con le parole di <var>w</var> bit del metodo della moltiplicazione (Figura 11.4), le dimostrazioni dei Teoremi 11.3 e 11.5 e del Corollario 11.4, la costruzione di una classe universale, l'hashing perfetto (11.5). L'indirizzamento aperto (11.4) è il blocco <span class="mono">6b</span>.</p>
 <p class="note">⚠️ Lezione in bozza: i 📖 sono ricopiati dall'OCR del capitolo e non sono ancora stati confrontati con le immagini delle pagine. Enunciati e pseudocodice sono stati confrontati anche con l'estratto del libro.</p>
 
 <!-- ================= 🍅 1 ================= -->
@@ -2624,7 +2624,7 @@ DIRECT-ADDRESS-DELETE(T, x)
 <div class="lett-intuit">
 <p class="lett-kicker">💡 L'idea</p>
 <p>Gli armadietti sono pochi, <var>m</var>, e le chiavi possibili sono tantissime. Una regola fissa, la <b>funzione hash</b> <var>h</var>, dice a ogni chiave in quale armadietto andare: l'elemento di chiave <var>k</var> sta nella cella <var>h(k)</var>, che si chiama <b>valore hash</b> di <var>k</var>. La regola è <b>deterministica</b>: la stessa chiave va sempre nella stessa cella, altrimenti non la ritroveresti. Lo spazio scende da <var>Θ(|U|)</var> a <var>Θ(|K|)</var>, se prendi un numero di celle <var>m</var> proporzionale a <var>|K|</var>.</p>
-<p>Il prezzo: le chiavi possibili sono più delle celle, quindi prima o poi due chiavi finiscono nella stessa cella. È una <b>collisione</b>, e non si può evitare: si può solo gestire. I modi sono due: il concatenamento (qui sotto) e l'indirizzamento aperto (blocco 6b).</p>
+<p>Il prezzo: le chiavi possibili sono più delle celle, quindi prima o poi due chiavi finiscono nella stessa cella. È una <b>collisione</b>, e non si può evitare: si può solo gestire. I modi sono due: il concatenamento (qui sotto) e l'indirizzamento aperto (blocco <span class="mono">6b</span>).</p>
 </div>
 <div class="lett-book">
 <p class="lett-kicker">📖 Il libro dice <span class="pg">pp. 211–212</span></p>
@@ -2889,7 +2889,7 @@ T[8]  17</pre>
     <section id="calendario" class="view" hidden>
       <div class="view-head">
         <h1>Calendario</h1>
-        <p>Colloquio: obiettivo <b>martedì 15 dicembre</b> (finestra 14–16, data da fissare col docente entro il 30/11). Il calendario dice dove dovresti essere: le lezioni sono una coda, un giorno saltato lo assorbono il 10/12 e i tagli del piano.</p>
+        <p>Colloquio: obiettivo <b>martedì 15 dicembre</b> (finestra 14–16, data da fissare col docente entro il 4/12). Il calendario dice dove dovresti essere: le lezioni sono una coda, un giorno saltato lo assorbono il 10/12 e i tagli del piano.</p>
       </div>
       <div><button type="button" class="btn" id="show-past" hidden></button></div>
       <div id="cal"></div>
@@ -2967,11 +2967,11 @@ const CAL = [
     ["2026-11-27","Ripartenza: Blocco 0-1, 🍅 1 (Θ/O/Ω, insertion sort) e inizio del 🍅 2 (divide et impera, {MERGE}). Oggi niente riscaldamento: si parte e basta","nuovo"],
     ["2026-11-28","Merge sort: fine del 🍅 2 (invariante di {MERGE}), 🍅 3 (ricorrenza, albero, esperto) e 🍓 scheda. Prima di cominciare scrivi i tre piani se-allora nel tracker. Scrivi al docente per la data","nuovo"],
     ["2026-11-29","Heapsort, parte 1: Blocco 2, 🍅 1–2 (heap, {MAX-HEAPIFY}, {BUILD-MAX-HEAP} in O(n))","nuovo"],
-    ["2026-11-30","Heapsort e Quicksort: Blocco 2, 🍅 3 + 🍓 (heapsort, code di priorità, scheda), poi Blocco 3, 🍅 1 ({PARTITION}, invariante). Ultimo giorno per fissare la data col docente","nuovo"],
+    ["2026-11-30","Heapsort e Quicksort: Blocco 2, 🍅 3 + 🍓 (heapsort, code di priorità, scheda), poi Blocco 3, 🍅 1 ({PARTITION}, invariante)","nuovo"],
     ["2026-12-01","Quicksort: Blocco 3, 🍅 2–3 + 🍓 (caso peggiore e migliore, 9 a 1, randomizzato, tempo atteso, scheda). Controllo A: blocchi 0-1, 2, 3 finiti","nuovo"],
     ["2026-12-02","Limite inferiore e counting sort: Blocco 4, 🍅 1–2 (albero di decisione, Teorema 8.1, counting sort). La scheda è il riscaldamento di domani","nuovo"],
     ["2026-12-03","Strutture elementari: Blocco 5, 🍅 1–2 (stack, code, liste, puntatori con array, alberi radicati). Più 🎤 mini-orale di 10 minuti sui blocchi 0-1, 2, 3","nuovo"],
-    ["2026-12-04","Hashing, parte 1 (pp. 209–220): indirizzamento diretto, concatenamento, fattore di carico, Teorema 11.1","nuovo"],
+    ["2026-12-04","Hashing, parte 1 (pp. 209–220): indirizzamento diretto, concatenamento, fattore di carico, Teorema 11.1. Ultimo giorno per fissare la data col docente","nuovo"],
     ["2026-12-05","Hashing, parti 1 e 2: Teorema 11.2 e funzioni hash, scheda; poi indirizzamento aperto, le tre ispezioni, DELETED","nuovo"],
     ["2026-12-06","Hashing, parte 2 e inizio BST: Teoremi 11.6 e 11.8, Corollario 11.7, scheda; poi proprietà del BST, visita simmetrica, Teorema 12.1. Più 🎤 mini-orale sui blocchi 4, 5, 6a. Controllo B: blocco 6b finito","nuovo"],
     ["2026-12-07","BST (pp. 237–248): ricerca, minimo e massimo, successore, inserimento, {TRANSPLANT} e {TREE-DELETE}, scheda","nuovo"],

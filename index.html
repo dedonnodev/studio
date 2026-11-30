@@ -2578,6 +2578,282 @@ R
 <p>Poi riapri e confronta con la lezione (box 📖, 💡, 🗣️ e soluzioni 🔮): ogni cosa che manca o è sbagliata la segni in rosso. Mandami il foglio (anche una foto) in un unico messaggio: quello che non ricordi va nell'error log e torna nel riscaldamento di domani.</p>
 </div>
 </details>
+
+<!-- Lettura: Blocco 6a, hashing (indirizzamento diretto, concatenamento, funzioni hash). Fonte: Cormen 3ª ed. it., cap. 11, pp. 209–219. BOZZA dall'OCR: le citazioni sono confrontate con l'OCR e con l'estratto, NON ancora con le immagini delle pagine (manca pdftoppm nella devShell). Formato: vedi AGENTS.md in questa cartella. Iniettata da build_docs.py -->
+<details class="block lett" id="lettura-6a">
+<summary><h3>Blocco 6a · Hashing: la tavola che calcola dove guardare</h3><span class="sec">Cormen pp. 209–219 · nucleo ⭐ ≈ 1 h 50 di studio · 🔹 ≈ 7'</span></summary>
+<div class="lett-body">
+
+<p class="note">Due passate. Alla prima leggi solo il nucleo ⭐ e salti le parti che cominciano con 🔹. Alla fine del 🍅 1 trovi tre domande ✍️ da fare senza guardare. ✂️ Fuori dal 20% (puoi saltare): gli esercizi, il calcolo con le parole di <var>w</var> bit del metodo della moltiplicazione (Figura 11.4), le dimostrazioni dei Teoremi 11.3 e 11.5 e del Corollario 11.4, la costruzione di una classe universale, l'hashing perfetto (11.5). L'indirizzamento aperto (11.4) è il blocco 6b.</p>
+<p class="note">⚠️ Lezione in bozza: i 📖 sono ricopiati dall'OCR del capitolo e non sono ancora stati confrontati con le immagini delle pagine. Enunciati e pseudocodice sono stati confrontati anche con l'estratto del libro.</p>
+
+<!-- ================= 🍅 1 ================= -->
+<h4>🍅 1 · Indirizzamento diretto, concatenamento, Teorema 11.1</h4>
+<div class="lett-start"><span>Copre le pp. 209–214 · 40 minuti</span><button type="button" class="tmr" data-min="40" data-done="⏰ Fine 🍅 1: fai le tre domande, poi pausa">▶ Avvia 🍅 1 (40')</button></div>
+
+<div class="lett-intuit">
+<p class="lett-kicker">💡 Parole che servono</p>
+<p><b>Dizionario</b>: un insieme dinamico con le sole operazioni INSERT, SEARCH e DELETE (blocco 5). <b>Universo</b> <var>U</var>: l'insieme di tutte le chiavi <i>possibili</i>; <var>|U|</var> è quante sono. <b><var>K</var></b>: l'insieme delle chiavi <i>davvero memorizzate</i>, di solito molte meno. <b><var>k mod m</var></b>: il resto della divisione di <var>k</var> per <var>m</var> (<var>100 mod 12 = 4</var>, perché 100 = 8 · 12 + 4). <b>Valore atteso</b> <var>E[X]</var>: la media di <var>X</var> pesata con le probabilità. <b>Variabile indicatrice</b>: vale 1 se un evento succede e 0 altrimenti, e il suo valore atteso è la probabilità dell'evento (l'hai usata per quicksort, blocco 3).</p>
+</div>
+
+<h4>⭐ Tavola a indirizzamento diretto: la chiave è l'indice</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Un armadietto per ogni chiave possibile: l'elemento con chiave <var>k</var> sta nell'armadietto numero <var>k</var>. Non si cerca niente, si va dritti alla cella. Per questo tutte e tre le operazioni costano <var>O(1)</var> <i>nel caso peggiore</i>. Il prezzo: servono tanti armadietti quante sono le chiavi possibili, anche se ne usi quattro.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">p. 210</span></p>
+<p>«Per rappresentare l'insieme dinamico, utilizziamo un array o <b><i>tavola a indirizzamento diretto</i></b>, che indicheremo con <var>T[0..m − 1]</var>, dove ogni posizione o <b><i>cella</i></b> corrisponde a una chiave nell'universo <var>U</var>. […] la cella <var>k</var> punta a un elemento dell'insieme con chiave <var>k</var>. Se l'insieme non contiene l'elemento con chiave <var>k</var>, allora <var>T[k]</var> = NIL.»</p>
+<pre class="lett-code">DIRECT-ADDRESS-SEARCH(T, k)
+1  return T[k]
+
+DIRECT-ADDRESS-INSERT(T, x)
+1  T[x.key] = x
+
+DIRECT-ADDRESS-DELETE(T, x)
+1  T[x.key] = NIL</pre>
+<p>«Ciascuna di queste operazioni richiede tempo <var>O(1)</var>.»</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice: il limite <span class="pg">p. 211</span></p>
+<p>«La difficoltà dell'indirizzamento diretto è ovvia: se l'universo delle chiavi <var>U</var> è troppo grande, memorizzare una tavola <var>T</var> di dimensione <var>|U|</var> può essere impraticabile, o perfino impossibile, considerando la memoria disponibile in un normale calcolatore. Inoltre, l'insieme <var>K</var> delle chiavi <i>effettivamente memorizzate</i> può essere così piccolo rispetto a <var>U</var> che la maggior parte dello spazio allocato per la tavola <var>T</var> sarebbe sprecato.»</p>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (pregi e limiti):</b> "Un array <var>T[0..m − 1]</var> con una cella per ogni chiave dell'universo <var>U = {0, 1, …, m − 1}</var>: la cella <var>k</var> punta all'elemento di chiave <var>k</var>, oppure è NIL. Pregio: SEARCH, INSERT e DELETE in <var>O(1)</var> nel caso peggiore. Limiti: le chiavi devono essere interi distinti in un universo piccolo, e lo spazio è <var>Θ(|U|)</var> anche se le chiavi memorizzate sono poche. Con chiavi a 32 bit sarebbero <var>2<sup>32</sup></var> celle, più di quattro miliardi, anche per mille elementi."</p>
+
+<h4>⭐ Tavola hash: la chiave serve a calcolare l'indice</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Gli armadietti sono pochi, <var>m</var>, e le chiavi possibili sono tantissime. Una regola fissa, la <b>funzione hash</b> <var>h</var>, dice a ogni chiave in quale armadietto andare: l'elemento di chiave <var>k</var> sta nella cella <var>h(k)</var>, che si chiama <b>valore hash</b> di <var>k</var>. La regola è <b>deterministica</b>: la stessa chiave va sempre nella stessa cella, altrimenti non la ritroveresti. Lo spazio scende da <var>Θ(|U|)</var> a <var>Θ(|K|)</var>, se prendi un numero di celle <var>m</var> proporzionale a <var>|K|</var>.</p>
+<p>Il prezzo: le chiavi possibili sono più delle celle, quindi prima o poi due chiavi finiscono nella stessa cella. È una <b>collisione</b>, e non si può evitare: si può solo gestire. I modi sono due: il concatenamento (qui sotto) e l'indirizzamento aperto (blocco 6b).</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">pp. 211–212</span></p>
+<p>«Con l'indirizzamento diretto, un elemento con chiave <var>k</var> è memorizzato nella cella <var>k</var>. Con l'hashing, questo elemento è memorizzato nella cella <var>h(k)</var>: cioè, utilizziamo una <b><i>funzione hash</i></b> <var>h</var> per calcolare la cella dalla chiave <var>k</var>. Qui <var>h</var> associa l'universo <var>U</var> delle chiavi alle celle di una <b><i>tavola hash</i></b> <var>T[0..m − 1]</var>:</p>
+<p class="book-eq">h : U → {0, 1, …, m − 1}</p>
+<p>dove la dimensione <var>m</var> della tavola hash è generalmente molto più piccola di <var>|U|</var>.»</p>
+<p>«C'è un problema: due chiavi possono essere mappate nella stessa cella. Questo evento si chiama <b><i>collisione</i></b>.»</p>
+<p>«Tuttavia, poiché <var>|U| &gt; m</var>, ci devono essere almeno due chiavi che hanno lo stesso valore hash; evitare completamente le collisioni è quindi impossibile.»</p>
+</div>
+
+<h4>⭐ Concatenamento: una lista per cella</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>In ogni armadietto non c'è un elemento ma un gancio a cui appendi una catena: la lista di tutti gli elementi finiti in quella cella. Le liste sono quelle del blocco 5, e i costi vengono da lì. Inserire: appendi in testa, <var>O(1)</var>. Cercare: scorri la lista della cella <var>h(k)</var>, quindi paghi la sua lunghezza. Cancellare un elemento di cui hai il puntatore: <var>O(1)</var> se la lista è doppiamente concatenata.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">pp. 212–213</span></p>
+<p>«Nel <b><i>concatenamento</i></b> poniamo tutti gli elementi che sono associati alla stessa cella in una lista concatenata, come illustra la Figura 11.3. La cella <var>j</var> contiene un puntatore alla testa della lista di tutti gli elementi memorizzati che vengono mappati in <var>j</var>; se non ce ne sono, la cella <var>j</var> contiene la costante NIL.»</p>
+<pre class="lett-code">CHAINED-HASH-INSERT(T, x)
+   inserisce x in testa alla lista T[h(x.key)]
+
+CHAINED-HASH-SEARCH(T, k)
+   ricerca un elemento con chiave k nella lista T[h(k)]
+
+CHAINED-HASH-DELETE(T, x)
+   cancella x dalla lista T[h(x.key)]</pre>
+<p>«Il tempo di esecuzione nel caso peggiore per l'inserimento è <var>O(1)</var>. […] Per la ricerca, il tempo di esecuzione nel caso peggiore è proporzionale alla lunghezza della lista […]. La cancellazione di un elemento <var>x</var> può essere realizzata nel tempo <var>O(1)</var> se le liste sono doppiamente concatenate, come mostra la Figura 11.3.»</p>
+</div>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> Tavola con <var>m = 9</var> celle, <var>h(k) = k mod 9</var>, collisioni risolte con il concatenamento. Inserisci nell'ordine 5, 28, 19, 15, 20, 33, 12, 17, 10 (Esercizio 11.2-2). (a) Disegna le nove liste. (b) Quanti elementi esamina la ricerca di 37, che non c'è? E quella di 13? (c) Scrivi la lunghezza di ogni lista e fai la media sulle nove celle.</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<pre class="lett-code">resti:  5→5  28→1  19→1  15→6  20→2  33→6  12→3  17→8  10→1
+
+T[0]  NIL
+T[1]  10 → 19 → 28      (ogni nuovo elemento entra in testa)
+T[2]  20
+T[3]  12
+T[4]  NIL
+T[5]  5
+T[6]  33 → 15
+T[7]  NIL
+T[8]  17</pre>
+<p>(b) <var>37 mod 9 = 1</var>: scorri tutta la lista di <var>T[1]</var>, 3 elementi, e arrivi a NIL. <var>13 mod 9 = 4</var>: la lista è vuota, 0 elementi esaminati. Hai comunque calcolato <var>h</var> e guardato la cella.</p>
+<p>(c) Lunghezze: 0, 3, 1, 1, 0, 1, 2, 0, 1. Somma 9, media 9/9 = 1. La media delle lunghezze è sempre <var>n/m</var>, perché la somma delle lunghezze è <var>n</var>: qui 9 elementi in 9 celle.</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (operazioni e costi):</b> "Ogni cella <var>T[j]</var> punta alla lista degli elementi con valore hash <var>j</var>. INSERT mette in testa alla lista <var>T[h(x.key)]</var>: <var>O(1)</var> nel caso peggiore, supponendo che <var>x</var> non sia già nella tavola. SEARCH scorre la lista <var>T[h(k)]</var>: tempo proporzionale alla sua lunghezza. DELETE riceve il puntatore all'elemento, non la chiave: <var>O(1)</var> con liste doppiamente concatenate."</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "e con liste semplicemente concatenate?" Per cancellare <var>x</var> bisogna prima trovarlo nella lista <var>T[h(x.key)]</var>, per aggiornare il <var>next</var> del suo predecessore: cancellazione e ricerca hanno allora essenzialmente lo stesso tempo di esecuzione asintotico (lo dice il libro a p. 213). Lo stesso succede se per cancellare ti danno solo la chiave, o se prima di inserire devi controllare che la chiave non ci sia già: prima fai una SEARCH, e il costo diventa quello della ricerca. (Il caso della sola chiave è un ragionamento mio, come nel blocco 5; il controllo prima dell'inserimento è a p. 213.)</p>
+
+<h4>⭐ Fattore di carico e hashing uniforme semplice</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Quanto è lunga una lista? Dipende da quanto è piena la tavola e da come <var>h</var> sparpaglia le chiavi. La prima cosa la misura il <b>fattore di carico</b> <var>α = n/m</var>: elementi diviso celle, cioè la lunghezza media di una lista (l'hai appena calcolata: 9/9 = 1). Con il concatenamento <var>α</var> può anche superare 1: le liste si allungano e basta.</p>
+<p>Nel <b>caso peggiore</b> <var>h</var> manda tutte le <var>n</var> chiavi nella stessa cella: una sola lista lunga <var>n</var>, e la ricerca costa <var>Θ(n)</var>, come in una lista qualsiasi. Per parlare del <b>caso medio</b> serve un'ipotesi su <var>h</var>: che sparpagli le chiavi come un dado equo con <var>m</var> facce, lanciato di nuovo per ogni chiave.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">pp. 213–214</span></p>
+<p>«Data una tavola hash <var>T</var> con <var>m</var> celle dove sono memorizzati <var>n</var> elementi, definiamo <b><i>fattore di carico</i></b> <var>α</var> della tavola <var>T</var> il rapporto <var>n/m</var>, ossia il numero medio di elementi memorizzati in una lista. La nostra analisi sarà fatta in funzione di <var>α</var>, che può essere minore, uguale o maggiore di 1.»</p>
+<p>«[…] per adesso supponiamo che qualsiasi elemento abbia la stessa probabilità di essere mandato in una qualsiasi delle <var>m</var> celle, indipendentemente dalle celle in cui sono mandati gli altri elementi. Questa ipotesi è detta <b><i>hashing uniforme semplice</i></b>.»</p>
+</div>
+<p>Chiama <var>n<sub>j</sub></var> la lunghezza della lista <var>T[j]</var>. Per l'ipotesi, ognuno degli <var>n</var> elementi cade nella cella <var>j</var> con probabilità <var>1/m</var>. Quindi in media nella cella <var>j</var> ne cadono <var>n · (1/m)</var>: <var>E[n<sub>j</sub>] = n/m = α</var>, per ogni cella (p. 214).</p>
+
+<h4>⭐ Teorema 11.1: ricerca senza successo</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Cerchi una chiave che non c'è. Per accorgertene devi arrivare in fondo a una lista. Quale lista? Una qualsiasi delle <var>m</var>, con la stessa probabilità, perché la chiave cercata è un nuovo lancio del dado. Una lista è lunga in media <var>α</var>. Aggiungi il tempo costante per calcolare <var>h(k)</var> e raggiungere la cella: <var>1 + α</var>.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Enunciato e dimostrazione <span class="pg">p. 214</span></p>
+<p>«<b>Teorema 11.1</b><br>In una tavola hash le cui collisioni sono risolte con il concatenamento, una ricerca senza successo richiede un tempo <var>Θ(1 + α)</var> nel caso medio, nell'ipotesi di hashing uniforme semplice.</p>
+<p><b><i>Dimostrazione</i></b> Nell'ipotesi di hashing uniforme semplice, qualsiasi chiave <var>k</var> non ancora memorizzata nella tavola ha la stessa probabilità di essere associata a uno qualsiasi delle <var>m</var> celle. Il tempo atteso per ricercare senza successo una chiave <var>k</var> è il tempo atteso per svolgere le ricerche fino alla fine della lista <var>T[h(k)]</var>, che ha una lunghezza attesa pari a <var>E[n<sub>h(k)</sub>] = α</var>. Quindi, il numero atteso di elementi esaminato in una ricerca senza successo è <var>α</var> e il tempo totale richiesto (incluso quello per calcolare <var>h(k)</var>) è <var>Θ(1 + α)</var>.»</p>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (dimostrazione in tre mosse):</b> "Uno: per l'hashing uniforme semplice la chiave <var>k</var>, che non è nella tavola, finisce in ciascuna delle <var>m</var> celle con la stessa probabilità. Due: una ricerca senza successo scorre tutta la lista <var>T[h(k)]</var>, che ha lunghezza attesa <var>α</var>. Tre: aggiungo il tempo per calcolare <var>h(k)</var> e accedere alla cella, che suppongo <var>O(1)</var>. Totale <var>Θ(1 + α)</var>." Dove usi l'ipotesi? Nella mossa uno, e per dire che la lunghezza attesa di ogni lista è <var>α</var>.</p>
+<p class="lett-oral">🗣️ <b>Tranello:</b> "perché <var>Θ(1 + α)</var> e non <var>Θ(α)</var>?" Perché <var>α</var> può essere minore di 1, anche vicino a 0 (tavola quasi vuota), ma il tempo non scende sotto una costante: <var>h(k)</var> va calcolata e la cella va guardata comunque. Nel 🔮 la ricerca di 13 esaminava 0 elementi, ma non costava zero.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "e quanto costa calcolare <var>h(k)</var>?" È un'ipotesi dell'analisi: il libro suppone che basti un tempo <var>O(1)</var> (p. 214). Senza questa ipotesi l'1 di <var>Θ(1 + α)</var> non sarebbe una costante.</p>
+
+<div class="lett-try">
+<p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
+<ol>
+<li>Tavola a indirizzamento diretto: com'è fatta, quanto costano le tre operazioni, quali sono i due limiti?</li>
+<li>Concatenamento: che cosa fanno INSERT, SEARCH e DELETE e quanto costano nel caso peggiore? Che cos'è <var>α</var>? Qual è il caso peggiore della ricerca?</li>
+<li>Enuncia l'ipotesi di hashing uniforme semplice e il Teorema 11.1, poi dimostralo.</li>
+</ol>
+<p class="note">Poi controlla: la 1 nei due box 📖 dell'indirizzamento diretto (pp. 210 e 211) e nel 🗣️ che li segue; la 2 nel box 📖 del concatenamento (pp. 212–213) e nel 💡 del fattore di carico; la 3 nei box 📖 delle pp. 213–214 e di p. 214. Segna quelle sbagliate.</p>
+</div>
+
+<div class="lett-pause">
+<b>⏸ Pausa 10'</b>
+<span>Alzati. Dopo: la ricerca che trova, e come si costruisce una buona <var>h</var>.</span>
+<button type="button" class="tmr" data-min="10" data-done="⏰ Pausa finita: 🍅 2">▶ Avvia pausa (10')</button>
+</div>
+
+<!-- ================= 🍅 2 ================= -->
+<h4>🍅 2 · Teorema 11.2 e funzioni hash</h4>
+<div class="lett-start"><span>Copre le pp. 214–219 · 45 minuti</span><button type="button" class="tmr" data-min="45" data-done="⏰ Fine 🍅 2: pausa breve, poi chiusura">▶ Avvia 🍅 2 (45')</button></div>
+
+<h4>⭐ Teorema 11.2: ricerca con successo (l'idea)</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Adesso la chiave c'è, e ti fermi quando la trovi. Quanti elementi esamini? L'elemento <var>x</var> stesso, più quelli che gli stanno <i>davanti</i> nella sua lista. Chi gli sta davanti? Solo elementi inseriti <i>dopo</i> di lui, perché si inserisce in testa. Quindi basta contare quanti, tra gli elementi arrivati dopo <var>x</var>, sono caduti nella sua stessa cella: ognuno ci cade con probabilità <var>1/m</var>.</p>
+<p>Se <var>x</var> è uno qualsiasi degli <var>n</var> elementi con la stessa probabilità, in media dopo di lui arrivano <var>(n − 1)/2</var> elementi (il primo inserito ne ha <var>n − 1</var> dopo di sé, l'ultimo nessuno: la media sta a metà strada). Di questi, in media <var>((n − 1)/2) · (1/m) = (n − 1)/(2m)</var> cadono nella sua cella: poco meno di <var>n/(2m) = α/2</var>. Risultato: <var>1 + (n − 1)/(2m)</var> elementi esaminati, circa <var>1 + α/2</var>, che è ancora <var>Θ(1 + α)</var>. Trovare la chiave costa in media circa mezza lista. Non trovarla costa una lista intera. L'ordine di grandezza è lo stesso.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">p. 214</span></p>
+<p>«<b>Teorema 11.2</b><br>In una tavola hash le cui collisioni sono risolte con il concatenamento, una ricerca con successo richiede un tempo <var>Θ(1 + α)</var> nel caso medio, nell'ipotesi di hashing uniforme semplice.»</p>
+<p>«Supponiamo che l'elemento da ricercare abbia la stessa probabilità di essere uno qualsiasi degli <var>n</var> elementi memorizzati nella tavola. Il numero di elementi esaminati durante una ricerca con successo di un elemento <var>x</var> è uno in più del numero di elementi che si trovano prima di <var>x</var> nella lista di <var>x</var>. Gli elementi che precedono <var>x</var> nella lista sono stati inseriti tutti dopo di <var>x</var>, perché i nuovi elementi vengono posti all'inizio della lista.»</p>
+</div>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> Riprendi la tavola del 🍅 1 (<var>m = 9</var>, nove chiavi). (a) Quanti elementi esamini per trovare 28? E per trovare 10? (b) Per ognuna delle nove chiavi scrivi quanti elementi esamini, poi fai la media. (c) Confronta con <var>1 + (n − 1)/(2m)</var>.</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<p>(a) 28 è il terzo della lista <var>T[1]</var> (10 → 19 → 28): 3 elementi. Era stato inserito per primo dei tre, e gli altri due gli sono passati davanti. 10 è in testa: 1 elemento.</p>
+<p>(b) 10: 1, 19: 2, 28: 3, 20: 1, 12: 1, 5: 1, 33: 1, 15: 2, 17: 1. Somma 13, media 13/9 ≈ 1,44.</p>
+<p>(c) <var>1 + (9 − 1)/(2 · 9) = 1 + 8/18 ≈ 1,44</var>. Qui coincidono, ma è un caso: la formula è un valore atteso sulle funzioni hash "a dado", e una singola tavola può stare sopra o sotto.</p>
+</details>
+</div>
+<p>🔹 <b>Il conto completo</b> (rifatto da me passo per passo; il risultato è quello di p. 215). Sia <var>x<sub>i</sub></var> l'<var>i</var>-esimo elemento inserito e <var>k<sub>i</sub></var> la sua chiave. Per <var>j &gt; i</var> la variabile indicatrice <var>X<sub>ij</sub></var> vale 1 se <var>h(k<sub>i</sub>) = h(k<sub>j</sub>)</var>; per l'ipotesi <var>E[X<sub>ij</sub>] = 1/m</var>. Gli elementi inseriti dopo <var>x<sub>i</sub></var> sono <var>n − i</var>, quindi per trovare <var>x<sub>i</sub></var> ne esamini in media <var>1 + (n − i)/m</var> (linearità del valore atteso). Ora la media sugli <var>n</var> elementi. La somma di <var>n − i</var> per <var>i</var> da 1 a <var>n</var> è <var>(n − 1) + (n − 2) + … + 0 = n(n − 1)/2</var>. Quindi la media è <var>1 + (1/(nm)) · n(n − 1)/2 = 1 + (n − 1)/(2m) = 1 + α/2 − α/(2n)</var>.</p>
+<p>🔹 Perché è <var>Θ(1 + α)</var>: sopra, <var>1 + α/2 − α/(2n) ≤ 1 + α</var>. Sotto, per <var>n ≥ 2</var> vale <var>n − 1 ≥ n/2</var>, quindi <var>(n − 1)/(2m) ≥ n/(4m) = α/4</var> e <var>1 + (n − 1)/(2m) ≥ 1 + α/4 ≥ (1 + α)/4</var>. Per <var>n = 1</var> il valore è 1 e <var>α = 1/m ≤ 1</var>, quindi <var>1 ≥ (1 + α)/2</var>.</p>
+<p class="lett-oral">🗣️ <b>All'orale (idea del Teorema 11.2):</b> "Suppongo che l'elemento cercato sia uno qualsiasi degli <var>n</var> con la stessa probabilità. Per trovare <var>x</var> esamino <var>x</var> più gli elementi che lo precedono nella lista, cioè quelli inseriti dopo di lui e finiti nella stessa cella, perché si inserisce in testa. Ognuno degli elementi inseriti dopo <var>x</var> finisce nella sua cella con probabilità <var>1/m</var>, e in media dopo <var>x</var> ne arrivano <var>(n − 1)/2</var>: esamino in media <var>1 + (n − 1)/(2m) = 1 + α/2 − α/(2n)</var> elementi, quindi il tempo è <var>Θ(1 + α)</var>. Il conto preciso si fa con una variabile indicatrice per ogni coppia di elementi (vale 1 se i due hanno lo stesso valore hash, valore atteso <var>1/m</var>) e con la linearità del valore atteso." Dove serve l'inserimento in testa? Per dire che davanti a <var>x</var> ci sono solo elementi arrivati dopo.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "perché non ripeti la dimostrazione del Teorema 11.1?" Lì la lista percorsa era una qualsiasi delle <var>m</var>, con la stessa probabilità. Qui no: cerco un elemento che c'è, quindi una lista viene percorsa con probabilità proporzionale al numero di elementi che contiene (p. 214), e una lista vuota mai. Per questo si conta elemento per elemento, non lista per lista.</p>
+
+<h4>⭐ Che cosa significa: quando la tavola hash costa <var>O(1)</var></h4>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">p. 215</span></p>
+<p>«Se il numero di celle della tavola hash è almeno proporzionale al numero di elementi della tavola, abbiamo <var>n = O(m)</var> e, di conseguenza, <var>α = n/m = O(m)/m = O(1)</var>. Pertanto, la ricerca richiede in media un tempo costante.»</p>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Affermazione</th><th>Vera?</th><th>Perché</th></tr></thead>
+<tbody>
+<tr><td>In una tavola hash la ricerca costa <var>O(1)</var></td><td>❌ detta così</td><td>È <var>O(1)</var> <i>in media</i>, con l'hashing uniforme semplice e <var>n = O(m)</var>. Nel caso peggiore è <var>Θ(n)</var>: tutte le chiavi in una lista</td></tr>
+<tr><td>Con il concatenamento deve essere <var>α ≤ 1</var></td><td>❌</td><td><var>α</var> può essere minore, uguale o maggiore di 1 (p. 213): le liste si allungano</td></tr>
+<tr><td>L'inserimento costa <var>O(1)</var> nel caso peggiore</td><td>✅</td><td>Si inserisce in testa, senza scorrere la lista (se non devi prima controllare che la chiave non ci sia già)</td></tr>
+<tr><td>Una buona funzione hash elimina le collisioni</td><td>❌</td><td><var>|U| &gt; m</var>: almeno due chiavi dell'universo hanno lo stesso valore hash (p. 212)</td></tr>
+</tbody></table></div>
+<p class="lett-oral">🗣️ <b>Domanda trasversale, la riga della tavola hash:</b> "che strutture conosci per un dizionario?" Tavola hash con concatenamento: SEARCH <var>Θ(1 + α)</var> in media (<var>O(1)</var> se <var>n = O(m)</var>), <var>Θ(n)</var> nel caso peggiore; INSERT <var>O(1)</var>; DELETE <var>O(1)</var> dato il puntatore, con liste doppiamente concatenate. Tavola a indirizzamento diretto: tutto <var>O(1)</var> nel caso peggiore, ma spazio <var>Θ(|U|)</var>. Rispetto ad array ordinato e BST (blocco 7), la tavola hash non tiene le chiavi in ordine: minimo, massimo e successore non li dà in fretta. (L'ultima frase è un ragionamento mio, non dal libro.)</p>
+<p class="lett-oral">🗣️ <b>Domanda trasversale, analisi probabilistica:</b> qui la probabilità sta nell'ipotesi sulla funzione hash (hashing uniforme semplice), e lo strumento è lo stesso di quicksort: variabili indicatrici e linearità del valore atteso.</p>
+
+<h4>⭐ Funzioni hash: che cosa vuol dire "buona"</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>I due teoremi valgono se <var>h</var> si comporta come il dado equo. Una <var>h</var> vera non è un dado: è una formula fissa. "Buona" vuol dire che sulle chiavi che arrivano davvero si comporta <i>quasi</i> come il dado, cioè non si lascia ingannare dalle regolarità dei dati (nomi simili come <span class="mono">pt</span> e <span class="mono">pts</span>, numeri tutti pari, …). Prima di tutto le chiavi si leggono come numeri naturali: una stringa è un numero scritto in una base opportuna. Per esempio <span class="mono">pt</span> in base 128 con i codici ASCII 112 e 116 è 112 · 128 + 116 = 14452 (p. 217).</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">p. 216</span></p>
+<p>«Una buona funzione hash soddisfa (approssimativamente) l'ipotesi dell'hashing uniforme semplice: ogni chiave ha la stessa probabilità di essere mandata in una qualsiasi delle <var>m</var> celle, indipendentemente dalla cella cui viene mandata qualsiasi altra chiave.»</p>
+</div>
+
+<h4>⭐ Metodo della divisione: <var>h(k) = k mod m</var></h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Il resto della divisione per <var>m</var> è già un numero tra 0 e <var>m − 1</var>: è la funzione hash più semplice e costa una divisione. Tutto sta nella scelta di <var>m</var>. Se <var>m = 2<sup>p</sup></var>, il resto sono solo gli ultimi <var>p</var> bit della chiave: tutti gli altri bit vengono ignorati, e chiavi che finiscono con gli stessi bit collidono tutte. Con un numero primo lontano dalle potenze di 2 il resto dipende da tutti i bit: di solito è una buona scelta.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">pp. 217–218</span></p>
+<p>«Quando si applica il <b><i>metodo della divisione</i></b> per creare una funzione hash, una chiave <var>k</var> viene associata a una delle <var>m</var> celle prendendo il resto della divisione fra <var>k</var> e <var>m</var>; cioè la funzione hash è</p>
+<p class="book-eq">h(k) = k mod m</p>
+<p>[…] Quando utilizziamo il metodo della divisione, di solito, evitiamo certi valori di <var>m</var>. Per esempio, <var>m</var> non dovrebbe essere una potenza di 2, perché se <var>m = 2<sup>p</sup></var>, allora <var>h(k)</var> rappresenta proprio i <var>p</var> bit meno significativi di <var>k</var>. A meno che non sia noto che tutte le configurazioni dei <var>p</var> bit di ordine inferiore abbiano la stessa probabilità, è meglio rendere la funzione hash dipendente da tutti i bit della chiave.»</p>
+<p>«Un numero primo non troppo vicino a una potenza esatta di 2 è spesso una buona scelta per <var>m</var>.»</p>
+</div>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> Chiavi 12, 20, 28, 36, 44. Calcola <var>h(k) = k mod m</var> prima con <var>m = 8</var>, poi con <var>m = 7</var>. Che cosa succede con 8, e perché? (Scrivi le chiavi in binario.)</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<pre class="lett-code">k    binario   k mod 8   k mod 7
+12     1100       4         5
+20    10100       4         6
+28    11100       4         0
+36   100100       4         1
+44   101100       4         2</pre>
+<p>Con <var>m = 8 = 2<sup>3</sup></var> il resto sono gli ultimi 3 bit, e tutte le chiavi finiscono per 100: cinque chiavi in una sola cella. Con <var>m = 7</var>, primo, vanno in cinque celle diverse.</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (divisione, scelta di <var>m</var>):</b> "<var>h(k) = k mod m</var>, una sola divisione. Evito <var>m = 2<sup>p</sup></var>: il valore hash sarebbe fatto dei soli <var>p</var> bit meno significativi di <var>k</var>, mentre voglio che dipenda da tutti i bit. Scelgo un numero primo non troppo vicino a una potenza di 2." L'esempio del libro (p. 218): <var>n = 2000</var> stringhe, accetto di esaminare in media 3 elementi in una ricerca senza successo, cioè <var>α ≈ 3</var>; prendo <var>m = 701</var>, primo, vicino a 2000/3 e lontano da una potenza di 2.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "e <var>m = 2<sup>p</sup> − 1</var>?" Può essere una cattiva scelta se la chiave è una stringa letta in base <var>2<sup>p</sup></var>: permutando i caratteri il valore hash non cambia (p. 218, Esercizio 11.3-3).</p>
+
+<h4>⭐ Metodo della moltiplicazione: <var>h(k) = ⌊m (kA mod 1)⌋</var></h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Due passi. Moltiplichi la chiave per una costante <var>A</var> tra 0 e 1 e tieni solo la parte dopo la virgola: è un numero tra 0 e 1 che "salta" in modo irregolare al variare di <var>k</var>. Poi lo allarghi sulle <var>m</var> celle: moltiplichi per <var>m</var> e togli i decimali. Qui a mescolare è <var>A</var>, non <var>m</var>: quindi <var>m</var> si sceglie come fa comodo, e fa comodo una potenza di 2, perché su un calcolatore moltiplicare per <var>2<sup>p</sup></var> e prendere la parte intera vuol dire prendere <var>p</var> bit.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">p. 218</span></p>
+<p>«Il <b><i>metodo della moltiplicazione</i></b> per creare funzioni hash si svolge in due passi. Prima moltiplichiamo la chiave <var>k</var> per una costante <var>A</var> nell'intervallo <var>0 &lt; A &lt; 1</var> ed estraiamo la parte frazionaria di <var>kA</var>. Poi moltiplichiamo questo valore per <var>m</var> e prendiamo la parte intera inferiore del risultato. In sintesi, la funzione hash è</p>
+<p class="book-eq">h(k) = ⌊m (kA mod 1)⌋</p>
+<p>dove "<var>kA mod 1</var>" rappresenta la parte frazionaria di <var>kA</var>, cioè <var>kA − ⌊kA⌋</var>.</p>
+<p>Un vantaggio del metodo della moltiplicazione è che il valore di <var>m</var> non è critico. Tipicamente, lo scegliamo come una potenza di 2 (<var>m = 2<sup>p</sup></var> per qualche intero <var>p</var>), il che rende semplice implementare la funzione hash nella maggior parte dei calcolatori […].»</p>
+</div>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> <var>m = 1000</var>, <var>A = 0,618034</var> (il valore <var>(√5 − 1)/2</var> proposto da Knuth, arrotondato). Calcola <var>h(61)</var> e <var>h(62)</var> (dall'Esercizio 11.3-4). Due chiavi vicine finiscono in celle vicine?</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<p><var>61 · 0,618034 = 37,700074</var>: parte frazionaria 0,700074; per 1000 fa 700,074; <var>h(61) = 700</var>.</p>
+<p><var>62 · 0,618034 = 38,318108</var>: parte frazionaria 0,318108; <var>h(62) = 318</var>.</p>
+<p>Chiavi consecutive, celle lontane: la regolarità delle chiavi non si ritrova nei valori hash, ed è quello che si chiede a una funzione hash.</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (moltiplicazione):</b> "<var>h(k) = ⌊m (kA mod 1)⌋</var> con <var>0 &lt; A &lt; 1</var>: parte frazionaria di <var>kA</var>, per <var>m</var>, parte intera inferiore. Il valore di <var>m</var> non è critico, quindi lo prendo potenza di 2, <var>m = 2<sup>p</sup></var>: la funzione si calcola con una moltiplicazione tra parole di macchina e l'estrazione di <var>p</var> bit. Funziona con qualsiasi <var>A</var>, ma con alcuni valori meglio: Knuth propone <var>A ≈ (√5 − 1)/2 = 0,618…</var>" Confronto in una riga: nella divisione la qualità dipende da <var>m</var> (primo, lontano da <var>2<sup>p</sup></var>); nella moltiplicazione dipende da <var>A</var>, e <var>m</var> è libero.</p>
+
+<p class="lett-oral">🗣️ <b>★ Hashing universale in breve:</b> per ogni <var>h</var> fissa esiste un insieme di chiavi che finiscono tutte nella stessa cella. Il rimedio è scegliere <var>h</var> a caso, all'inizio dell'esecuzione, in una famiglia in cui due chiavi distinte collidono con probabilità al più <var>1/m</var>. La definizione precisa è nel 🔹 qui sotto.</p>
+
+<h4>🔹 ★ Hashing universale: definizione e idea</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">🔹 💡 L'idea</p>
+<p>Con una <var>h</var> fissa, chi la conosce può scegliere apposta <var>n</var> chiavi che cadono tutte nella stessa cella: ricerca <var>Θ(n)</var>. Rimedio, lo stesso di quicksort randomizzato: tirare a sorte. Si prepara una famiglia di funzioni hash e, all'inizio dell'esecuzione, se ne sceglie una a caso, indipendentemente dalle chiavi. Nessun insieme di chiavi è cattivo per tutte le funzioni della famiglia. La famiglia è <i>universale</i> se due chiavi distinte collidono con probabilità al più <var>1/m</var>, come se i loro valori hash fossero scelti a caso.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice <span class="pg">p. 219</span></p>
+<p>«Sia <var>ℋ</var> una collezione finita di funzioni hash che associano un dato universo <var>U</var> di chiavi all'intervallo <var>{0, 1, …, m − 1}</var>. Tale collezione è detta <b><i>universale</i></b> se, per ogni coppia di chiavi distinte <var>k, l ∈ U</var>, il numero di funzioni hash <var>h ∈ ℋ</var> per le quali <var>h(k) = h(l)</var> è al massimo <var>|ℋ|/m</var>.»</p>
+</div>
+<p class="lett-oral">🔹 🗣️ <b>All'orale (★):</b> "Una collezione finita <var>ℋ</var> di funzioni hash da <var>U</var> a <var>{0, …, m − 1}</var> è universale se, per ogni coppia di chiavi distinte, le funzioni che le fanno collidere sono al più <var>|ℋ|/m</var>: scegliendo <var>h</var> a caso in <var>ℋ</var>, la probabilità di collisione è al più <var>1/m</var>. Serve contro l'input scelto da un avversario: la casualità non è più un'ipotesi sulle chiavi, ma sta nella scelta di <var>h</var>, come in quicksort randomizzato. Con il concatenamento la lista in cui cade la chiave cercata ha lunghezza attesa al più <var>α</var> se la chiave non è nella tavola, al più <var>1 + α</var> se c'è (Teorema 11.3)."</p>
+
+<div class="lett-pause">
+<b>⏸ Pausa 5'</b>
+<span>Breve. Poi l'ultimo pezzo: tirare fuori tutto senza guardare.</span>
+<button type="button" class="tmr" data-min="5" data-done="⏰ Pausa finita: chiusura 🍓">▶ Avvia pausa (5')</button>
+</div>
+
+<!-- ================= 🍓 ================= -->
+<h4>🍓 Chiusura · Adesso chiudi tutto</h4>
+<div class="lett-start"><span>25 minuti, questa pagina chiusa</span><button type="button" class="tmr" data-min="25" data-done="⏰ Fine sessione: confronta con la lezione">▶ Avvia 🍓 (25')</button></div>
+<p>Chiudi questa pagina. Su un foglio (o in <span class="mono">schede/hashing.md</span>) scrivi, <b>senza guardare</b>:</p>
+<ol>
+<li>Tavola a indirizzamento diretto: struttura, costi, pregi e limiti.</li>
+<li>Funzione hash, collisione (perché è inevitabile), concatenamento: INSERT, SEARCH, DELETE e i loro costi.</li>
+<li>Fattore di carico <var>α</var>, caso peggiore della ricerca, ipotesi di hashing uniforme semplice.</li>
+<li>Teorema 11.1 con la dimostrazione. Teorema 11.2 con l'idea: chi sta davanti a <var>x</var> nella lista? Perché <var>Θ(1 + α)</var> e non <var>Θ(α)</var>? Quando la ricerca è <var>O(1)</var> in media?</li>
+<li>Metodo della divisione (come scegli <var>m</var> e perché) e della moltiplicazione (la formula, perché <var>m</var> può essere una potenza di 2).</li>
+<li>Domande trasversali: la riga della tavola hash tra le strutture per un dizionario; dove entra la probabilità nell'hashing. 🔹 ★ Hashing universale: definizione e idea.</li>
+</ol>
+<p>Poi riapri e confronta con la lezione (box 📖, 💡, 🗣️ e soluzioni 🔮): ogni cosa che manca o è sbagliata la segni in rosso. Mandami il foglio (anche una foto) in un unico messaggio: quello che non ricordi va nell'error log e torna nel riscaldamento di domani.</p>
+</div>
+</details>
 <!--LETTURE:END-->
     </section>
 
@@ -2677,7 +2953,7 @@ R
       </div>
     </section>
 
-    <footer>Aggiornato il 27 novembre 2026</footer>
+    <footer>Aggiornato il 30 novembre 2026</footer>
   </main>
 </div>
 <button type="button" class="menu-btn" id="menu-btn" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-menu" d="M4 7h16M4 12h16M4 17h16"/><path class="i-x" d="M6 6l12 12M18 6 6 18"/></svg></button>

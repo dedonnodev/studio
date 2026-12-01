@@ -2220,6 +2220,103 @@ RANDOMIZED-QUICKSORT(A, p, r)
 </div>
 </details>
 
+<!-- Lettura extra: Blocco 3bis, ripasso a confronto QUICKSORT vs RANDOMIZED-QUICKSORT. Riassunto del blocco 3 (Cormen cap. 7, pp. 144–152) scritto l'1/12 su richiesta dello studente: nessuna citazione nuova, i 📖 stanno nel blocco 3. Formato: vedi AGENTS.md in questa cartella. Iniettata da build_docs.py -->
+<details class="block lett" id="lettura-3bis">
+<summary><h3>Blocco 3bis · Quicksort normale e randomizzato a confronto</h3><span class="sec">Ripasso del blocco 3 (Cormen pp. 144–152) · 🍅🍓 ≈ 35'</span></summary>
+<div class="lett-body">
+
+<p class="note">Mini-lezione di ripasso: si fa dopo il blocco 3, non lo sostituisce. Qui non ci sono citazioni nuove: enunciati e pseudocodice sono nel blocco 3 (🍅 2 e 🍅 3). Perimetro: la domanda "costo di quicksort, e perché la versione randomizzata è meglio".</p>
+
+<!-- ================= 🍅 1 ================= -->
+<h4>🍅 1 · Stesso algoritmo, un pivot diverso</h4>
+<div class="lett-start"><span>Riassume le pp. 144–152 · 25 minuti</span><button type="button" class="tmr" data-min="25" data-done="⏰ Fine 🍅: pausa breve, poi chiusura">▶ Avvia 🍅 (25')</button></div>
+
+<h4>⭐ La tabella da sapere a memoria</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>I due algoritmi sono identici tranne una riga: RANDOMIZED-PARTITION, prima di chiamare PARTITION, scambia <var>A[r]</var> con un elemento scelto a caso in <var>A[p..r]</var>. I costi asintotici restano gli stessi. Cambia <b>da che cosa</b> dipende il costo: nel normale dall'input, nel randomizzato dai numeri casuali estratti.</p>
+</div>
+<div class="scroll"><table>
+<thead><tr><th></th><th><span class="proc">QUICKSORT</span> (pivot <var>A[r]</var>)</th><th><span class="proc">RANDOMIZED-QUICKSORT</span></th></tr></thead>
+<tbody>
+<tr><td>Caso peggiore</td><td><var>Θ(n²)</var>: divisione <var>n − 1</var> e 0 a ogni chiamata, T(n) <var>= T(n − 1) + Θ(n)</var></td><td><var>Θ(n²)</var> anche qui, ma solo per una sequenza sfortunata di pivot casuali</td></tr>
+<tr><td>Chi lo provoca</td><td>L'input: già ordinato (crescente o decrescente), tutti uguali</td><td>Nessun input con valori distinti: solo la sfortuna</td></tr>
+<tr><td>Caso migliore</td><td><var>Θ(n lg n)</var>: divisione a metà, T(n) <var>= 2T(n/2) + Θ(n)</var></td><td>Uguale</td></tr>
+<tr><td>Proporzione costante (9 a 1)</td><td><var>O(n lg n)</var>: profondità <var>log<sub>10/9</sub> n = Θ(lg n)</var>, ogni livello costa al più cn</td><td>Uguale</td></tr>
+<tr><td>Garanzia "in media"</td><td><b>Caso medio</b> <var>O(n lg n)</var>: media sugli input, se tutte le permutazioni sono ugualmente probabili</td><td><b>Tempo atteso</b> <var>O(n lg n)</var> per <b>ogni</b> input con valori distinti: media sulle scelte del pivot</td></tr>
+<tr><td>In loco / stabile</td><td>In loco, non stabile</td><td>In loco, non stabile</td></tr>
+</tbody></table></div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "La randomizzazione non migliora il caso peggiore, che resta <var>Θ(n²)</var>. Toglie la dipendenza dall'input: nessun input con valori distinti è sempre quello cattivo, e per ognuno il tempo atteso è <var>O(n lg n)</var>. Il caso medio del quicksort normale invece vale solo se gli input arrivano davvero in ordine casuale, e in pratica spesso arrivano già ordinati."</p>
+
+<h4>⭐ Tranelli: vero o falso</h4>
+<div class="scroll"><table>
+<thead><tr><th>Affermazione</th><th>Vera?</th><th>Perché</th></tr></thead>
+<tbody>
+<tr><td>Il quicksort randomizzato ha caso peggiore <var>O(n lg n)</var></td><td>❌</td><td>Resta <var>Θ(n²)</var>: i pivot casuali possono capitare sempre agli estremi, solo con probabilità molto bassa</td></tr>
+<tr><td>Su un array già ordinato il randomizzato costa in media <var>O(n lg n)</var></td><td>✅</td><td>Il tempo atteso vale per ogni input con valori distinti, anche per quello ordinato</td></tr>
+<tr><td>"Caso medio" e "tempo atteso" sono la stessa cosa</td><td>❌</td><td>Il caso medio fa la media sugli input; il tempo atteso sulle scelte casuali, con l'input fissato</td></tr>
+<tr><td>Con tutti gli elementi uguali il randomizzato è <var>O(n lg n)</var> atteso</td><td>❌</td><td>Qualunque pivot scegli, tutti gli altri sono <var>≤ x</var> e vanno a sinistra: <var>n − 1</var> e 0, quindi <var>Θ(n²)</var>. Per questo l'analisi chiede valori distinti</td></tr>
+<tr><td>Il randomizzato fa meno lavoro per ogni chiamata</td><td>❌</td><td>Fa una chiamata a RANDOM e uno scambio in più: lavoro costante in più, PARTITION resta <var>Θ(n)</var></td></tr>
+</tbody></table></div>
+
+<h4>⭐ L'idea della dimostrazione, in quattro passi</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Chiama <var>z<sub>1</sub>, …, z<sub>n</sub></var> gli elementi in ordine crescente e <var>Z<sub>ij</sub> = {z<sub>i</sub>, …, z<sub>j</sub>}</var>.</p>
+<ol>
+<li><b>Basta contare i confronti</b> (Lemma 7.1): il tempo è <var>O(n + X)</var>, dove <var>X</var> è il numero di confronti della riga 4 di PARTITION.</li>
+<li><b>Ogni confronto coinvolge il pivot</b>, quindi due elementi si confrontano al massimo una volta. Con le indicatrici <var>X<sub>ij</sub></var> e la linearità del valore atteso, <var>E[X]</var> è la somma delle probabilità <var>Pr{z<sub>i</sub> è confrontato con z<sub>j</sub>}</var>.</li>
+<li><b>Conta solo il primo pivot scelto dentro <var>Z<sub>ij</sub></var>.</b> Un pivot <b>esterno</b> (minore di <var>z<sub>i</sub></var> o maggiore di <var>z<sub>j</sub></var>) manda tutto <var>Z<sub>ij</sub></var> dalla stessa parte: l'insieme resta intero e la decisione è solo rimandata. Se il primo pivot interno è <var>z<sub>i</sub></var> o <var>z<sub>j</sub></var>, i due si confrontano; se è uno in mezzo, li separa per sempre. Siccome <var>Z<sub>ij</sub></var> resta intero e il pivot è scelto in modo uniforme, ognuno dei suoi <var>j − i + 1</var> elementi ha la stessa probabilità di essere il primo: la probabilità cercata è <var>2/(j − i + 1)</var>.</li>
+<li><b>La somma.</b> Con <var>k = j − i</var>, per ogni <var>i</var> la somma interna è al più <var>2 · (1 + 1/2 + … + 1/n)</var>, una serie armonica, cioè <var>O(lg n)</var>. Gli indici <var>i</var> sono <var>n − 1</var>, quindi <var>E[X] = O(n lg n)</var>.</li>
+</ol>
+</div>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> Array con i numeri da 1 a 8, quicksort randomizzato. Il primo pivot scelto è 1. Cambia la probabilità che 3 e 6 vengano confrontati? E se il primo pivot fosse 5?</p>
+<details><summary>Apri dopo averci provato (calcolato, non dal libro)</summary>
+<p>Pivot 1: è esterno a <var>{3, 4, 5, 6}</var>. Tutto l'insieme finisce a destra, intero, e la probabilità resta <var>2/(6 − 3 + 1) = 2/4 = 1/2</var>.</p>
+<p>Pivot 5: è il primo pivot scelto dentro <var>{3, 4, 5, 6}</var> ed è in mezzo. 3 va a sinistra, 6 a destra: non verranno mai confrontati, probabilità 0. (Il 5 invece viene confrontato con tutti e due.)</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale, se il docente incalza sulla somma:</b> "Con <var>k = j − i</var> ogni somma interna è maggiorata da una serie armonica, che è <var>O(lg n)</var>; le somme esterne sono <var>n − 1</var>, quindi <var>O(n lg n)</var>." Non serve rifare il conto con le sommatorie passo per passo.</p>
+
+<div class="lett-pause">
+<b>⏸ Pausa 5'</b>
+<span>Breve. Poi la chiusura senza guardare.</span>
+<button type="button" class="tmr" data-min="5" data-done="⏰ Pausa finita: chiusura 🍓">▶ Avvia pausa (5')</button>
+</div>
+
+<!-- ================= 🍓 ================= -->
+<h4>🍓 Chiusura · Il confronto a voce</h4>
+<div class="lett-start"><span>10 minuti, risposte chiuse</span><button type="button" class="tmr" data-min="10" data-done="⏰ Fine: apri le risposte e confronta">▶ Avvia 🍓 (10')</button></div>
+<p>Scrivi o di' a voce alta, <b>senza guardare</b>:</p>
+<div class="lett-try">
+<ol>
+<li>Costo di quicksort nel caso peggiore, migliore e medio, con le ricorrenze.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Peggiore <var>Θ(n²)</var>: divisione <var>n − 1</var> e 0, T(n) <var>= T(n − 1) + Θ(n)</var>, per esempio su un array già ordinato. Migliore <var>Θ(n lg n)</var>: divisione a metà, T(n) <var>= 2T(n/2) + Θ(n)</var>. Medio <var>O(n lg n)</var>: basta una proporzione costante (anche 9 a 1) e le divisioni cattive vengono assorbite da quelle buone.</p>
+</details></li>
+<li>Che cosa cambia nel codice con la versione randomizzata, e che cosa no nei costi.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Prima di PARTITION si scambia <var>A[r]</var> con un elemento scelto a caso in <var>A[p..r]</var>. Il caso peggiore resta <var>Θ(n²)</var>; cambia che dipende dalle scelte casuali e non dall'input.</p>
+</details></li>
+<li>Differenza tra caso medio e tempo atteso.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Caso medio: media sugli input, con l'ipotesi che tutte le permutazioni siano ugualmente probabili. Tempo atteso: input fissato, media sulle scelte casuali del pivot; vale per ogni input con valori distinti.</p>
+</details></li>
+<li>Perché <var>z<sub>i</sub></var> e <var>z<sub>j</sub></var> si confrontano con probabilità <var>2/(j − i + 1)</var>? Che cosa succede con un pivot esterno a <var>Z<sub>ij</sub></var>?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Si confrontano se e solo se il primo pivot scelto in <var>Z<sub>ij</sub></var> è uno dei due; uno in mezzo li separa per sempre. Un pivot esterno manda tutto <var>Z<sub>ij</sub></var> dalla stessa parte, quindi l'insieme resta intero e ogni suo elemento ha la stessa probabilità <var>1/(j − i + 1)</var> di essere il primo pivot. I due eventi si escludono: <var>2/(j − i + 1)</var>.</p>
+</details></li>
+<li>Come si arriva da lì a <var>O(n lg n)</var>, in una frase.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Si sommano le probabilità su tutte le coppie; con <var>k = j − i</var> ogni somma interna è al più una serie armonica, <var>O(lg n)</var>, e le somme esterne sono <var>n − 1</var>: <var>O(n lg n)</var>. Per il Lemma 7.1 il tempo atteso è <var>O(n + n lg n) = O(n lg n)</var>.</p>
+</details></li>
+</ol>
+</div>
+<p>Quello che manca o è sbagliato segnalo in rosso e mandamelo: va nell'error log e torna nel riscaldamento.</p>
+</div>
+</details>
+
 <!-- Lettura: Blocco 4, ordinamento lineare. Fonte: Cormen 3ª ed. it., cap. 8, pp. 157–161 (bozza dall'OCR, citazioni verificate sulle immagini delle pagine, indice PDF = pagina + 20). Formato: vedi AGENTS.md in questa cartella. Iniettata da build_docs.py -->
 <details class="block lett" id="lettura-4">
 <summary><h3>Blocco 4 · Il muro di <var>n lg n</var> e counting sort</h3><span class="sec">Cormen pp. 157–161 · nucleo ⭐ ≈ 2 h di studio · 🔹 ≈ 10'</span></summary>

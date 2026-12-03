@@ -200,6 +200,15 @@ dialog.quiz::backdrop { background: rgb(10 14 20 / 0.45); backdrop-filter: blur(
 .quiz form { display: grid; gap: 0.9rem; }
 .quiz-q { font-size: 1.2rem; line-height: 1.5; }
 .quiz .actions { margin-top: 0.2rem; }
+#rich var { font-family: var(--font-data); font-style: normal; font-size: 0.9em; color: var(--accent); }
+.rich-opts { display: grid; gap: 0.5rem; }
+.rich-opts .btn { justify-content: flex-start; text-align: left; border-radius: 14px; font-weight: 500; }
+.rich-opts .btn:disabled { cursor: default; opacity: 1; }
+.rich-opts .btn.ok { border-color: var(--ok); background: var(--ok-wash); color: var(--ink); }
+.rich-opts .btn.bad { border-color: var(--bad); background: var(--bad-wash); color: var(--ink); }
+.rich-a { border-left: 3px solid var(--accent); padding-left: 0.8rem; line-height: 1.55; }
+.rich-a pre { margin-top: 0.4rem; }
+.rich-miss { padding-left: 1.2rem; display: grid; gap: 0.35rem; font-size: 0.95rem; }
 
 /* ---------- calendario ---------- */
 #cal { display: grid; gap: 1.1rem; }
@@ -3476,6 +3485,7 @@ CHAINED-HASH-DELETE(T, x)
           <div><dt>⭐</dt><dd>nucleo, prima passata</dd></div>
           <div><dt>🔹</dt><dd>approfondimento, seconda passata</dd></div>
           <div><dt>🎤</dt><dd>mini-orale da 10', con voto</dd></div>
+          <div><dt>🔁</dt><dd>richiamo a schede, prima di ogni blocco</dd></div>
         </dl>
       </div>
       <div class="card">
@@ -3483,10 +3493,17 @@ CHAINED-HASH-DELETE(T, x)
         <p>Nel mese prima conta dormire a orari regolari, niente notti in bianco. Contro l'ansia servono le simulazioni. Dieci minuti prima di entrare scrivi su un foglio le preoccupazioni.</p>
       </div>
     </section>
-
-    <footer>Aggiornato il 30 novembre 2026</footer>
+<footer>Aggiornato il 3 dicembre 2026</footer>
   </main>
 </div>
+<dialog class="quiz" id="rich" aria-labelledby="rich-q">
+  <form method="dialog">
+    <p class="eyebrow" id="rich-head"></p>
+    <div class="quiz-q" id="rich-q"></div>
+    <div id="rich-body"></div>
+    <div class="actions" id="rich-act"></div>
+  </form>
+</dialog>
 <button type="button" class="menu-btn" id="menu-btn" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-menu" d="M4 7h16M4 12h16M4 17h16"/><path class="i-x" d="M6 6l12 12M18 6 6 18"/></svg></button>
 
 <!--RIPASSI:START--><script type="application/json" id="ripassi-data">[{"topic": "Blocco 0-1", "due": [{"step": "+1", "date": "29/11", "note": ""}, {"step": "+3", "date": "1/12", "note": ""}, {"step": "+7", "date": "5/12", "note": ""}]}, {"topic": "Blocco 2", "due": [{"step": "+1", "date": "1/12", "note": ""}, {"step": "+3", "date": "3/12", "note": ""}, {"step": "+7", "date": "7/12", "note": ""}]}, {"topic": "Blocco 3 (+ 3bis, ripasso randomizzato)", "due": [{"step": "+1", "date": "2/12", "note": ""}, {"step": "+3", "date": "4/12", "note": ""}, {"step": "+7", "date": "8/12", "note": ""}]}, {"topic": "Blocco 4", "due": [{"step": "+1", "date": "3/12", "note": "scheda"}, {"step": "+3", "date": "5/12", "note": ""}, {"step": "+7", "date": "9/12", "note": ""}]}, {"topic": "Blocco 5", "due": [{"step": "+1", "date": "4/12", "note": "scheda"}, {"step": "+3", "date": "6/12", "note": ""}, {"step": "+7", "date": "10/12", "note": ""}]}, {"topic": "Blocco 6a", "due": [{"step": "+1", "date": "6/12", "note": ""}, {"step": "+3", "date": "8/12", "note": ""}, {"step": "+7", "date": "11/12", "note": "simulazione"}]}, {"topic": "Blocco 6b", "due": [{"step": "+1", "date": "7/12", "note": ""}, {"step": "+3", "date": "9/12", "note": ""}, {"step": "+7", "date": "13/12", "note": "simulazione"}]}, {"topic": "Blocco 7", "due": [{"step": "+1", "date": "8/12", "note": ""}, {"step": "+3", "date": "10/12", "note": ""}, {"step": "+7", "date": "13/12", "note": "simulazione"}]}, {"topic": "Blocco 8a", "due": [{"step": "+1", "date": "10/12", "note": ""}, {"step": "+3", "date": "11/12", "note": "simulazione"}]}, {"topic": "Blocco 8b", "due": [{"step": "+1", "date": "11/12", "note": "simulazione"}, {"step": "+3", "date": "13/12", "note": "simulazione"}]}]</script><!--RIPASSI:END-->
@@ -3581,6 +3598,138 @@ const BLOCKS = [
     ["n","Dove compare l'analisi probabilistica nel programma? Quicksort randomizzato, hashing, BST casuali."]]]
 ];
 const STATUS = {n: "da fare", r: "non so", y: "incompleta", g: "pronta"};
+
+/* schede di richiamo. b: blocco (come nell'id della lezione) · k: 1 = ⭐, torna anche nei richiami dei blocchi successivi
+   q: domanda · a: risposta. Scelta multipla: o = opzioni, c = indice di quella giusta, a = il perché.
+   Le risposte vengono dalle 🍓 delle lezioni: una scheda nuova si verifica sulla lezione e sull'OCR del capitolo. */
+const ORDER = ["0-1", "2", "3", "4", "5", "6a", "6b", "7", "8a", "8b"];
+const CARDS = [
+  {b: "0-1", k: 1, q: `Definisci <var>Θ(g(n))</var> con le costanti.`,
+   a: `È l'insieme delle funzioni <var>f(n)</var> per cui esistono costanti positive <var>c₁</var>, <var>c₂</var> e <var>n₀</var> tali che <var>0 ≤ c₁g(n) ≤ f(n) ≤ c₂g(n)</var> per ogni <var>n ≥ n₀</var>. <var>g(n)</var> è un limite asintoticamente stretto.`},
+  {b: "0-1", k: 1, q: `Definisci <var>O(g(n))</var> e <var>Ω(g(n))</var>. Che cosa dice il Teorema 3.1?`,
+   a: `<var>O(g(n))</var>: esistono costanti positive <var>c</var> e <var>n₀</var> tali che <var>0 ≤ f(n) ≤ cg(n)</var> per ogni <var>n ≥ n₀</var> (limite superiore). <var>Ω(g(n))</var>: <var>0 ≤ cg(n) ≤ f(n)</var> per ogni <var>n ≥ n₀</var> (limite inferiore). Teorema 3.1: <var>f(n) = Θ(g(n))</var> se e soltanto se <var>f(n) = O(g(n))</var> e <var>f(n) = Ω(g(n))</var>.`},
+  {b: "0-1", k: 0, q: `Dimostra che <var>3n² + 10n = Θ(n²)</var>: trova <var>c₁</var>, <var>c₂</var>, <var>n₀</var>.`,
+   a: `Sotto: <var>3n² ≤ 3n² + 10n</var>, quindi <var>c₁ = 3</var>. Sopra: per <var>n ≥ 1</var> vale <var>n ≤ n²</var>, quindi <var>10n ≤ 10n²</var> e <var>3n² + 10n ≤ 13n²</var>: <var>c₂ = 13</var>, <var>n₀ = 1</var>. Va bene anche <var>c₂ = 4</var> con <var>n₀ = 10</var>: basta che una scelta esista.`},
+  {b: "0-1", k: 1, q: `«Insertion sort è <var>Θ(n²)</var>»: vero o falso?`,
+   a: `Dipende da quale funzione guardi. Il tempo nel caso peggiore è <var>Θ(n²)</var>. Il tempo su qualsiasi input è <var>O(n²)</var> e <var>Ω(n)</var>, ma non <var>Θ(n²)</var>: su input già ordinato è <var>Θ(n)</var>. <var>Θ</var>, <var>O</var>, <var>Ω</var> sono limiti su una funzione: non vogliono dire caso medio, peggiore, migliore.`},
+  {b: "0-1", k: 0, q: `Divide, Impera, Combina per merge sort. Qual è il caso base?`,
+   a: `Divide: due sottosequenze di <var>n/2</var> elementi (basta calcolare il centro). Impera: le ordina in modo ricorsivo con merge sort. Combina: le fonde con {MERGE}. Caso base: una sequenza di lunghezza 1 è già ordinata.`},
+  {b: "0-1", k: 1, q: `Invariante del ciclo di {MERGE} (righe 12–17).`,
+   a: `All'inizio di ogni iterazione <var>A[p..k−1]</var> contiene, ordinati, i <var>k − p</var> elementi più piccoli di <var>L</var> e <var>R</var>. Inoltre <var>L[i]</var> e <var>R[j]</var> sono i più piccoli elementi dei loro array non ancora copiati in <var>A</var>.`},
+  {b: "0-1", k: 0, q: `A cosa servono le sentinelle ∞ in {MERGE}? Perché non finiscono in <var>A</var>?`,
+   a: `Evitano di controllare a ogni passo se <var>L</var> o <var>R</var> sono finiti: ∞ perde ogni confronto con un elemento vero. Il ciclo fa esattamente <var>r − p + 1</var> passi, tanti quanti gli elementi veri, quindi le due ∞ non vengono mai copiate.`},
+  {b: "0-1", k: 1, q: `Costo di {MERGE}: contalo.`,
+   a: `<var>Θ(n)</var>, con <var>n = r − p + 1</var>. Le copie in <var>L</var> e <var>R</var> costano <var>Θ(n₁ + n₂) = Θ(n)</var>. Il ciclo delle righe 12–17 fa <var>n</var> iterazioni, ognuna a tempo costante. Il resto è costante.`},
+  {b: "0-1", k: 1, q: `Ricorrenza di merge sort: da dove viene ogni termine?`,
+   a: `<var>T(n) = Θ(1)</var> se <var>n = 1</var>; <var>T(n) = 2T(n/2) + Θ(n)</var> se <var>n &gt; 1</var>. Divide: calcola il centro, <var>Θ(1)</var>. Impera: due sottoproblemi di dimensione <var>n/2</var>, cioè <var>2T(n/2)</var>. Combina: {MERGE}, <var>Θ(n)</var>.`},
+  {b: "0-1", k: 1, q: `Albero di ricorsione di merge sort: quanti livelli, quanto costa ognuno, totale.`,
+   a: `Con <var>n</var> potenza di 2 i livelli sono <var>lg n + 1</var>. Il livello <var>i</var> ha <var>2<sup>i</sup></var> nodi di costo <var>c(n/2<sup>i</sup>)</var>: ogni livello costa <var>cn</var>. Totale <var>cn(lg n + 1) = cn lg n + cn</var>, cioè <var>Θ(n lg n)</var>.`},
+  {b: "0-1", k: 1, q: `Metodo dell'esperto: forma della ricorrenza e i tre casi.`,
+   a: `<var>T(n) = aT(n/b) + f(n)</var>, con <var>a ≥ 1</var> e <var>b &gt; 1</var>. Si confronta <var>f(n)</var> con <var>n<sup>log<sub>b</sub> a</sup></var>.<br>1. <var>f(n) = O(n<sup>log<sub>b</sub> a − ε</sup>)</var> per qualche <var>ε &gt; 0</var>: <var>T(n) = Θ(n<sup>log<sub>b</sub> a</sup>)</var>.<br>2. <var>f(n) = Θ(n<sup>log<sub>b</sub> a</sup>)</var>: <var>T(n) = Θ(n<sup>log<sub>b</sub> a</sup> lg n)</var>.<br>3. <var>f(n) = Ω(n<sup>log<sub>b</sub> a + ε</sup>)</var> per qualche <var>ε &gt; 0</var>, e <var>af(n/b) ≤ cf(n)</var> per qualche <var>c &lt; 1</var> e ogni <var>n</var> abbastanza grande: <var>T(n) = Θ(f(n))</var>.`},
+  {b: "0-1", k: 0, q: `Merge sort: stabile? In loco? Quanto spazio extra?`,
+   a: `Stabile: nella riga 13 di {MERGE} c'è ≤, a parità si prende <var>L[i]</var>, che nell'input stava prima. Non in loco: <var>L</var> e <var>R</var> occupano memoria extra, <var>Θ(n)</var>.`},
+  {b: "0-1", k: 1, q: `Che cosa dice <var>f(n) = O(g(n))</var>?`,
+   o: [`Che <var>f(n)</var> è il tempo nel caso peggiore`, `Che <var>g(n)</var> è un limite asintotico superiore per <var>f(n)</var>`, `Che <var>f(n)</var> è il tempo nel caso medio`, `Che <var>g(n)</var> è un limite asintoticamente stretto per <var>f(n)</var>`], c: 1,
+   a: `<var>O</var>, <var>Ω</var>, <var>Θ</var> sono limiti (superiore, inferiore, stretto) su una funzione. I casi peggiore, medio e migliore sono un'altra cosa: ogni caso ha la sua funzione, con i suoi <var>O</var>, <var>Ω</var>, <var>Θ</var>.`},
+  {b: "0-1", k: 0, q: `<var>T(n) = 2T(n/2) + Θ(n)</var>: quale caso del metodo dell'esperto, e quale soluzione?`,
+   o: [`Caso 1: <var>Θ(n)</var>`, `Caso 2: <var>Θ(n lg n)</var>`, `Caso 3: <var>Θ(n)</var>`, `Non si applica`], c: 1,
+   a: `<var>a = 2</var>, <var>b = 2</var>, quindi <var>n<sup>log<sub>b</sub> a</sup> = n</var>. <var>f(n) = Θ(n)</var>: pareggio, caso 2, <var>T(n) = Θ(n lg n)</var>.`},
+  {b: "0-1", k: 0, q: `Perché il metodo dell'esperto non si applica a <var>T(n) = 2T(n/2) + n lg n</var>?`,
+   o: [`Perché serve <var>b &gt; 2</var>`, `Perché <var>n lg n</var> supera <var>n</var>, ma non di un fattore polinomiale <var>n<sup>ε</sup></var>`, `Perché <var>f(n)</var> deve essere un polinomio`, `Si applica: è il caso 2`], c: 1,
+   a: `<var>n<sup>log<sub>b</sub> a</sup> = n</var>, e il rapporto <var>(n lg n)/n = lg n</var> è asintoticamente minore di <var>n<sup>ε</sup></var> per qualsiasi <var>ε &gt; 0</var>. La ricorrenza cade nell'intervallo fra il caso 2 e il caso 3.`},
+  {b: "0-1", k: 0, q: `Nella riga 13 di {MERGE} c'è <var>L[i] ≤ R[j]</var>. Con <var>&lt;</var> al posto di <var>≤</var>, che cosa si perde?`,
+   o: [`La correttezza: l'array non esce ordinato`, `La stabilità: a parità passerebbe prima l'elemento di <var>R</var>`, `Il costo <var>Θ(n)</var>`, `Niente`], c: 1,
+   a: `Con ≤, a parità si prende <var>L[i]</var>, che nell'input stava prima: per questo merge sort è stabile (calcolato, non dal libro). Con &lt; due elementi uguali uscirebbero invertiti; l'array resterebbe ordinato e il costo uguale.`},
+
+  {b: "2", k: 1, q: `Proprietà del max-heap. Indici di padre, figlio sinistro e figlio destro.`,
+   a: `Per ogni nodo <var>i</var> diverso dalla radice, <var>A[{PARENT}(i)] ≥ A[i]</var>: il massimo sta in radice. <var>{PARENT}(i) = ⌊i/2⌋</var>, <var>{LEFT}(i) = 2i</var>, <var>{RIGHT}(i) = 2i + 1</var>. Non è un array ordinato: tra fratelli non c'è nessun ordine.`},
+  {b: "2", k: 0, q: `Altezza di un heap di <var>n</var> elementi, e perché.`,
+   a: `<var>⌊lg n⌋</var>. Se l'altezza è <var>h</var>, i livelli da 0 a <var>h − 1</var> sono pieni e l'ultimo ha almeno un nodo: <var>2<sup>h</sup> ≤ n ≤ 2<sup>h+1</sup> − 1 &lt; 2<sup>h+1</sup></var>. Quindi <var>h ≤ lg n &lt; h + 1</var>.`},
+  {b: "2", k: 0, q: `In un heap di <var>n</var> elementi, in quali posizioni dell'array stanno le foglie? Perché?`,
+   a: `Nelle posizioni <var>⌊n/2⌋ + 1, …, n</var>. Il nodo <var>i</var> ha un figlio se e solo se <var>2i ≤ n</var>, cioè <var>i ≤ ⌊n/2⌋</var>.`},
+  {b: "2", k: 1, q: `<var>{MAX-HEAPIFY}(A, i)</var>: precondizione e che cosa fa.`,
+   a: `Precondizione: i sottoalberi con radice <var>{LEFT}(i)</var> e <var>{RIGHT}(i)</var> sono già max-heap; solo <var>A[i]</var> può essere più piccolo dei figli. Fa scendere <var>A[i]</var>: lo scambia con il più grande dei due figli e richiama sé stessa su quel figlio, finché il sottoalbero di <var>i</var> è un max-heap.`},
+  {b: "2", k: 1, q: `Costo di {MAX-HEAPIFY}: ricorrenza, soluzione, e da dove viene <var>2n/3</var>.`,
+   a: `<var>T(n) ≤ T(2n/3) + Θ(1)</var>, quindi <var>O(lg n)</var> (esperto, caso 2, con <var>a = 1</var> e <var>b = 3/2</var>); su un nodo di altezza <var>h</var> costa <var>O(h)</var>. Il <var>2n/3</var>: nel caso peggiore l'ultimo livello è pieno esattamente a metà, e il sottoalbero sinistro ha <var>(2n − 1)/3 &lt; 2n/3</var> nodi.`},
+  {b: "2", k: 1, q: `{BUILD-MAX-HEAP}: perché parte da <var>⌊n/2⌋</var> e scende? Qual è l'invariante?`,
+   a: `Parte da <var>⌊n/2⌋</var> perché i nodi dopo sono foglie, già heap di un elemento. Scende perché {MAX-HEAPIFY} su <var>i</var> vuole i figli <var>2i</var> e <var>2i + 1</var> già radici di max-heap, e hanno indice più alto. Invariante: all'inizio di ogni iterazione ogni nodo <var>i + 1, …, n</var> è la radice di un max-heap.`},
+  {b: "2", k: 1, q: `Perché {BUILD-MAX-HEAP} costa <var>O(n)</var> e non solo <var>O(n lg n)</var>?`,
+   a: `{MAX-HEAPIFY} su un nodo di altezza <var>h</var> costa <var>O(h)</var>, e i nodi di altezza <var>h</var> sono al più <var>⌈n/2<sup>h+1</sup>⌉</var>. Sommando per <var>h</var> da 0 a <var>⌊lg n⌋</var> si ottiene <var>O(n · Σ h/2<sup>h</sup>)</var>, e la serie da 0 a ∞ vale 2: totale <var>O(n)</var>.`},
+  {b: "2", k: 1, q: `{HEAPSORT}: algoritmo e costo.`,
+   a: `{BUILD-MAX-HEAP}; poi per <var>i</var> da <var>n</var> a 2: scambia <var>A[1]</var> con <var>A[i]</var>, riduce heap-size di uno, chiama <var>{MAX-HEAPIFY}(A, 1)</var>. Costo <var>O(n lg n)</var>: <var>O(n)</var> per costruire, più <var>n − 1</var> chiamate da <var>O(lg n)</var>.`},
+  {b: "2", k: 0, q: `Heapsort è in loco? È stabile? Dai il controesempio.`,
+   a: `In loco sì: lavora nello stesso array. Stabile no: su ⟨2<sub>a</sub>, 2<sub>b</sub>, 1⟩, che è già un max-heap, i due 2 escono invertiti: ⟨1, 2<sub>b</sub>, 2<sub>a</sub>⟩.`},
+  {b: "2", k: 0, q: `Coda di max-priorità con un heap: le quattro operazioni e i costi.`,
+   a: `{HEAP-MAXIMUM} restituisce <var>A[1]</var>: <var>Θ(1)</var>. {HEAP-EXTRACT-MAX}, {HEAP-INCREASE-KEY} e {MAX-HEAP-INSERT}: <var>O(lg n)</var> ciascuna.`},
+  {b: "2", k: 0, q: `Perché {MAX-HEAP-INSERT} mette <var>−∞</var> nella nuova foglia?`,
+   a: `Perché poi chiama {HEAP-INCREASE-KEY}, che accetta solo una chiave nuova ≥ di quella attuale: con <var>−∞</var> il controllo passa sempre. E una foglia <var>−∞</var> non rompe la proprietà del max-heap.`},
+  {b: "2", k: 1, q: `Quanto costa {BUILD-MAX-HEAP} su <var>n</var> elementi? Scegli il limite più stretto.`,
+   o: [`<var>O(lg n)</var>`, `<var>O(n)</var>`, `<var>O(n lg n)</var>`, `<var>O(n²)</var>`], c: 1,
+   a: `<var>O(n lg n)</var> è vero ma non è stretto: quasi tutti i nodi sono bassi, e {MAX-HEAPIFY} su un nodo di altezza <var>h</var> costa <var>O(h)</var>. La somma dà <var>O(n)</var>.`},
+  {b: "2", k: 0, q: `In un heap di <var>n</var> elementi, quali nodi sono foglie?`,
+   o: [`<var>1, …, ⌊n/2⌋</var>`, `<var>⌊n/2⌋ + 1, …, n</var>`, `Solo i nodi dell'ultimo livello`, `<var>n − ⌊lg n⌋, …, n</var>`], c: 1,
+   a: `Il nodo <var>i</var> ha un figlio se e solo se <var>2i ≤ n</var>. Le foglie possono stare anche sul penultimo livello, quando l'ultimo non è pieno.`},
+  {b: "2", k: 0, q: `<var>{MAX-HEAPIFY}(A, i)</var> scambia <var>A[i]</var> con:`,
+   o: [`Sempre il figlio sinistro`, `Il più grande dei due figli, se è maggiore di <var>A[i]</var>`, `Il più piccolo dei due figli`, `Il padre, se è minore`], c: 1,
+   a: `Il più grande dei figli diventa il padre dell'altro figlio: deve essere ≥ anche di lui. Risalire verso il padre è quello che fa {HEAP-INCREASE-KEY}.`},
+  {b: "2", k: 0, q: `Heapsort è:`,
+   o: [`In loco e stabile`, `In loco e non stabile`, `Non in loco e stabile`, `Non in loco e non stabile`], c: 1,
+   a: `Lavora nello stesso array, quindi è in loco. Su ⟨2<sub>a</sub>, 2<sub>b</sub>, 1⟩ i due 2 escono invertiti, quindi non è stabile (controesempio mio, non dal libro).`},
+  {b: "2", k: 0, q: `Quanto costa {HEAP-EXTRACT-MAX}?`,
+   o: [`<var>Θ(1)</var>`, `<var>O(lg n)</var>`, `<var>O(n)</var>`, `<var>O(n lg n)</var>`], c: 1,
+   a: `Lavoro costante (salva <var>A[1]</var>, ci copia l'ultimo elemento, riduce heap-size) più una chiamata a {MAX-HEAPIFY}: <var>O(lg n)</var>. È {HEAP-MAXIMUM} a costare <var>Θ(1)</var>.`},
+
+  {b: "3", k: 1, q: `Pseudocodice di {PARTITION} (Lomuto).`,
+   a: `<pre class="lett-code">PARTITION(A, p, r)
+1  x = A[r]
+2  i = p − 1
+3  for j = p to r − 1
+4      if A[j] ≤ x
+5          i = i + 1
+6          scambia A[i] con A[j]
+7  scambia A[i + 1] con A[r]
+8  return i + 1</pre>`},
+  {b: "3", k: 1, q: `Invariante del ciclo di {PARTITION}: le regioni.`,
+   a: `All'inizio di ogni iterazione, con pivot <var>x = A[r]</var>: <var>A[p..i]</var> contiene elementi <var>≤ x</var>; <var>A[i + 1..j − 1]</var> elementi <var>&gt; x</var>; <var>A[r] = x</var>. La quarta regione, <var>A[j..r − 1]</var>, non è ancora stata guardata.`},
+  {b: "3", k: 0, q: `Simula {PARTITION} su ⟨2, 8, 7, 1, 3, 5, 6, 4⟩: array finale e valore restituito.`,
+   a: `Pivot <var>x = 4</var>. Scambi a <var>j = 1</var> (2 con sé stesso), <var>j = 4</var> (8 con 1), <var>j = 5</var> (7 con 3); la riga 7 scambia <var>A[4]</var> con <var>A[8]</var>. Risultato ⟨2, 1, 3, 4, 7, 5, 6, 8⟩, restituisce 4.`},
+  {b: "3", k: 1, q: `Caso peggiore di quicksort: quando succede, ricorrenza, costo.`,
+   a: `Quando ogni divisione è <var>n − 1</var> e 0: il pivot è sempre il più grande o il più piccolo, per esempio su un array già ordinato. <var>T(n) = T(n − 1) + Θ(n)</var>: serie aritmetica, <var>Θ(n²)</var>.`},
+  {b: "3", k: 0, q: `Caso peggiore <var>O(n²)</var> con il metodo di sostituzione: i passaggi.`,
+   a: `Ricorrenza: <var>T(n) = max<sub>0 ≤ q ≤ n−1</sub> (T(q) + T(n − q − 1)) + Θ(n)</var>. Ipotesi: <var>T(n) ≤ cn²</var>. L'espressione <var>q² + (n − q − 1)²</var> è massima agli estremi e lì vale <var>(n − 1)²</var>, quindi <var>T(n) ≤ cn² − c(2n − 1) + Θ(n) ≤ cn²</var> se <var>c</var> è abbastanza grande.`},
+  {b: "3", k: 1, q: `Perché anche una divisione 9 a 1 dà <var>O(n lg n)</var>?`,
+   a: `<var>T(n) ≤ T(9n/10) + T(n/10) + cn</var>. Nell'albero ogni livello costa al più <var>cn</var>. Il ramo più lungo si riduce ogni volta ai 9/10: profondità <var>log<sub>10/9</sub> n = Θ(lg n)</var>. Vale per qualsiasi proporzione costante.`},
+  {b: "3", k: 1, q: `Quicksort randomizzato: che cosa cambia nel codice? Nei costi, che cosa cambia e che cosa no?`,
+   a: `Prima di {PARTITION} si scambia <var>A[r]</var> con un elemento scelto a caso in <var>A[p..r]</var>. Il caso peggiore resta <var>Θ(n²)</var>, ma dipende dalle scelte casuali e non dall'input. Per ogni input con valori distinti il tempo atteso è <var>O(n lg n)</var>.`},
+  {b: "3", k: 1, q: `Differenza tra caso medio e tempo atteso.`,
+   a: `Caso medio: media sugli input, con l'ipotesi che tutte le permutazioni siano ugualmente probabili. Tempo atteso: input fissato, media sulle scelte casuali del pivot; vale per ogni input con valori distinti.`},
+  {b: "3", k: 0, q: `Lemma 7.1: che cosa dice e perché vale.`,
+   a: `Se <var>X</var> è il numero di confronti della riga 4 di {PARTITION} in tutta l'esecuzione, il tempo di {QUICKSORT} è <var>O(n + X)</var>. Le chiamate a {PARTITION} sono al più <var>n</var>, perché ognuna sistema un pivot che non rientra più in gioco; ognuna fa un lavoro costante più i giri del ciclo, e ogni giro esegue la riga 4.`},
+  {b: "3", k: 1, q: `Perché <var>z<sub>i</sub></var> e <var>z<sub>j</sub></var> si confrontano con probabilità <var>2/(j − i + 1)</var>? Che cosa succede con un pivot esterno a <var>Z<sub>ij</sub></var>?`,
+   a: `Si confrontano se e solo se il primo pivot scelto dentro <var>Z<sub>ij</sub></var> è <var>z<sub>i</sub></var> o <var>z<sub>j</sub></var>; uno in mezzo li separa per sempre. Un pivot esterno manda tutto <var>Z<sub>ij</sub></var> dalla stessa parte: l'insieme resta intero e la decisione è rimandata. Per questo, con il pivot scelto in modo uniforme, ognuno dei <var>j − i + 1</var> elementi ha la stessa probabilità di essere il primo. I due eventi si escludono: <var>1/(j − i + 1) + 1/(j − i + 1)</var>.`},
+  {b: "3", k: 0, q: `Da <var>2/(j − i + 1)</var> a <var>O(n lg n)</var>, in una frase.`,
+   a: `Si sommano le probabilità su tutte le coppie: con <var>k = j − i</var> ogni somma interna è al più una serie armonica, <var>O(lg n)</var>, e le somme esterne sono <var>n − 1</var>. Quindi <var>E[X] = O(n lg n)</var> e, per il Lemma 7.1, il tempo atteso è <var>O(n + n lg n) = O(n lg n)</var>.`},
+  {b: "3", k: 0, q: `Quicksort: in loco? Stabile? Quando conviene?`,
+   a: `In loco: {PARTITION} scambia elementi dentro l'array. Non stabile (non dal libro): gli scambi possono invertire due elementi uguali. In pratica spesso è la scelta migliore, perché le costanti nascoste sono piccole; se serve la garanzia nel caso peggiore, heapsort o merge sort; se serve la stabilità, merge sort.`},
+  {b: "3", k: 1, q: `Caso peggiore del quicksort randomizzato:`,
+   o: [`<var>O(n lg n)</var>: il caso cattivo non esiste più`, `<var>Θ(n²)</var>, ma dipende dalle scelte casuali e non dall'input`, `<var>Θ(n²)</var>, e succede sugli array già ordinati`, `<var>Θ(n)</var>`], c: 1,
+   a: `I pivot casuali possono capitare sempre agli estremi, con probabilità molto bassa. Quello che cambia è il tempo atteso: <var>O(n lg n)</var> per ogni input con valori distinti, anche per quello già ordinato.`},
+  {b: "3", k: 0, q: `Quicksort con pivot <var>A[r]</var> su un array già ordinato di <var>n</var> valori distinti costa:`,
+   o: [`<var>Θ(n)</var>`, `<var>Θ(n lg n)</var>`, `<var>Θ(n²)</var>`, `<var>Θ(n² lg n)</var>`], c: 2,
+   a: `Il pivot è sempre il massimo: divisione <var>n − 1</var> e 0 a ogni chiamata, <var>T(n) = T(n − 1) + Θ(n) = Θ(n²)</var>.`},
+  {b: "3", k: 1, q: `<var>z<sub>i</sub></var> e <var>z<sub>j</sub></var> vengono confrontati se e solo se:`,
+   o: [`Il primo pivot scelto in <var>Z<sub>ij</sub></var> è <var>z<sub>i</sub></var> o <var>z<sub>j</sub></var>`, `Il primo pivot di tutto l'array è <var>z<sub>i</sub></var> o <var>z<sub>j</sub></var>`, `Nessun elemento di <var>Z<sub>ij</sub></var> viene mai scelto come pivot`, `Il primo pivot scelto in <var>Z<sub>ij</sub></var> sta in mezzo tra <var>z<sub>i</sub></var> e <var>z<sub>j</sub></var>`], c: 0,
+   a: `I confronti si fanno solo con il pivot. Un pivot in mezzo li separa per sempre; un pivot esterno a <var>Z<sub>ij</sub></var> lascia l'insieme intero e rimanda la decisione.`},
+  {b: "3", k: 0, q: `Tutti gli elementi uguali, quicksort randomizzato con {PARTITION} di Lomuto. Costo:`,
+   o: [`<var>O(n lg n)</var> atteso`, `<var>Θ(n²)</var>`, `<var>Θ(n)</var>`, `<var>Θ(n lg n)</var> in ogni caso`], c: 1,
+   a: `Qualunque pivot scegli, tutti gli altri sono <var>≤ x</var> e vanno a sinistra: divisione <var>n − 1</var> e 0. Per questo l'analisi del tempo atteso chiede valori distinti.`},
+  {b: "3", k: 0, q: `Numeri da 1 a 8, quicksort randomizzato. Probabilità che 3 e 6 vengano confrontati:`,
+   o: [`1/4`, `1/2`, `2/3`, `2/7`], c: 1,
+   a: `<var>Z<sub>ij</sub> = {3, 4, 5, 6}</var> ha <var>6 − 3 + 1 = 4</var> elementi: <var>2/4 = 1/2</var>.`},
+  {b: "3", k: 0, q: `In {PARTITION}, finito il ciclo, la riga 7 scambia <var>A[r]</var> con:`,
+   o: [`<var>A[i]</var>`, `<var>A[i + 1]</var>`, `<var>A[p]</var>`, `<var>A[r − 1]</var>`], c: 1,
+   a: `<var>A[i + 1]</var> è l'elemento più a sinistra tra quelli maggiori di <var>x</var> (o il pivot stesso, se non ce ne sono): il pivot finisce tra le due regioni e la procedura restituisce <var>i + 1</var>.`}
+];
 
 const $ = s => document.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -3841,6 +3990,104 @@ window.addEventListener("hashchange", route);
 route();
 // le viste hanno un id: il browser scorrerebbe fino alla sezione; si torna invece al punto salvato
 window.addEventListener("load", () => requestAnimationFrame(() => { goTo(scrollPos[scrollKey()]); restoring = false; setMenu(true); }));
+
+/* richiamo a schede. All'inizio del blocco N: tutte le schede di N−1; dei blocchi prima solo le ⭐ e quelle
+   sbagliate l'ultima volta, le sbagliate per prime. L'esito resta sul dispositivo ("schede"). */
+const seen = readJSON("schede", {});
+const cardId = c => { let h = 0; for (const ch of c.q) h = (h * 31 + ch.codePointAt(0)) | 0; return c.b + ":" + (h >>> 0).toString(36); };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rank = c => { const s = seen[cardId(c)]; return s ? ({r: 0, y: 1, g: 3}[s.r] ?? 2) : 2; };
+function recallFor(i) {
+  const old = shuffle(CARDS.filter(c => ORDER.indexOf(c.b) < i - 1 && (c.k || rank(c) < 2)));
+  return shuffle(CARDS.filter(c => c.b === ORDER[i - 1]).concat(old.sort((x, y) => rank(x) - rank(y))));
+}
+const rich = $("#rich"), rHead = $("#rich-head"), rQ = $("#rich-q"), rBody = $("#rich-body"), rAct = $("#rich-act");
+let deck = [], deckAt = 0, deckName = "", deckN = 0, tally = {}, missed = [];
+const rBtn = (label, cls, fn) => { const b = el("button", cls, label); b.type = "button"; b.onclick = fn; return b; };
+const rClose = () => { const b = el("button", "btn", "Chiudi"); b.value = "close"; return b; };
+function grade(c, r) {
+  if (!c.again) {
+    seen[cardId(c)] = {r, d: todayISO};
+    put("schede", JSON.stringify(seen));
+    tally[r]++;
+    // una scheda non saputa torna una volta in fondo al mazzo; sul dispositivo resta l'esito del primo tentativo
+    if (r !== "g") { missed.push(c); deck.push({...c, again: true}); }
+  }
+  deckAt++; showCard();
+}
+function showCard() {
+  if (deckAt >= deck.length) return endDeck();
+  const c = deck[deckAt];
+  rHead.textContent = `${deckName} · ${deckAt + 1} di ${deck.length} · blocco ${c.b}${c.k ? " ⭐" : ""}${c.again ? " · di nuovo" : ""}`;
+  rQ.innerHTML = fmt(c.q);
+  rBody.textContent = ""; rAct.textContent = "";
+  if (c.o) {
+    const box = el("div", "rich-opts");
+    shuffle(c.o.map((t, i) => [t, i])).forEach(([t, i]) => {
+      const b = rBtn(fmt(t), "btn", () => {
+        const ok = i === c.c;
+        box.querySelectorAll("button").forEach(x => { x.disabled = true; if (Number(x.dataset.i) === c.c) x.classList.add("ok"); });
+        if (!ok) b.classList.add("bad");
+        rBody.appendChild(el("div", "rich-a", (ok ? "✅ Giusto. " : "❌ No. ") + fmt(c.a)));
+        rAct.textContent = "";
+        rAct.append(rBtn("Avanti →", "btn primary", () => grade(c, ok ? "g" : "r")), rClose());
+      });
+      b.dataset.i = i;
+      box.appendChild(b);
+    });
+    rBody.appendChild(box);
+    rAct.append(rClose());
+  } else {
+    rBody.appendChild(el("p", "note", "Rispondi su carta o a voce alta. Poi gira la scheda."));
+    rAct.append(rBtn("Gira la scheda", "btn primary", () => {
+      rBody.textContent = "";
+      rBody.appendChild(el("div", "rich-a", fmt(c.a)));
+      rAct.textContent = "";
+      rAct.append(rBtn("✗ Non la sapevo", "btn", () => grade(c, "r")), rBtn("≈ A metà", "btn", () => grade(c, "y")), rBtn("✓ La sapevo", "btn primary", () => grade(c, "g")));
+    }), rClose());
+  }
+}
+function endDeck() {
+  rHead.textContent = `${deckName} · fine`;
+  rQ.textContent = `Al primo colpo: ${tally.g} su ${deckN}.` + (tally.y ? ` A metà: ${tally.y}.` : "") + (tally.r ? ` Non sapute: ${tally.r}.` : "");
+  rBody.textContent = ""; rAct.textContent = "";
+  if (missed.length) {
+    rBody.appendChild(el("p", "note", "Da ripetere. Scrivile in chat: tornano nel riscaldamento di domani."));
+    const ul = el("ul", "rich-miss");
+    missed.forEach(c => ul.appendChild(el("li", null, fmt(c.q))));
+    rBody.appendChild(ul);
+    const txt = "Schede da ripetere:\n" + missed.map(c => `- [${c.b}] ${el("i", null, fmt(c.q)).textContent}`).join("\n");
+    const cp = rBtn("Copia l'elenco", "btn", () => { try { navigator.clipboard.writeText(txt).then(() => { cp.textContent = "Copiato"; }); } catch (e) {} });
+    rAct.append(cp);
+  }
+  rAct.append(rClose());
+}
+function startDeck(cards, name) {
+  if (!cards.length) return;
+  deck = cards.slice(); deckAt = 0; deckName = name; deckN = deck.length; tally = {r: 0, y: 0, g: 0}; missed = [];
+  showCard();
+  if (!rich.open) rich.showModal();
+}
+// un mazzo per blocco, nella vista Domande
+blocksEl.querySelectorAll(".qblock").forEach(det => {
+  const n = det.dataset.n;
+  const cards = n === "" ? [] : CARDS.filter(c => c.b.split("-").some(t => parseInt(t, 10) === Number(n)));
+  if (!cards.length) return;
+  const name = "Schede " + Array.from(new Set(cards.map(c => c.b))).join(", ");
+  det.appendChild(rBtn(`🃏 ${name} (${cards.length})`, "btn qb-lez", () => startDeck(shuffle(cards), name)));
+});
+// il richiamo in cima a ogni lezione, dopo che 00-comune l'ha divisa in pagine
+function recallButtons() {
+  document.querySelectorAll("details.block.lett").forEach(d => {
+    const i = ORDER.indexOf(d.id.slice(8));
+    if (i < 1 || !recallFor(i).length || d.querySelector(".rich-start")) return;
+    const box = el("div", "lett-start rich-start", "<span>🔁 Prima di cominciare: il blocco precedente per intero, dei blocchi prima solo le ⭐ e le sbagliate.</span>");
+    box.appendChild(rBtn("▶ Richiamo", "lett-pill on", () => startDeck(recallFor(i), "Richiamo")));
+    const host = d.querySelector(".lett-page") || d.querySelector(".lett-body");
+    if (host) host.insertBefore(box, host.firstChild);
+  });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", recallButtons); else recallButtons();
 
 /* lezioni: "Riprendi" e avanzamento, dopo che 00-comune ha costruito l'indice */
 function lessonsReady() {

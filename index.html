@@ -735,7 +735,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <li><b>🗣️ All'orale</b>: come te lo chiede il docente.</li>
 </ul>
 <p>Quando arrivi a un <b>⏸</b>, ti fermi davvero: avvia il timer della pausa e alzati.</p>
-<p><b>✍️ Senza guardare.</b> Alla fine del 🍅 1 e del 🍅 2, prima della pausa, trovi tre domande. Rispondi su un foglio <b>senza scorrere in su</b>, poi controlla nei box indicati. Quelle sbagliate le segni: tornano nel riscaldamento di domani. È la parte che fa ricordare, quindi non si salta.</p>
+<p><b>✍️ Senza guardare.</b> Alla fine del 🍅 1 e del 🍅 2, prima della pausa, trovi tre domande. Rispondi su un foglio <b>senza scorrere in su</b>, poi apri le risposte nascoste nel box. Quelle sbagliate le segni: tornano nel riscaldamento di domani. È la parte che fa ricordare, quindi non si salta.</p>
 <p><b>Due passate.</b> Le parti che cominciano con <b>🔹</b> sono gli approfondimenti: gli incalzi del docente e le dimostrazioni "da 30". Alla <b>prima passata le salti</b>; le leggi <b>dopo</b>, solo per i blocchi in cui sei più debole (sabato 12 dicembre, vedi il calendario). Tutto il resto è il nucleo ⭐: ti basta per rispondere bene a ogni domanda del programma; i 🔹 servono quando il docente incalza.</p>
 </div>
 
@@ -935,11 +935,21 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <div class="lett-try">
 <p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
 <ol>
-<li>Scrivi le definizioni di <var>Θ</var>, <var>O</var> e <var>Ω</var>, con le costanti e con "per ogni <var>n ≥ n₀</var>".</li>
-<li><var>O</var>, <var>Θ</var> e <var>Ω</var> vogliono dire "caso peggiore, medio, migliore"? Rispondi e fai l'esempio di insertion sort.</li>
-<li>Insertion sort: quanto costa nel caso migliore e nel caso peggiore? Su quali input capitano, e quanto vale <var>t<sub>j</sub></var> nei due casi?</li>
+<li>Scrivi le definizioni di <var>Θ</var>, <var>O</var> e <var>Ω</var>, con le costanti e con "per ogni <var>n ≥ n₀</var>".<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><var>Θ(g(n))</var>: le <var>f(n)</var> per cui esistono costanti positive <var>c₁</var>, <var>c₂</var>, <var>n₀</var> con <var>0 ≤ c₁g(n) ≤ f(n) ≤ c₂g(n)</var> per ogni <var>n ≥ n₀</var> (corridoio).</p>
+<p><var>O(g(n))</var>: esistono costanti positive <var>c</var>, <var>n₀</var> con <var>0 ≤ f(n) ≤ cg(n)</var> per ogni <var>n ≥ n₀</var> (soffitto).</p>
+<p><var>Ω(g(n))</var>: esistono costanti positive <var>c</var>, <var>n₀</var> con <var>0 ≤ cg(n) ≤ f(n)</var> per ogni <var>n ≥ n₀</var> (pavimento).</p>
+</details></li>
+<li><var>O</var>, <var>Θ</var> e <var>Ω</var> vogliono dire "caso peggiore, medio, migliore"? Rispondi e fai l'esempio di insertion sort.<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>No: parlano di <i>una funzione</i>. Prima scegli quale funzione guardi (tempo nel caso peggiore, nel migliore…), poi la incastri con <var>Θ</var>, <var>O</var> o <var>Ω</var>.</p>
+<p>Insertion sort: il caso peggiore è <var>Θ(n²)</var>; il tempo su qualsiasi input è <var>O(n²)</var> e <var>Ω(n)</var>, ma <b>non</b> <var>Θ(n²)</var>, perché su input già ordinato è <var>Θ(n)</var>.</p>
+</details></li>
+<li>Insertion sort: quanto costa nel caso migliore e nel caso peggiore? Su quali input capitano, e quanto vale <var>t<sub>j</sub></var> nei due casi?<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Caso migliore: array già ordinato, <var>t<sub>j</sub> = 1</var> per <var>j = 2, 3, …, n</var>, costo <var>Θ(n)</var>.</p>
+<p>Caso peggiore: array in ordine inverso (decrescente), <var>t<sub>j</sub> = j</var>, e <var>2 + 3 + … + n = n(n+1)/2 − 1</var>: costo <var>Θ(n²)</var>.</p>
+</details></li>
 </ol>
-<p class="note">Poi controlla: la 1 nei box 📖 delle pp. 38, 40 e 41; la 2 nel 💡 del corridoio ("La trappola in cui sei caduto il <var>2/11"</var>) e nella tabella della domanda trappola; la 3 nel box 📖 di p. 23. Segna quelle sbagliate.</p>
+<p class="note">Scrivi tutte e tre le risposte, poi apri i box. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
 </div>
 
 <div class="lett-pause">
@@ -1108,11 +1118,29 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <div class="lett-try">
 <p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
 <ol>
-<li>Scrivi le righe 8–17 di <span class="proc">MERGE</span> a memoria. A cosa servono le sentinelle ∞?</li>
-<li>Enuncia l'invariante del ciclo e nomina le tre mosse. Nella conservazione: perché <var>L[i]</var> è il più piccolo elemento non ancora copiato?</li>
-<li>Perché <span class="proc">MERGE</span> costa <var>Θ(n)</var>? Di' quante iterazioni fa il ciclo delle righe 12–17 e quanto costa ognuna.</li>
+<li>Scrivi le righe 8–17 di <span class="proc">MERGE</span> a memoria. A cosa servono le sentinelle ∞?<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code"> 8  L[n1 + 1] = ∞
+ 9  R[n2 + 1] = ∞
+10  i = 1
+11  j = 1
+12  for k = p to r
+13      if L[i] ≤ R[j]
+14          A[k] = L[i]
+15          i = i + 1
+16      else A[k] = R[j]
+17          j = j + 1</pre>
+<p>Le sentinelle evitano di controllare a ogni passo se <var>L</var> o <var>R</var> sono finiti: ∞ perde ogni confronto con una carta vera. Il ciclo fa esattamente <var>r − p + 1</var> passi, quindi le due ∞ non vengono mai copiate in <var>A</var>.</p>
+</details></li>
+<li>Enuncia l'invariante del ciclo e nomina le tre mosse. Nella conservazione: perché <var>L[i]</var> è il più piccolo elemento non ancora copiato?<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>All'inizio di ogni iterazione del ciclo delle righe 12–17, <var>A[p..k−1]</var> contiene, ordinati, i <var>k − p</var> elementi più piccoli di <var>L[1..n₁+1]</var> e <var>R[1..n₂+1]</var>; inoltre <var>L[i]</var> e <var>R[j]</var> sono i più piccoli elementi dei loro array non ancora copiati in <var>A</var>.</p>
+<p>Tre mosse: inizializzazione, conservazione, conclusione.</p>
+<p>Conservazione, con <var>L[i] ≤ R[j]</var>: per l'invariante <var>L[i]</var> e <var>R[j]</var> sono i minimi rimasti nei loro array (che sono ordinati); siccome <var>L[i] ≤ R[j]</var>, <var>L[i]</var> è il minimo tra tutti i non copiati.</p>
+</details></li>
+<li>Perché <span class="proc">MERGE</span> costa <var>Θ(n)</var>? Di' quante iterazioni fa il ciclo delle righe 12–17 e quanto costa ognuna.<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Con <var>n = r − p + 1</var>: le righe 1–3 e 8–11 costano un tempo costante ciascuna, i cicli delle righe 4–7 (copie in <var>L</var> e <var>R</var>) costano <var>Θ(n₁ + n₂) = Θ(n)</var>, e il ciclo delle righe 12–17 fa <var>n</var> iterazioni, ciascuna in tempo costante. Totale <var>Θ(n)</var>.</p>
+</details></li>
 </ol>
-<p class="note">Poi controlla: la 1 nello pseudocodice di p. 27 e nel 🗣️ sulle sentinelle; la 2 nel box 📖 dell'invariante, nel 💡 subito prima (le tre mosse) e nel 🗣️ dopo la dimostrazione; la 3 nella soluzione del 🔮 "Quanto costa MERGE?", nella seconda metà di questo 🍅: lì trovi quante iterazioni fa il ciclo delle righe 12–17 e quanto costano le copie in <var>L</var> e <var>R</var>. Segna quelle sbagliate.</p>
+<p class="note">Scrivi tutte e tre le risposte, poi apri i box. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
 </div>
 
 <div class="lett-pause">
@@ -1466,11 +1494,33 @@ RIGHT(i)
 <div class="lett-try">
 <p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
 <ol>
-<li>Scrivi la proprietà del max-heap e gli indici di padre, figlio sinistro e figlio destro del nodo <var>i</var>.</li>
-<li>Scrivi <span class="proc">MAX-HEAPIFY</span> a memoria. Che cosa deve essere già vero quando la chiami?</li>
-<li>Perché <span class="proc">MAX-HEAPIFY</span> costa <var>O(lg n)</var>? Scrivi la ricorrenza e di' da dove viene il <var>2n/3</var>.</li>
+<li>Scrivi la proprietà del max-heap e gli indici di padre, figlio sinistro e figlio destro del nodo <var>i</var>.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Per ogni nodo <var>i</var> diverso dalla radice: <var>A[<span class="proc">PARENT</span>(i)] ≥ A[i]</var>. Quindi il massimo sta in radice. Non è un array ordinato: tra fratelli non c'è nessun ordine.</p>
+<p>Padre: <var><span class="proc">PARENT</span>(i) = ⌊i/2⌋</var>. Figlio sinistro: <var><span class="proc">LEFT</span>(i) = 2i</var>. Figlio destro: <var><span class="proc">RIGHT</span>(i) = 2i + 1</var>.</p>
+</details></li>
+<li>Scrivi <span class="proc">MAX-HEAPIFY</span> a memoria. Che cosa deve essere già vero quando la chiami?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">MAX-HEAPIFY(A, i)
+ 1  l = LEFT(i)
+ 2  r = RIGHT(i)
+ 3  if l ≤ A.heap-size and A[l] &gt; A[i]
+ 4      massimo = l
+ 5  else massimo = i
+ 6  if r ≤ A.heap-size and A[r] &gt; A[massimo]
+ 7      massimo = r
+ 8  if massimo ≠ i
+ 9      scambia A[i] con A[massimo]
+10      MAX-HEAPIFY(A, massimo)</pre>
+<p><b>Precondizione:</b> i sottoalberi con radice in <var><span class="proc">LEFT</span>(i)</var> e <var><span class="proc">RIGHT</span>(i)</var> sono già max-heap; solo <var>A[i]</var> può essere più piccolo dei figli. Si scambia con il più grande dei due figli, perché diventa padre dell'altro.</p>
+</details></li>
+<li>Perché <span class="proc">MAX-HEAPIFY</span> costa <var>O(lg n)</var>? Scrivi la ricorrenza e di' da dove viene il <var>2n/3</var>.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><var>Θ(1)</var> per confrontare <var>A[i]</var> con i figli, più la chiamata su un sottoalbero figlio, che ha al più <var>2n/3</var> nodi: T(n) <var>≤ T(2n/3) + Θ(1)</var>. Teorema dell'esperto, <var>a = 1</var>, <var>b = 3/2</var>, <var>n<sup>log<sub>b</sub> a</sup> = n<sup>0</sup> = 1</var>: caso 2, T(n) <var>= O(lg n)</var>. Oppure: O(h) su un nodo di altezza <var>h</var>.</p>
+<p>Il <var>2n/3</var>: caso peggiore con l'ultimo livello pieno esattamente a metà, tutto nel sottoalbero sinistro. Sinistro <var>2<sup>h</sup> − 1</var> nodi, destro <var>2<sup>h−1</sup> − 1</var>, quindi <var>n = 3·2<sup>h−1</sup> − 1</var>, <var>2<sup>h</sup> = (2n + 2)/3</var> e il sinistro ha <var>(2n − 1)/3 &lt; 2n/3</var> nodi.</p>
+</details></li>
 </ol>
-<p class="note">Poi controlla: la 1 nel box 📖 di p. 127 e nel box 📖 "la proprietà del max-heap" (p. 128); la 2 nel box 📖 delle pp. 129–130; la 3 nella sezione "Perché costa <var>O(lg n)</var>, e il famoso <var>2n/3</var>". Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
+<p class="note">Scrivi tutte e tre le risposte, poi apri i box. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
 </div>
 
 <div class="lett-pause">
@@ -1587,11 +1637,31 @@ RIGHT(i)
 <div class="lett-try">
 <p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
 <ol>
-<li>Scrivi <span class="proc">BUILD-MAX-HEAP</span>. Perché il ciclo parte da <var>⌊n/2⌋</var> e scende? Enuncia l'invariante.</li>
-<li>Perché <span class="proc">BUILD-MAX-HEAP</span> costa O(n) e non solo <var>O(n lg n)</var>? Quanti nodi di altezza <var>h</var> ci sono al più?</li>
-<li>Scrivi <span class="proc">HEAPSORT</span>. Quanto costa? È in loco? È stabile?</li>
+<li>Scrivi <span class="proc">BUILD-MAX-HEAP</span>. Perché il ciclo parte da <var>⌊n/2⌋</var> e scende? Enuncia l'invariante.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">BUILD-MAX-HEAP(A)
+1  A.heap-size = A.length
+2  for i = ⌊A.length/2⌋ downto 1
+3      MAX-HEAPIFY(A, i)</pre>
+<p>I nodi <var>⌊n/2⌋ + 1, …, n</var> sono foglie, cioè heap di un elemento. Si scende perché HEAPIFY su <var>i</var> vuole i figli già radici di max-heap, e i figli <var>2i</var>, <var>2i + 1</var> hanno indice più alto: sono già stati sistemati.</p>
+<p><b>Invariante:</b> all'inizio di ogni iterazione del for, ogni nodo <var>i + 1, i + 2, …, n</var> è la radice di un max-heap. Inizializzazione: sono foglie. Conservazione: i figli di <var>i</var> sono radici di max-heap, quindi HEAPIFY rende <var>i</var> radice di un max-heap. Conclusione: <var>i = 0</var>, anche il nodo 1 è radice di un max-heap.</p>
+</details></li>
+<li>Perché <span class="proc">BUILD-MAX-HEAP</span> costa O(n) e non solo <var>O(n lg n)</var>? Quanti nodi di altezza <var>h</var> ci sono al più?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Al più <var>⌈n/2<sup>h+1</sup>⌉</var> nodi di altezza <var>h</var> (Esercizio 6.3-3), e HEAPIFY su un nodo di altezza <var>h</var> costa O(h): la maggior parte dei nodi è bassa e costa poco. Sommando per <var>h</var> da 0 a <var>⌊lg n⌋</var> si ottiene <var>O(n · Σ h/2<sup>h</sup>)</var>, e la serie fino a ∞ vale <var>(1/2)/(1 − 1/2)² = 2</var> (Formula A.8 con <var>x = 1/2</var>). Quindi O(n). <var>O(n lg n)</var> è corretto ma non stretto.</p>
+</details></li>
+<li>Scrivi <span class="proc">HEAPSORT</span>. Quanto costa? È in loco? È stabile?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">HEAPSORT(A)
+1  BUILD-MAX-HEAP(A)
+2  for i = A.length downto 2
+3      scambia A[1] con A[i]
+4      A.heap-size = A.heap-size − 1
+5      MAX-HEAPIFY(A, 1)</pre>
+<p><b>Costo</b> <var>O(n lg n)</var>: BUILD-MAX-HEAP O(n), più <var>n − 1</var> chiamate di HEAPIFY da <var>O(lg n)</var>. <b>In loco: sì</b>, solo un numero costante di elementi fuori dall'array. <b>Stabile: no</b>: ⟨2<sub>a</sub>, 2<sub>b</sub>, 1⟩ diventa ⟨1, 2<sub>b</sub>, 2<sub>a</sub>⟩.</p>
+</details></li>
 </ol>
-<p class="note">Poi controlla: la 1 nel box 📖 delle pp. 131–133; la 2 nella sezione "Perché è O(n) e non <var>O(n lg n)</var>"; la 3 nel box 📖 delle pp. 127 · 134 e nel 🗣️ subito dopo il 🔮 su heapsort. Segna quelle sbagliate.</p>
+<p class="note">Scrivi tutte e tre le risposte, poi apri i box. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
 </div>
 
 <div class="lett-pause">
@@ -1885,11 +1955,35 @@ riga 8: restituisce 4</pre>
 <div class="lett-try">
 <p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
 <ol>
-<li>Scrivi QUICKSORT e PARTITION a memoria.</li>
-<li>Enuncia l'invariante di PARTITION con le quattro regioni. Nella conservazione, caso <var>A[j] ≤ x</var>: quale elemento finisce in <var>A[j − 1]</var> e perché è <var>&gt; x</var>?</li>
-<li>Quanto costa PARTITION e perché? Quicksort è in loco? È stabile?</li>
+<li>Scrivi QUICKSORT e PARTITION a memoria.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">QUICKSORT(A, p, r)
+1  if p &lt; r
+2      q = PARTITION(A, p, r)
+3      QUICKSORT(A, p, q − 1)
+4      QUICKSORT(A, q + 1, r)</pre>
+<pre class="lett-code">PARTITION(A, p, r)
+1  x = A[r]
+2  i = p − 1
+3  for j = p to r − 1
+4      if A[j] ≤ x
+5          i = i + 1
+6          scambia A[i] con A[j]
+7  scambia A[i + 1] con A[r]
+8  return i + 1</pre>
+</details></li>
+<li>Enuncia l'invariante di PARTITION con le quattro regioni. Nella conservazione, caso <var>A[j] ≤ x</var>: quale elemento finisce in <var>A[j − 1]</var> e perché è <var>&gt; x</var>?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>All'inizio di ogni iterazione del ciclo delle righe 3–6: <var>A[p..i]</var> contiene elementi <var>≤ x</var>, <var>A[i + 1..j − 1]</var> elementi <var>&gt; x</var>, <var>A[r] = x</var>. La quarta regione, <var>A[j..r − 1]</var>, non è ancora stata guardata e l'invariante non ne dice niente.</p>
+<p>Caso <var>A[j] ≤ x</var>: <var>i</var> avanza, si scambiano <var>A[i]</var> e <var>A[j]</var>, poi avanza <var>j</var>. In <var>A[j − 1]</var> finisce il primo elemento della regione dei grandi, che per l'invariante è <var>&gt; x</var>. Se la regione dei grandi è vuota, lo scambio è di <var>A[j]</var> con sé stesso e non cambia niente.</p>
+</details></li>
+<li>Quanto costa PARTITION e perché? Quicksort è in loco? È stabile?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><var>Θ(n)</var>, con <var>n = r − p + 1</var>: il ciclo for fa <var>n − 1</var> iterazioni, ognuna a tempo costante (un confronto e al più uno scambio); le righe 1–2 e 7–8 costano un tempo costante.</p>
+<p>In loco: PARTITION scambia elementi dentro l'array, senza array di appoggio. Non stabile: gli scambi possono invertire due elementi uguali, per esempio ⟨2<sub>a</sub>, 2<sub>b</sub>, 1⟩ diventa ⟨1, 2<sub>b</sub>, 2<sub>a</sub>⟩.</p>
+</details></li>
 </ol>
-<p class="note">Poi controlla: la 1 nei due box 📖 con lo pseudocodice (pp. 141 e 142); la 2 nel 💡 con le quattro regioni, nel box 📖 dell'invariante (p. 142) e nella soluzione del 🔮 con la dimostrazione (l'ultimo paragrafo dice chi finisce in <var>A[j − 1]</var>); la 3 nella sezione "Costo di PARTITION, in loco, stabile?". Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
+<p class="note">Scrivi tutte e tre le risposte, poi apri i box. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
 </div>
 
 <div class="lett-pause">
@@ -1995,11 +2089,21 @@ riga 8: restituisce 4</pre>
 <div class="lett-try">
 <p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
 <ol>
-<li>Caso peggiore di quicksort: quando capita, qual è la ricorrenza, quanto costa? Fai un esempio di input.</li>
-<li>Dimostrazione con il metodo di sostituzione: scrivi la ricorrenza (7.1) con il max, l'ipotesi, e di' dove sta il massimo di <var>q² + (n − q − 1)²</var>.</li>
-<li>Perché una divisione 9 a 1 a ogni livello dà comunque <var>O(n lg n)</var>?</li>
+<li>Caso peggiore di quicksort: quando capita, qual è la ricorrenza, quanto costa? Fai un esempio di input.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Quando ogni divisione è <var>n − 1</var> e 0: il pivot è sempre il più grande o il più piccolo. Ricorrenza T(n) <var>= T(n − 1) + Θ(n)</var>, che dà <var>Θ(n²)</var> (serie aritmetica). Esempio: l'array già ordinato, con il pivot in <var>A[r]</var>.</p>
+</details></li>
+<li>Dimostrazione con il metodo di sostituzione: scrivi la ricorrenza (7.1) con il max, l'ipotesi, e di' dove sta il massimo di <var>q² + (n − q − 1)²</var>.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p class="book-eq">T(n) = max<sub>0 ≤ q ≤ n−1</sub> (T(q) + T(n − q − 1)) + Θ(n)</p>
+<p>Ipotesi: T(n) <var>≤ cn²</var> per qualche costante <var>c</var>. Il massimo di <var>q² + (n − q − 1)²</var> sta agli estremi, <var>q = 0</var> oppure <var>q = n − 1</var>, dove vale <var>(n − 1)²</var>. Resta <var>cn² − c(2n − 1) + Θ(n) ≤ cn²</var> per <var>c</var> abbastanza grande: <var>O(n²)</var>.</p>
+</details></li>
+<li>Perché una divisione 9 a 1 a ogni livello dà comunque <var>O(n lg n)</var>?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Nell'albero di ricorsione ogni livello costa al più cn, perché i sottoarray di un livello hanno in tutto al più <var>n</var> elementi. Il ramo più lungo ha <var>log<sub>10/9</sub> n</var> livelli, cioè <var>Θ(lg n)</var>: cambiare base costa solo una costante. Totale <var>O(n lg n)</var>.</p>
+</details></li>
 </ol>
-<p class="note">Poi controlla: la 1 nel 💡 e nel 🗣️ del caso peggiore; la 2 nel box 📖 di p. 149 e nel 💡 "I tre passaggi da saper giustificare"; la 3 nella sezione "Perché anche 9 a 1 dà <var>O(n lg n)</var>". Segna quelle sbagliate.</p>
+<p class="note">Scrivi tutte e tre le risposte, poi apri i box. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
 </div>
 
 <div class="lett-pause">
@@ -2443,11 +2547,19 @@ RANDOMIZED-QUICKSORT(A, p, r)
 <div class="lett-try">
 <p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
 <ol>
-<li>Che cos'è un albero di decisione? Che cosa sono i nodi interni e le foglie, e perché le foglie sono almeno <var>n!</var>?</li>
-<li>Enuncia e dimostra il Teorema 8.1, compreso il perché di <var>lg(n!) = Ω(n lg n)</var>.</li>
-<li>Perché heapsort e merge sort sono ottimi e quicksort no?</li>
+<li>Che cos'è un albero di decisione? Che cosa sono i nodi interni e le foglie, e perché le foglie sono almeno <var>n!</var>?<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>È un albero binario pieno che rappresenta i confronti fatti da un dato ordinamento per confronti su input di dimensione <var>n</var> fissata. Ogni nodo interno <var>i:j</var> è un confronto <var>a<sub>i</sub> ≤ a<sub>j</sub></var> (sì a sinistra, no a destra), ogni foglia una permutazione; un'esecuzione è un cammino dalla radice a una foglia.</p>
+<p>Le foglie sono almeno <var>n!</var> perché un algoritmo corretto deve poter produrre ogni permutazione: se una mancasse, sull'input che la richiede sbaglierebbe.</p>
+</details></li>
+<li>Enuncia e dimostra il Teorema 8.1, compreso il perché di <var>lg(n!) = Ω(n lg n)</var>.<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Ogni ordinamento per confronti richiede <var>Ω(n lg n)</var> confronti nel caso peggiore. Il caso peggiore è l'altezza <var>h</var> dell'albero di decisione. Le foglie <var>l</var> sono almeno <var>n!</var> e, essendo l'albero binario, al più <var>2<sup>h</sup></var>: <var>n! ≤ l ≤ 2<sup>h</sup></var>, quindi <var>h ≥ lg(n!)</var>.</p>
+<p>Poi <var>n! ≥ (n/2)<sup>n/2</sup></var> (almeno <var>n/2</var> fattori sono <var>≥ n/2</var>), quindi <var>lg(n!) ≥ (n/2)(lg n − 1) ≥ (1/4) n lg n</var> per <var>n ≥ 4</var>: è <var>Ω(n lg n)</var> con <var>c = 1/4</var>, <var>n₀ = 4</var>.</p>
+</details></li>
+<li>Perché heapsort e merge sort sono ottimi e quicksort no?<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Heapsort e merge sort costano <var>O(n lg n)</var> nel caso peggiore, che coincide col limite inferiore <var>Ω(n lg n)</var> del Teorema 8.1: nessun ordinamento per confronti li batte di più di un fattore costante. Il teorema parla del caso peggiore, e quello di quicksort è <var>Θ(n²)</var>: non raggiunge il limite.</p>
+</details></li>
 </ol>
-<p class="note">Poi controlla: la 1 nel box 📖 di pp. 157–158 e nel 🗣️ subito dopo il 🔮 dell'input ⟨2, 9, 4⟩; la 2 nella soluzione del 🔮 con la dimostrazione e nel 💡 "I due passaggi da saper giustificare"; la 3 nella sezione del Corollario 8.2 e nella sua tabella. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
+<p class="note">Scrivi tutte e tre le risposte, poi apri i box. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
 </div>
 
 <div class="lett-pause">
@@ -2569,11 +2681,37 @@ B = ⟨0, 1_a, 1_b, 2, 3⟩</pre>
 <div class="lett-try">
 <p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
 <ol>
-<li>Scrivi <span class="proc">COUNTING-SORT</span> a memoria e simulalo su <var>⟨2, 0, 2, 1⟩</var> con <var>k = 2</var>.</li>
-<li>Quanto costa, quando conviene, e perché non contraddice il Teorema 8.1?</li>
-<li>Perché è stabile? Che cosa succede se il ciclo finale va in avanti?</li>
+<li>Scrivi <span class="proc">COUNTING-SORT</span> a memoria e simulalo su <var>⟨2, 0, 2, 1⟩</var> con <var>k = 2</var>.<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">COUNTING-SORT(A, B, k)
+ 1  sia C[0..k] un nuovo array
+ 2  for i = 0 to k
+ 3      C[i] = 0
+ 4  for j = 1 to A.length
+ 5      C[A[j]] = C[A[j]] + 1
+ 6  // C[i] adesso contiene il numero di elementi uguali a i.
+ 7  for i = 1 to k
+ 8      C[i] = C[i] + C[i − 1]
+ 9  // C[i] adesso contiene il numero di elementi minori o uguali a i.
+10  for j = A.length downto 1
+11      B[C[A[j]]] = A[j]
+12      C[A[j]] = C[A[j]] − 1</pre>
+<pre class="lett-code">dopo riga 5:  C[0..2] = ⟨1, 1, 2⟩
+dopo riga 8:  C[0..2] = ⟨1, 2, 4⟩
+j = 4: A[4] = 1 → B[2] = 1, C[1] = 1
+j = 3: A[3] = 2 → B[4] = 2, C[2] = 3
+j = 2: A[2] = 0 → B[1] = 0, C[0] = 0
+j = 1: A[1] = 2 → B[3] = 2, C[2] = 2
+B = ⟨0, 1, 2, 2⟩</pre>
+</details></li>
+<li>Quanto costa, quando conviene, e perché non contraddice il Teorema 8.1?<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Due cicli su <var>C</var> da <var>Θ(k)</var> e due sull'input da <var>Θ(n)</var>: <var>Θ(n + k)</var>. Conviene quando <var>k = O(n)</var>: allora <var>n ≤ n + k ≤ (1 + c)n</var>, cioè <var>Θ(n)</var>. Non contraddice il Teorema 8.1 perché non è un ordinamento per confronti: usa i valori come indici di un array.</p>
+</details></li>
+<li>Perché è stabile? Che cosa succede se il ciclo finale va in avanti?<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Dopo la riga 8 <var>C[v]</var> è l'ultimo posto per <var>v</var>, e i posti si riempiono da destra (riga 12). Scorrendo l'input da destra, l'ultimo <var>v</var> dell'input prende l'ultimo posto, il penultimo il penultimo: gli uguali escono nell'ordine dell'input.</p>
+<p>In avanti l'output resta ordinato ma non è stabile: gli uguali escono invertiti (su <var>⟨1<sub>a</sub>, 3, 0, 1<sub>b</sub>, 2⟩</var> si ottiene <var>⟨0, 1<sub>b</sub>, 1<sub>a</sub>, 2, 3⟩</var>).</p>
+</details></li>
 </ol>
-<p class="note">Poi controlla: la 1 nel box 📖 dello pseudocodice (p. 160) e, per il metodo, nell'esempio svolto della Figura 8.2; la 2 nel box 📖 sul costo (p. 160, sezione "Costo, quando conviene") e nei 🗣️ subito sotto; la 3 nel 💡 "Perché è stabile" e nella soluzione del 🔮 col ciclo in avanti. Segna quelle sbagliate.</p>
+<p class="note">Scrivi tutte e tre le risposte, poi apri i box. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
 </div>
 
 <div class="lett-pause">
@@ -2822,11 +2960,38 @@ LIST-INSERT′(L, x)
 <div class="lett-try">
 <p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
 <ol>
-<li>Coda circolare su <var>Q[1..n]</var>: che cosa indicano <var>head</var> e <var>tail</var>, quando è vuota, quando è piena, perché al più <var>n − 1</var> elementi? Scrivi ENQUEUE.</li>
-<li>Scrivi LIST-INSERT e LIST-DELETE. Quanto costano SEARCH, INSERT, DELETE? E cancellare per chiave?</li>
-<li>A che cosa serve la sentinella, e che cosa di solito non migliora?</li>
+<li>Coda circolare su <var>Q[1..n]</var>: che cosa indicano <var>head</var> e <var>tail</var>, quando è vuota, quando è piena, perché al più <var>n − 1</var> elementi? Scrivi ENQUEUE.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><var>Q.head</var> è il primo elemento della fila, <var>Q.tail</var> il prossimo posto libero; dopo <var>n</var> si torna a 1. Vuota se <var>head = tail</var>, piena se <var>head = tail + 1</var> (con il giro: <var>head = 1</var> e <var>tail = n</var>). Si lascia sempre un posto libero, quindi al più <var>n − 1</var> elementi: con <var>n</var> elementi <var>tail</var> tornerebbe su <var>head</var> e piena e vuota sarebbero indistinguibili.</p>
+<pre class="lett-code">ENQUEUE(Q, x)
+1  Q[Q.tail] = x
+2  if Q.tail == Q.length
+3      Q.tail = 1
+4  else Q.tail = Q.tail + 1</pre>
+</details></li>
+<li>Scrivi LIST-INSERT e LIST-DELETE. Quanto costano SEARCH, INSERT, DELETE? E cancellare per chiave?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">LIST-INSERT(L, x)
+1  x.next = L.head
+2  if L.head ≠ NIL
+3      L.head.prev = x
+4  L.head = x
+5  x.prev = NIL
+
+LIST-DELETE(L, x)
+1  if x.prev ≠ NIL
+2      x.prev.next = x.next
+3  else L.head = x.next
+4  if x.next ≠ NIL
+5      x.next.prev = x.prev</pre>
+<p>SEARCH <var>Θ(n)</var> nel caso peggiore (può scorrere tutta la lista); INSERT in testa <var>O(1)</var>; DELETE dato il puntatore <var>O(1)</var>, grazie a <var>prev</var>. Cancellare per chiave costa <var>Θ(n)</var> nel caso peggiore, perché prima serve LIST-SEARCH.</p>
+</details></li>
+<li>A che cosa serve la sentinella, e che cosa di solito non migliora?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>La sentinella <var>L.nil</var> è un oggetto fittizio che prende il posto di NIL e chiude la lista ad anello: elimina le condizioni al contorno su testa e coda, e LIST-DELETE′ diventa due righe senza <span class="mono">if</span>. Di solito non abbassa i costi asintotici: può ridurre le costanti e soprattutto rende il codice più chiaro. Costa un oggetto in più per lista: con tante liste piccole spreca memoria.</p>
+</details></li>
 </ol>
-<p class="note">Poi controlla: la 1 nel 💡 della coda circolare, nei due box 📖 che lo seguono (pp. 193–194 e lo pseudocodice di p. 194) e nel 🔮 con <var>Q[1..4]</var>; la 2 nei box 📖 delle liste (pp. 196–197); la 3 nel 💡 della sentinella, nel box 📖 "che cosa fa guadagnare" (p. 198) e nel 🗣️ della sentinella. Segna quelle sbagliate.</p>
+<p class="note">Scrivi tutte e tre le risposte, poi apri i box. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
 </div>
 
 <div class="lett-pause">
@@ -3184,11 +3349,22 @@ T[8]  17</pre>
 <div class="lett-try">
 <p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
 <ol>
-<li>Tavola a indirizzamento diretto: com'è fatta, quanto costano le tre operazioni, quali sono i due limiti?</li>
-<li>Concatenamento: che cosa fanno INSERT, SEARCH e DELETE e quanto costano nel caso peggiore? Che cos'è <var>α</var>? Qual è il caso peggiore della ricerca?</li>
-<li>Enuncia l'ipotesi di hashing uniforme semplice e il Teorema 11.1, poi dimostralo.</li>
+<li>Tavola a indirizzamento diretto: com'è fatta, quanto costano le tre operazioni, quali sono i due limiti?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Un array <var>T[0..m − 1]</var> con una cella per ogni chiave dell'universo <var>U = {0, 1, …, m − 1}</var>: la cella <var>k</var> punta all'elemento di chiave <var>k</var>, oppure è NIL. SEARCH, INSERT e DELETE costano <var>O(1)</var> nel caso peggiore. Limiti: se <var>U</var> è troppo grande la tavola di dimensione <var>|U|</var> è impraticabile; e se le chiavi effettivamente memorizzate sono poche rispetto a <var>U</var>, quasi tutto lo spazio è sprecato.</p>
+</details></li>
+<li>Concatenamento: che cosa fanno INSERT, SEARCH e DELETE e quanto costano nel caso peggiore? Che cos'è <var>α</var>? Qual è il caso peggiore della ricerca?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Ogni cella <var>T[j]</var> punta alla lista degli elementi con valore hash <var>j</var>. INSERT mette <var>x</var> in testa a <var>T[h(x.key)]</var>: <var>O(1)</var> nel caso peggiore. SEARCH scorre <var>T[h(k)]</var>: tempo proporzionale alla sua lunghezza. DELETE riceve il puntatore a <var>x</var>: <var>O(1)</var> con liste doppiamente concatenate.</p>
+<p><var>α = n/m</var> è il fattore di carico: la lunghezza media di una lista, anche maggiore di 1. Caso peggiore della ricerca: tutte le <var>n</var> chiavi nella stessa cella, una lista lunga <var>n</var>, ricerca <var>Θ(n)</var>.</p>
+</details></li>
+<li>Enuncia l'ipotesi di hashing uniforme semplice e il Teorema 11.1, poi dimostralo.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Ipotesi: ogni elemento ha la stessa probabilità di finire in una qualsiasi delle <var>m</var> celle, indipendentemente dalle celle degli altri. Teorema 11.1: con il concatenamento, una ricerca senza successo richiede tempo <var>Θ(1 + α)</var> nel caso medio, sotto questa ipotesi.</p>
+<p>Dimostrazione: (1) per l'ipotesi, la chiave <var>k</var> non presente finisce in ciascuna cella con la stessa probabilità; (2) la ricerca scorre tutta <var>T[h(k)]</var>, di lunghezza attesa <var>E[n<sub>h(k)</sub>] = α</var>; (3) più il tempo <var>O(1)</var> per calcolare <var>h(k)</var> e accedere alla cella. Totale <var>Θ(1 + α)</var>.</p>
+</details></li>
 </ol>
-<p class="note">Poi controlla: la 1 nei due box 📖 dell'indirizzamento diretto (pp. 210 e 211) e nel 🗣️ che li segue; la 2 nel box 📖 del concatenamento (pp. 212–213) e nel 💡 del fattore di carico; la 3 nei box 📖 delle pp. 213–214 e di p. 214. Segna quelle sbagliate.</p>
+<p class="note">Scrivi tutte e tre le risposte, poi apri i box. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
 </div>
 
 <div class="lett-pause">
@@ -3991,15 +4167,27 @@ route();
 // le viste hanno un id: il browser scorrerebbe fino alla sezione; si torna invece al punto salvato
 window.addEventListener("load", () => requestAnimationFrame(() => { goTo(scrollPos[scrollKey()]); restoring = false; setMenu(true); }));
 
-/* richiamo a schede. All'inizio del blocco N: tutte le schede di N−1; dei blocchi prima solo le ⭐ e quelle
-   sbagliate l'ultima volta, le sbagliate per prime. L'esito resta sul dispositivo ("schede"). */
+/* richiamo a schede, corto (≤ 8, ~10 minuti). All'inizio del blocco N: prima le schede sbagliate o a metà
+   dei blocchi già fatti (max 3), poi le ⭐ del blocco precedente con schede (fino a 6 in tutto), poi una ⭐
+   per ciascun blocco più vecchio, la meno ripassata. Il mazzo completo resta nel 🃏 della vista Domande.
+   L'esito resta sul dispositivo ("schede"). */
 const seen = readJSON("schede", {});
 const cardId = c => { let h = 0; for (const ch of c.q) h = (h * 31 + ch.codePointAt(0)) | 0; return c.b + ":" + (h >>> 0).toString(36); };
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const rank = c => { const s = seen[cardId(c)]; return s ? ({r: 0, y: 1, g: 3}[s.r] ?? 2) : 2; };
+const RECALL_MAX = 8;
+const stale = c => (seen[cardId(c)] || {}).d || "";
+const byStale = a => shuffle(a).sort((x, y) => stale(x) < stale(y) ? -1 : stale(x) > stale(y) ? 1 : 0);
 function recallFor(i) {
-  const old = shuffle(CARDS.filter(c => ORDER.indexOf(c.b) < i - 1 && (c.k || rank(c) < 2)));
-  return shuffle(CARDS.filter(c => c.b === ORDER[i - 1]).concat(old.sort((x, y) => rank(x) - rank(y))));
+  const prev = ORDER.slice(0, i).filter(b => CARDS.some(c => c.b === b)).pop();
+  if (!prev) return [];
+  const done = CARDS.filter(c => ORDER.indexOf(c.b) < i);
+  const errs = shuffle(done.filter(c => rank(c) < 2)).sort((x, y) => rank(x) - rank(y)).slice(0, 3);
+  const out = errs.slice();
+  const add = c => { if (out.length < RECALL_MAX && !out.includes(c)) out.push(c); };
+  byStale(done.filter(c => c.b === prev && c.k)).forEach(c => { if (out.length < 6) add(c); });
+  ORDER.slice(0, ORDER.indexOf(prev)).forEach(b => { const c = byStale(done.filter(x => x.b === b && x.k && !out.includes(x)))[0]; if (c) add(c); });
+  return errs.concat(shuffle(out.slice(errs.length)));
 }
 const rich = $("#rich"), rHead = $("#rich-head"), rQ = $("#rich-q"), rBody = $("#rich-body"), rAct = $("#rich-act");
 let deck = [], deckAt = 0, deckName = "", deckN = 0, tally = {}, missed = [];
@@ -4081,7 +4269,7 @@ function recallButtons() {
   document.querySelectorAll("details.block.lett").forEach(d => {
     const i = ORDER.indexOf(d.id.slice(8));
     if (i < 1 || !recallFor(i).length || d.querySelector(".rich-start")) return;
-    const box = el("div", "lett-start rich-start", "<span>🔁 Prima di cominciare: il blocco precedente per intero, dei blocchi prima solo le ⭐ e le sbagliate.</span>");
+    const box = el("div", "lett-start rich-start", "<span>🔁 Prima di cominciare (≈ 10'): al massimo 8 schede. Prima quelle sbagliate, poi le ⭐ del blocco precedente, poi una per blocco più vecchio.</span>");
     box.appendChild(rBtn("▶ Richiamo", "lett-pill on", () => startDeck(recallFor(i), "Richiamo")));
     const host = d.querySelector(".lett-page") || d.querySelector(".lett-body");
     if (host) host.insertBefore(box, host.firstChild);

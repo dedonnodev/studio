@@ -3570,6 +3570,409 @@ CHAINED-HASH-DELETE(T, x)
 <p>Poi apri le risposte una alla volta e confronta: ogni cosa che manca o è sbagliata la segni in rosso. Mandami il foglio (anche una foto) in un unico messaggio: quello che non ricordi va nell'error log e torna nel riscaldamento di domani.</p>
 </div>
 </details>
+
+<!-- Lettura: Blocco 6b, hashing (indirizzamento aperto: ispezione lineare, quadratica, doppio hashing, DELETED, Teoremi 11.6 e 11.8, Corollario 11.7). Fonte: Cormen 3ª ed. it., cap. 11, pp. 223–229. BOZZA dall'OCR: le citazioni sono confrontate con l'OCR e con l'estratto, NON ancora con le immagini delle pagine (manca pdftoppm nella devShell). Formato: vedi AGENTS.md in questa cartella. Iniettata da build_docs.py -->
+<details class="block lett" id="lettura-6b">
+<summary><h3>Blocco <span class="mono">6b</span> · Indirizzamento aperto: tutto dentro la tavola</h3><span class="sec">Cormen pp. 223–229 · nucleo ⭐ ≈ 2 h di studio · 🔹 ≈ 45'</span></summary>
+<div class="lett-body">
+
+<p class="note">Due passate. Alla prima leggi solo il nucleo ⭐ e salti le parti che cominciano con 🔹. Alla fine del 🍅 1 trovi tre domande ✍️ da fare senza guardare. ✂️ Fuori dal 20% (puoi saltare): gli esercizi che la lezione non usa, il Problema 11-3 (come scegliere le costanti dell'ispezione quadratica), la densità <var>φ(m)/m</var> di p. 227, l'hashing perfetto (11.5). Indirizzamento diretto, concatenamento e funzioni hash sono nel blocco <span class="mono">6a</span>.</p>
+<p class="note">⚠️ Lezione in bozza: i 📖 sono ricopiati dall'OCR del capitolo e non sono ancora stati confrontati con le immagini delle pagine. Enunciati e pseudocodice sono stati confrontati anche con l'estratto del libro. La tavola della Figura 11.5 è ricostruita dalla didascalia e dai valori hash, perché l'OCR perde le figure.</p>
+
+<!-- ================= 🍅 1 ================= -->
+<h4>🍅 1 · Ispezioni, tre modi di calcolarle, cancellazione</h4>
+<div class="lett-start"><span>Copre le pp. 223–227 · due metà da 35 minuti, con 5 minuti di pausa in mezzo</span><button type="button" class="tmr" data-min="35" data-done="⏰ Fine prima metà: pausa di 5 minuti">▶ Avvia 🍅 1, prima metà (35')</button></div>
+
+<div class="lett-intuit">
+<p class="lett-kicker">💡 Parole che servono</p>
+<p><b>Ispezione</b>: guardare una cella della tavola (in inglese <i>probe</i>). <b>Sequenza di ispezione</b> di una chiave: l'ordine in cui guardi le celle per quella chiave. <b>Permutazione</b> di <var>⟨0, 1, …, m − 1⟩</var>: gli stessi <var>m</var> numeri in un altro ordine, ognuno una volta sola; le permutazioni sono <var>m!</var>. <b>Relativamente primi</b>: due interi che hanno massimo comune divisore 1 (9 e 4 sì, 9 e 6 no). <b>Addensamento</b>: una fila di celle occupate una dopo l'altra; alcuni lo chiamano <i>agglomerazione</i> (in inglese <i>clustering</i>), il libro dice addensamento. Dal blocco <span class="mono">6a</span>: fattore di carico <var>α = n/m</var>, con <var>n</var> elementi e <var>m</var> celle.</p>
+</div>
+
+<h4>⭐ Indirizzamento aperto: niente liste, si cerca un'altra cella</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Un parcheggio con <var>m</var> posti numerati e nessun posto fuori. Arrivi al tuo posto e lo trovi occupato: non ti metti in coda dietro (quello era il concatenamento), provi un altro posto, poi un altro, secondo un giro (la sequenza di ispezione) che dipende dalla tua targa. Chi ti cerca rifà lo stesso giro. Ogni cella contiene una chiave oppure NIL: non ci sono puntatori. Due conseguenze: la tavola si può riempire, quindi <var>α ≤ 1</var>; e la memoria che non spendi in puntatori la puoi spendere in celle.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">pp. 223–224</span></p>
+<p>«Nell'<b><i>indirizzamento aperto</i></b>, tutti gli elementi sono memorizzati nella tavola hash stessa; ovvero ogni cella della tavola contiene un elemento dell'insieme dinamico o la costante NIL. Quando cerchiamo un elemento, esaminiamo sistematicamente le celle della tavola finché non troviamo l'elemento desiderato o finché non ci accorgiamo che l'elemento non si trova nella tavola.»</p>
+<p>«Per effettuare un inserimento mediante l'indirizzamento aperto, esaminiamo in successione le posizioni della tavola hash (<b><i>ispezione</i></b>), finché non troviamo una cella vuota in cui inserire la chiave. Anziché seguire sempre lo stesso ordine <var>0, 1, …, m − 1</var> (che richiede un tempo di ricerca <var>Θ(n)</var>), la sequenza delle posizioni esaminate durante una ispezione <i>dipende dalla chiave da inserire</i>. Per determinare quali celle esaminare, estendiamo la funzione hash in modo da includere l'ordine di ispezione (a partire da 0) come secondo input. Quindi, la funzione hash diventa</p>
+<p class="book-eq">h : U × {0, 1, …, m − 1} → {0, 1, …, m − 1}</p>
+<p>Con l'indirizzamento aperto si richiede che, per ogni chiave <var>k</var>, la <b><i>sequenza di ispezione</i></b></p>
+<p class="book-eq">⟨h(k, 0), h(k, 1), …, h(k, m − 1)⟩</p>
+<p>sia una permutazione di <var>⟨0, 1, …, m − 1⟩</var>, in modo che ogni posizione della tavola hash possa essere considerata come possibile cella in cui inserire una nuova chiave mentre la tavola si riempie.»</p>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (che cos'è):</b> "Tutti gli elementi stanno nella tavola: ogni cella contiene un elemento o NIL, senza liste e senza puntatori. La funzione hash prende due argomenti, la chiave e il numero d'ordine dell'ispezione: <var>h(k, i)</var> è la cella che guardo al tentativo <var>i</var>, con <var>i</var> che parte da 0. Per ogni chiave la sequenza <var>⟨h(k, 0), …, h(k, m − 1)⟩</var> deve essere una permutazione di <var>⟨0, …, m − 1⟩</var>: così, prima di arrendermi, ho guardato tutte le celle. Ci sta al più un elemento per cella, quindi <var>n ≤ m</var> e <var>α ≤ 1</var>."</p>
+<p class="lett-oral">🗣️ <b>Perché usarlo:</b> niente puntatori, quindi a parità di memoria più celle, e potenzialmente meno collisioni (p. 223). Il prezzo: <var>α ≤ 1</var> (p. 227), mentre con il concatenamento <var>α</var> poteva superare 1.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "perché non ispezionare sempre nell'ordine <var>0, 1, …, m − 1</var>?" Tutte le chiavi farebbero lo stesso giro: le <var>n</var> chiavi finirebbero nelle prime <var>n</var> celle e ogni ricerca le scorrerebbe dall'inizio, tempo <var>Θ(n)</var> (p. 223). Per questo la sequenza deve dipendere dalla chiave. (La spiegazione è mia; il libro dà solo il <var>Θ(n)</var>.)</p>
+
+<h4>⭐ <span class="proc">HASH-INSERT</span> e <span class="proc">HASH-SEARCH</span></h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Le due procedure fanno lo stesso giro: <var>h(k, 0)</var>, <var>h(k, 1)</var>, … L'inserimento si ferma alla prima cella vuota e ci scrive <var>k</var>. La ricerca si ferma quando trova <var>k</var>, oppure alla prima cella vuota: se <var>k</var> ci fosse, l'inserimento l'avrebbe messa lì o prima, mai dopo. Nello pseudocodice gli elementi sono chiavi senza dati satelliti: la cella contiene direttamente <var>k</var>.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">p. 224</span></p>
+<pre class="lett-code">HASH-INSERT(T, k)
+1  i = 0
+2  repeat
+3      j = h(k, i)
+4      if T[j] == NIL
+5          T[j] = k
+6          return j
+7      else i = i + 1
+8  until i == m
+9  error “overflow della tavola hash”
+
+HASH-SEARCH(T, k)
+1  i = 0
+2  repeat
+3      j = h(k, i)
+4      if T[j] == k
+5          return j
+6      i = i + 1
+7  until T[j] == NIL or i == m
+8  return NIL</pre>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice <span class="pg">p. 224</span></p>
+<p>«L'algoritmo che ricerca la chiave <var>k</var> esamina la stessa sequenza di celle che ha esaminato l'algoritmo di inserimento quando ha inserito la chiave <var>k</var>. Quindi, la ricerca può terminare (senza successo) quando trova una cella vuota, perché la chiave <var>k</var> sarebbe stata inserita lì e non dopo nella sua sequenza di ispezione (questo ragionamento presuppone che le chiavi non vengano cancellate dalla tavola hash).»</p>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (le due procedure):</b> "<span class="proc">HASH-INSERT</span> prova le celle <var>h(k, 0)</var>, <var>h(k, 1)</var>, …: nella prima che contiene NIL scrive <var>k</var> e restituisce l'indice; dopo <var>m</var> tentativi falliti segnala overflow, la tavola è piena. <span class="proc">HASH-SEARCH</span> segue la stessa sequenza: restituisce <var>j</var> se <var>T[j] = k</var>, e si ferma con NIL quando trova una cella vuota oppure dopo <var>m</var> ispezioni." Perché può fermarsi alla cella vuota? Perché l'inserimento di <var>k</var> ha seguito la stessa sequenza e si sarebbe fermato lì. Vale solo se nessuno ha cancellato chiavi: è il problema dell'ultima parte di questo 🍅.</p>
+
+<h4>⭐ Ispezione lineare e addensamento primario</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Il giro più semplice: parti dalla cella che ti dà una funzione hash normale <var>h′</var> (una di quelle del blocco <span class="mono">6a</span>) e vai avanti di una cella alla volta; dopo l'ultima ricominci dalla cella 0. Esempio svolto, con <var>m = 7</var> e <var>h′(k) = k mod 7</var>: inserisco 3, 10, 17. Il 3 va nella cella 3. Il 10 ha <var>10 mod 7 = 3</var>: cella 3 occupata, va nella 4. Il 17 ha <var>17 mod 7 = 3</var>: celle 3 e 4 occupate, va nella 5. Tre chiavi, una fila di tre celle piene.</p>
+<p>Il difetto si vede già: le file crescono da sole. Chiunque cada in un punto qualsiasi della fila scorre fino in fondo e la allunga di uno. Più una fila è lunga, più è facile caderci dentro.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">p. 225</span></p>
+<p>«Data una funzione hash ordinaria <var>h′ : U → {0, 1, …, m − 1}</var>, che chiameremo <b><i>funzione hash ausiliaria</i></b>, il metodo dell'<b><i>ispezione lineare</i></b> usa la funzione hash</p>
+<p class="book-eq">h(k, i) = (h′(k) + i) mod m</p>
+<p>per <var>i = 0, 1, …, m − 1</var>. […] Poiché la prima cella ispezionata determina l'intera sequenza di ispezioni, ci sono soltanto <var>m</var> sequenze di ispezione distinte.</p>
+<p>L'ispezione lineare è facile da implementare, ma presenta un problema noto come <b><i>addensamento primario</i></b>: si formano lunghe file di celle occupate, che aumentano il tempo medio di ricerca. Gli addensamenti si formano perché una cella vuota preceduta da <var>i</var> celle piene ha la probabilità <var>(i + 1)/m</var> di essere la prossima a essere occupata. Le lunghe file di celle occupate tendono a diventare sempre più lunghe e il tempo di ricerca medio aumenta.»</p>
+</div>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> Tavola con <var>m = 11</var> celle, ispezione lineare, <var>h′(k) = k mod 11</var>. Inserisci nell'ordine 10, 22, 31, 4, 15, 28, 17, 88, 59 (Esercizio 11.4-1). (a) Per ogni chiave scrivi le celle ispezionate e disegna la tavola finale. (b) Quante ispezioni fa <span class="proc">HASH-SEARCH</span> per trovare 59? E per cercare 26, che non c'è? (c) Restano due celle vuote: per ciascuna, con che probabilità sarà la prossima a essere occupata?</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<pre class="lett-code">k    h′(k)   celle ispezionate   finisce in
+10    10     10                  10
+22     0     0                    0
+31     9     9                    9
+ 4     4     4                    4
+15     4     4, 5                 5
+28     6     6                    6
+17     6     6, 7                 7
+88     0     0, 1                 1
+59     4     4, 5, 6, 7, 8        8
+
+cella   0   1   2    3    4   5   6   7   8   9   10
+T      22  88  NIL  NIL   4  15  28  17  59  31  10</pre>
+<p>(a) In tutto 16 ispezioni per 9 chiavi. Le celle piene formano una fila sola: 4, 5, …, 10 e poi, girando, 0 e 1. Nove celle di seguito.</p>
+<p>(b) Per trovare 59: celle 4, 5, 6, 7, 8, cioè 5 ispezioni, le stesse del suo inserimento. Per 26: <var>26 mod 11 = 4</var>, poi 5, 6, 7, 8, 9, 10, 0, 1 tutte occupate da altre chiavi, infine la cella 2 che è NIL: 10 ispezioni per dire "non c'è".</p>
+<p>(c) La cella 2 è preceduta da 9 celle piene: la occupa la prossima chiave se <var>h′</var> cade su una di quelle 9 o sulla 2 stessa, cioè 10 valori su 11: probabilità <var>(9 + 1)/11 = 10/11</var>. La cella 3 è preceduta da 0 celle piene (la 2 è vuota): <var>(0 + 1)/11 = 1/11</var>. Qui suppongo che <var>h′</var> mandi la prossima chiave in ognuna delle 11 celle con la stessa probabilità. È l'addensamento primario: con probabilità 10/11 la fila lunga si allunga ancora.</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (ispezione lineare):</b> "<var>h(k, i) = (h′(k) + i) mod m</var>, con <var>h′</var> funzione hash ausiliaria: parto da <var>T[h′(k)]</var> e scorro una cella alla volta, tornando alla cella 0 dopo la <var>m − 1</var>. La prima cella determina tutta la sequenza, quindi le sequenze distinte sono solo <var>m</var>. È facile da implementare ma soffre di addensamento primario: si formano lunghe file di celle occupate, perché una cella vuota preceduta da <var>i</var> celle piene viene occupata con probabilità <var>(i + 1)/m</var>. Le file lunghe tendono ad allungarsi e il tempo medio di ricerca cresce."</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "da dove viene <var>(i + 1)/m</var>?" La cella vuota viene occupata se la posizione iniziale <var>h′(k)</var> della prossima chiave è una delle <var>i</var> celle piene che la precedono (da lì si scorre fino a lei) oppure la cella stessa: <var>i + 1</var> posizioni iniziali su <var>m</var>, tutte con la stessa probabilità. (Spiegazione mia; il libro dà solo la formula.)</p>
+
+<div class="lett-pause">
+<b>⏸ Pausa 5'</b>
+<span>Sei a metà del 🍅 1. Alzati un momento. La seconda metà: due giri migliori di quello lineare, e come si cancella.</span>
+<button type="button" class="tmr" data-min="5" data-done="⏰ Pausa finita: seconda metà del 🍅 1">▶ Avvia pausa (5')</button>
+</div>
+<div class="lett-start"><span>Seconda metà: ispezione quadratica, doppio hashing, DELETED · 35 minuti</span><button type="button" class="tmr" data-min="35" data-done="⏰ Fine 🍅 1: fai le tre domande, poi pausa">▶ Avvia 🍅 1, seconda metà (35')</button></div>
+
+<h4>⭐ Ispezione quadratica e addensamento secondario</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Per non restare incollato alla fila, a ogni tentativo salti più lontano: lo spostamento dalla cella di partenza cresce con <var>i²</var>. Le lunghe file di celle vicine non si formano più. Resta un difetto più piccolo: il giro dipende ancora solo dalla cella di partenza. Due chiavi che partono dalla stessa cella fanno tutto il giro insieme, e si intralciano a ogni passo.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">pp. 225–226</span></p>
+<p>«L'<b><i>ispezione quadratica</i></b> usa una funzione hash della forma</p>
+<p class="book-eq">h(k, i) = (h′(k) + c<sub>1</sub>i + c<sub>2</sub>i<sup>2</sup>) mod m &nbsp; (11.5)</p>
+<p>dove <var>h′</var> è una funzione hash ausiliaria, <var>c<sub>1</sub></var> e <var>c<sub>2</sub> ≠ 0</var> sono costanti ausiliarie e <var>i = 0, 1, …, m − 1</var>. […] Inoltre, se due chiavi hanno la stessa posizione iniziale di ispezione, allora le loro sequenze di ispezione sono identiche, perché <var>h(k<sub>1</sub>, 0) = h(k<sub>2</sub>, 0)</var> implica <var>h(k<sub>1</sub>, i) = h(k<sub>2</sub>, i)</var>. Questa proprietà porta a una forma più lieve di addensamento, che chiameremo <b><i>addensamento secondario</i></b>. Come nell'ispezione lineare, la prima posizione determina l'intera sequenza, quindi vengono utilizzate soltanto <var>m</var> sequenze di ispezione distinte.»</p>
+</div>
+<div class="lett-try">
+<p><b>🔹 🔮 Prevedi.</b> <var>m = 11</var>, <var>c<sub>1</sub> = 1</var>, <var>c<sub>2</sub> = 3</var> (i valori dell'Esercizio 11.4-1), una chiave con <var>h′(k) = 0</var>. Scrivi la sequenza <var>h(k, i) = (i + 3i²) mod 11</var> per <var>i</var> da 0 a 10. È una permutazione di <var>⟨0, …, 10⟩</var>?</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<pre class="lett-code">i          0  1   2   3   4   5    6    7    8    9   10
+i + 3i²    0  4  14  30  52  80  114  154  200  252  310
+mod 11     0  4   3   8   8   3    4    0    2   10    2</pre>
+<p>No: le celle 0, 2, 3, 4 e 8 compaiono due volte, e le celle 1, 5, 6, 7 e 9 mai. Questa chiave può vedere solo 6 celle su 11: se quelle sei sono piene, <span class="proc">HASH-INSERT</span> segnala overflow anche con cinque celle libere. Per questo il libro (pp. 225–226) avverte che, per usare tutta la tavola, <var>c<sub>1</sub></var>, <var>c<sub>2</sub></var> ed <var>m</var> non si possono scegliere arbitrariamente.</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (ispezione quadratica):</b> "<var>h(k, i) = (h′(k) + c<sub>1</sub>i + c<sub>2</sub>i²) mod m</var>, con <var>c<sub>2</sub> ≠ 0</var>: parto da <var>T[h′(k)]</var> e mi sposto di quantità che dipendono da <var>i</var> in modo quadratico. Secondo il libro funziona molto meglio della lineare (p. 225). Due limiti. Uno: <var>c<sub>1</sub></var>, <var>c<sub>2</sub></var> ed <var>m</var> non si possono scegliere arbitrariamente, se voglio usare tutta la tavola. Due: addensamento secondario, cioè due chiavi con la stessa posizione iniziale hanno la stessa sequenza intera; per questo le sequenze distinte sono ancora solo <var>m</var>."</p>
+
+<h4>⭐ Doppio hashing</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Due funzioni hash: la prima, <var>h<sub>1</sub></var>, dice da dove parti; la seconda, <var>h<sub>2</sub></var>, dice di quanto salti a ogni tentativo. Due chiavi che partono dalla stessa cella hanno quasi sempre un passo diverso, e si separano subito. Il giro dipende dalla chiave in due modi, quindi i giri possibili sono molti di più: circa <var>m²</var> invece di <var>m</var>.</p>
+<p>Un vincolo sul passo: deve essere relativamente primo con <var>m</var>. Con <var>m = 10</var> e passo 2, partendo dalla cella 0 vedresti solo 0, 2, 4, 6, 8 e poi di nuovo 0: mezza tavola.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">p. 226</span></p>
+<p>«Il <b><i>doppio hashing</i></b> usa una funzione hash della forma</p>
+<p class="book-eq">h(k, i) = (h<sub>1</sub>(k) + i h<sub>2</sub>(k)) mod m</p>
+<p>dove <var>h<sub>1</sub></var> e <var>h<sub>2</sub></var> sono funzioni hash ausiliarie. L'ispezione inizia dalla posizione <var>T[h<sub>1</sub>(k)]</var>; le successive posizioni sono distanziate dalle precedenti posizioni di una quantità <var>h<sub>2</sub>(k)</var>, modulo <var>m</var>. Quindi, diversamente dal caso dell'ispezione lineare o quadratica, la sequenza di ispezione qui dipende in due modi dalla chiave <var>k</var>, perché possono variare sia la posizione iniziale di ispezione sia la distanza fra due posizioni successive di ispezione.»</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice <span class="pg">p. 226</span></p>
+<p>«Il valore <var>h<sub>2</sub>(k)</var> deve essere relativamente primo con la dimensione <var>m</var> della tavola hash perché venga ispezionata l'intera tavola hash (vedere l'Esercizio 11.4-4). Un modo pratico per garantire questa condizione è scegliere <var>m</var> potenza di 2 e definire <var>h<sub>2</sub></var> in modo che produca sempre un numero dispari. Un altro modo è scegliere <var>m</var> primo e definire <var>h<sub>2</sub></var> in modo che generi sempre un numero intero positivo minore di <var>m</var>.»</p>
+</div>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> La tavola della Figura 11.5: <var>m = 13</var>, <var>h<sub>1</sub>(k) = k mod 13</var>, <var>h<sub>2</sub>(k) = 1 + (k mod 11)</var>. Contiene già 79 nella cella 1, 69 nella 4, 98 nella 5, 72 nella 7, 50 nella 11. (a) Inserisci 14: quali celle ispezioni e dove finisce? (b) Poi cerca 27, che non c'è: quali celle ispezioni? (c) 14 e 27 partono dalla stessa cella: fanno lo stesso giro?</p>
+<details><summary>Apri dopo averci provato (il punto (a) è la Figura 11.5 del libro; (b) e (c) calcolati con uno script, non dal libro)</summary>
+<p>(a) <var>14 mod 13 = 1</var> e <var>14 mod 11 = 3</var>, quindi <var>h<sub>1</sub>(14) = 1</var> e <var>h<sub>2</sub>(14) = 4</var>. Celle: 1 (occupata da 79), <var>1 + 4 = 5</var> (occupata da 98), <var>1 + 8 = 9</var> (vuota). Il 14 va nella cella 9, dopo 3 ispezioni.</p>
+<p>(b) <var>27 mod 13 = 1</var> e <var>27 mod 11 = 5</var>, quindi <var>h<sub>1</sub>(27) = 1</var> e <var>h<sub>2</sub>(27) = 6</var>. Celle: 1 (c'è 79), <var>1 + 6 = 7</var> (c'è 72), <var>(1 + 12) mod 13 = 0</var> (NIL). Tre ispezioni, risposta NIL.</p>
+<p>(c) No. Stessa partenza, passi diversi (4 e 6): dopo la prima cella le due sequenze si separano. Con l'ispezione lineare o quadratica sarebbero state identiche: è l'addensamento secondario, che il doppio hashing evita.</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (doppio hashing):</b> "<var>h(k, i) = (h<sub>1</sub>(k) + i h<sub>2</sub>(k)) mod m</var>: <var>h<sub>1</sub></var> dà la posizione iniziale, <var>h<sub>2</sub></var> la distanza tra un'ispezione e la successiva. La sequenza dipende dalla chiave in due modi. <var>h<sub>2</sub>(k)</var> deve essere relativamente primo con <var>m</var>, altrimenti non ispeziono tutta la tavola: o prendo <var>m</var> potenza di 2 e <var>h<sub>2</sub></var> sempre dispari, o <var>m</var> primo e <var>h<sub>2</sub></var> intero positivo minore di <var>m</var>, per esempio <var>h<sub>1</sub>(k) = k mod m</var> e <var>h<sub>2</sub>(k) = 1 + (k mod m′)</var> con <var>m′</var> un po' più piccolo di <var>m</var>. Con <var>m</var> primo o potenza di 2 le sequenze distinte sono <var>Θ(m²)</var>, una per ogni coppia <var>(h<sub>1</sub>(k), h<sub>2</sub>(k))</var>, e le prestazioni sono molto vicine a quelle dello schema ideale, l'hashing uniforme (p. 227)."</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "perché <var>1 + (k mod m′)</var> e non <var>k mod m′</var>?" Perché il passo non può essere 0: con passo 0 guarderei sempre la stessa cella. Con il <var>1 +</var> il passo sta tra 1 e <var>m′</var>, quindi è positivo e minore di <var>m</var>; se <var>m</var> è primo, è relativamente primo con <var>m</var>. Un primo <var>m</var> ha come divisori solo 1 e <var>m</var>, e un passo tra 1 e <var>m − 1</var> non è multiplo di <var>m</var>: il massimo comune divisore è 1. Con <var>m</var> potenza di 2 i divisori di <var>m</var> maggiori di 1 sono tutti pari, e un numero dispari non ne ha nessuno. (Ragionamento mio, non dal libro.) "E se non sono relativamente primi?" Se il massimo comune divisore è <var>d</var>, si esamina solo una frazione <var>1/d</var> della tavola prima di tornare alla posizione iniziale (Esercizio 11.4-4): sopra, <var>m = 10</var> e passo 2 danno <var>d = 2</var>, mezza tavola.</p>
+
+<h4>⭐ Le tre tecniche a confronto</h4>
+<div class="scroll"><table>
+<thead><tr><th>Tecnica</th><th><var>h(k, i)</var></th><th>Sequenze distinte</th><th>Addensamento</th></tr></thead>
+<tbody>
+<tr><td>Ispezione lineare</td><td><var>(h′(k) + i) mod m</var></td><td><var>m</var></td><td>primario: lunghe file di celle occupate</td></tr>
+<tr><td>Ispezione quadratica</td><td><var>(h′(k) + c<sub>1</sub>i + c<sub>2</sub>i²) mod m</var></td><td><var>m</var></td><td>secondario, più lieve: stessa partenza, stessa sequenza</td></tr>
+<tr><td>Doppio hashing</td><td><var>(h<sub>1</sub>(k) + i h<sub>2</sub>(k)) mod m</var></td><td><var>Θ(m²)</var>, con <var>m</var> primo o potenza di 2</td><td>il libro non ne indica; è la migliore delle tre</td></tr>
+</tbody></table></div>
+<p class="note">Fonte della tabella: pp. 225–227. Tutte e tre garantiscono che la sequenza sia una permutazione (p. 225), a patto di scegliere bene i parametri nella quadratica e nel doppio hashing.</p>
+
+<h4>⭐ Cancellazione: perché serve DELETED</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>La ricerca si ferma alla prima cella vuota. Se cancelli una chiave scrivendo NIL, apri un buco in mezzo al giro di altre chiavi: chi era passato da quella cella trovandola occupata, ed era andato oltre, non si ritrova più, perché la ricerca si ferma al buco. Rimedio: un cartello "qui c'era qualcuno", il valore DELETED. La ricerca lo scavalca e prosegue. L'inserimento lo tratta come una cella libera e ci può scrivere.</p>
+<p>Esempio svolto, sulla tavola con ispezione lineare di prima (il 4 nella cella 4, il 15 nella 5, il 59 nella 8). Cancello 15 scrivendo NIL nella cella 5, poi cerco 59: <var>h′(59) = 4</var>. Con <var>i = 0</var> guardo <var>T[4] = 4</var>: non è 59 e non è NIL, continuo. Con <var>i = 1</var> guardo <var>T[5]</var>: è NIL, il ciclo finisce. Risposta: NIL. Ma il 59 è ancora nella cella 8. (Calcolato, non dal libro.)</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">pp. 224–225</span></p>
+<p>«La cancellazione da una tavola hash a indirizzamento aperto è un'operazione difficile. Quando cancelliamo una chiave dalla cella <var>i</var>, non possiamo semplicemente marcare questa cella come vuota inserendovi la costante NIL. Così facendo, potrebbe essere impossibile ritrovare qualsiasi chiave <var>k</var> nel cui inserimento abbiamo esaminato la cella <var>i</var> e l'abbiamo trovata occupata. Una soluzione consiste nel marcare la cella registrandovi il valore speciale DELETED, anziché NIL. Dovremo quindi modificare la procedura HASH-INSERT per trattare tale cella come se fosse vuota, in modo da potere inserire una nuova chiave. Nessuna modifica è richiesta per HASH-SEARCH, perché questa procedura ignora i valori DELETED durante la ricerca. Notate che, quando si usa il valore speciale DELETED, i tempi di ricerca non dipendono più dal fattore di carico <var>α</var>; per questo motivo, viene scelto di preferenza il concatenamento come tecnica di risoluzione delle collisioni quando le chiavi devono essere cancellate.»</p>
+</div>
+<div class="lett-try">
+<p><b>🔹 🔮 Prevedi.</b> Stessa tavola, ma al posto del 15 scrivi DELETED nella cella 5. (a) Cerca 59: quali celle ispezioni? (b) Inserisci 37 con <span class="proc">HASH-INSERT</span> modificata: dove finisce? (c) Dopo il punto (b) cerca 15, che non c'è più: quante ispezioni?</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<p>(a) Alla riga 4 DELETED non è 59, alla riga 7 DELETED non è NIL, quindi si prosegue. Celle 4, 5, 6, 7, 8: trovato nella cella 8, con 5 ispezioni, come prima della cancellazione.</p>
+<p>(b) <var>37 mod 11 = 4</var>: cella 4 occupata, cella 5 DELETED, trattata come vuota: il 37 va nella cella 5.</p>
+<p>(c) <var>15 mod 11 = 4</var>: celle 4, 5 (ora c'è 37), 6, 7, 8, 9, 10, 0, 1 tutte occupate da altre chiavi, poi la cella 2 che è NIL: 10 ispezioni, risposta NIL.</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (cancellazione):</b> "Non posso mettere NIL nella cella cancellata: la ricerca si ferma alla prima cella vuota, e le chiavi che nel loro inserimento erano passate da quella cella trovandola occupata diventerebbero introvabili. Scrivo il valore speciale DELETED. <span class="proc">HASH-SEARCH</span> non cambia: DELETED non è la chiave cercata e non è NIL, quindi prosegue. <span class="proc">HASH-INSERT</span> va modificata perché tratti DELETED come una cella vuota. Il prezzo: i tempi di ricerca non dipendono più da <var>α</var>. Per questo, se le chiavi devono essere cancellate, di preferenza si sceglie il concatenamento."</p>
+<p class="lett-oral">🗣️ <b>Incalzo probabile:</b> "perché i tempi non dipendono più da <var>α</var>?" Perché <var>α = n/m</var> conta solo le chiavi presenti, mentre la ricerca deve scavalcare anche le celle DELETED, come se fossero occupate. Dopo molti inserimenti e cancellazioni la tavola può contenere poche chiavi, quindi <var>α</var> piccolo, ed essere piena di DELETED: le ricerche restano lunghe. (Spiegazione mia; il libro lo afferma senza motivarlo.)</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "come modifichi <span class="proc">HASH-INSERT</span>? E <span class="proc">HASH-DELETE</span>?" È l'Esercizio 11.4-2, e la risposta è mia, non del libro. In <span class="proc">HASH-INSERT</span> la riga 4 diventa <span class="mono">if T[j] == NIL or T[j] == DELETED</span>. <span class="proc">HASH-DELETE</span><var>(T, k)</var>: cerco <var>k</var> con <span class="proc">HASH-SEARCH</span>; se restituisce una cella <var>j</var>, scrivo <var>T[j]</var> = DELETED.</p>
+
+<div class="lett-try">
+<p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
+<ol>
+<li>Che cos'è l'indirizzamento aperto? Che cosa deve valere per la sequenza di ispezione di ogni chiave? Scrivi <span class="proc">HASH-INSERT</span> e <span class="proc">HASH-SEARCH</span>.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Tutti gli elementi stanno nella tavola: ogni cella contiene un elemento o NIL, senza liste e senza puntatori. La funzione hash è <var>h(k, i)</var>, con <var>i</var> numero d'ordine dell'ispezione a partire da 0. Per ogni chiave la sequenza <var>⟨h(k, 0), …, h(k, m − 1)⟩</var> deve essere una permutazione di <var>⟨0, …, m − 1⟩</var>. Quindi <var>n ≤ m</var> e <var>α ≤ 1</var>.</p>
+<p>Le due procedure: confronta il tuo pseudocodice con il primo box 📖 di p. 224, quello con le due procedure.</p>
+</details></li>
+<li>Scrivi le tre funzioni <var>h(k, i)</var>: lineare, quadratica, doppio hashing. Per ognuna: quante sequenze distinte, quale addensamento?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Lineare: <var>(h′(k) + i) mod m</var>; <var>m</var> sequenze; addensamento primario. Quadratica: <var>(h′(k) + c<sub>1</sub>i + c<sub>2</sub>i²) mod m</var> con <var>c<sub>2</sub> ≠ 0</var>; <var>m</var> sequenze; addensamento secondario. Doppio hashing: <var>(h<sub>1</sub>(k) + i·h<sub>2</sub>(k)) mod m</var>, con <var>h<sub>2</sub>(k)</var> relativamente primo con <var>m</var>; <var>Θ(m²)</var> sequenze; il libro non indica addensamenti.</p>
+</details></li>
+<li>Perché non si cancella scrivendo NIL? Che cosa si fa, quali procedure cambiano, che prezzo si paga?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>La ricerca si ferma alla prima cella NIL: un NIL al posto di una chiave cancellata nasconde le chiavi che, inserendosi, avevano trovato quella cella occupata ed erano andate oltre. Si scrive DELETED. <span class="proc">HASH-INSERT</span> cambia: tratta DELETED come una cella vuota. <span class="proc">HASH-SEARCH</span> non cambia: DELETED non è NIL, quindi lo scavalca. Prezzo: i tempi di ricerca non dipendono più da <var>α</var>; se si cancella spesso, meglio il concatenamento.</p>
+</details></li>
+</ol>
+<p class="note">Scrivi tutte e tre le risposte, poi apri i box. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
+</div>
+
+<div class="lett-pause">
+<b>⏸ Pausa 10'</b>
+<span>Alzati. Dopo: quante ispezioni servono in media, con dimostrazione.</span>
+<button type="button" class="tmr" data-min="10" data-done="⏰ Pausa finita: 🍅 2">▶ Avvia pausa (10')</button>
+</div>
+
+<!-- ================= 🍅 2 ================= -->
+<h4>🍅 2 · Quante ispezioni: Teorema 11.6, Corollario 11.7, Teorema 11.8</h4>
+<div class="lett-start"><span>Copre le pp. 225 e 227–229 · 30 minuti</span><button type="button" class="tmr" data-min="30" data-done="⏰ Fine 🍅 2: pausa breve, poi chiusura">▶ Avvia 🍅 2 (30')</button></div>
+
+<h4>⭐ L'ipotesi: hashing uniforme</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Nel blocco <span class="mono">6a</span> l'ipotesi era un dado: ogni chiave cade in una cella a caso. Qui una chiave non ha una cella, ha un giro intero. L'ipotesi diventa: il giro di ogni chiave è un mazzo di <var>m</var> carte, numerate da 0 a <var>m − 1</var>, mescolato bene. Tutti gli <var>m!</var> ordini hanno la stessa probabilità. È un modello ideale: nessuna delle tre tecniche lo realizza, perché producono al più <var>m²</var> giri diversi, e <var>m!</var> è molto più grande. Il doppio hashing è quella che gli si avvicina di più.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">p. 225</span></p>
+<p>«Nella nostra analisi facciamo l'ipotesi di <b><i>hashing uniforme</i></b>: supponiamo che ogni chiave abbia la stessa probabilità di avere come sequenza di ispezione una delle <var>m!</var> permutazioni di <var>⟨0, 1, …, m − 1⟩</var>. L'hashing uniforme estende il concetto di hashing uniforme semplice definito precedentemente al caso in cui la funzione hash produce, non un singolo numero, ma un'intera sequenza di ispezione.»</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice <span class="pg">p. 225</span></p>
+<p>«Tuttavia, nessuna di queste tecniche soddisfa l'ipotesi di hashing uniforme, in quanto nessuna di esse è in grado di generare più di <var>m<sup>2</sup></var> sequenze di ispezione differenti (anziché <var>m!</var>, come richiede l'hashing uniforme). Il doppio hashing ha il maggior numero di sequenze di ispezione e, come si può prevedere, fornisce i risultati migliori.»</p>
+</div>
+
+<h4>⭐ Teorema 11.6: ricerca senza successo, al più <var>1/(1 − α)</var> ispezioni</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Cerchi una chiave che non c'è: ti fermi alla prima cella vuota. La prima ispezione la fai sempre. La seconda la fai solo se la prima cella era occupata: succede con probabilità <var>n/m = α</var>, perché <var>n</var> celle su <var>m</var> sono piene e il giro è a caso. La terza solo se erano occupate le prime due: probabilità circa <var>α²</var>. E così via. In media le ispezioni sono circa <var>1 + α + α² + α³ + …</var></p>
+<p>Questa somma vale <var>1/(1 − α)</var> quando <var>0 ≤ α &lt; 1</var> (serie geometrica). Per convincerti: chiamala <var>S</var>. Allora <var>S = 1 + α(1 + α + α² + …) = 1 + αS</var>, quindi <var>S − αS = 1</var>, cioè <var>S = 1/(1 − α)</var>.</p>
+<p>La dimostrazione usa un attrezzo in più, la formula (C.25) del libro: per una variabile <var>X</var> che vale 0, 1, 2, …, <var>E[X]</var> è la somma delle <var>Pr {X ≥ i}</var> per <var>i</var> da 1 in su. Perché: <var>X</var> conta le ispezioni, e l'ispezione numero <var>i</var> viene fatta esattamente quando <var>X ≥ i</var>. Metti una variabile indicatrice su ogni ispezione ("la <var>i</var>-esima viene fatta") e usa la linearità del valore atteso, come per quicksort.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Enunciato e dimostrazione <span class="pg">pp. 227–228</span></p>
+<p>«<b>Teorema 11.6</b><br>Nell'ipotesi di hashing uniforme, data una tavola hash a indirizzamento aperto con un fattore di carico <var>α = n/m &lt; 1</var>, il numero atteso di ispezioni in una ricerca senza successo è al massimo <var>1/(1 − α)</var>.</p>
+<p><b><i>Dimostrazione</i></b> In una ricerca senza successo, ogni ispezione, tranne l'ultima, accede a una cella occupata che non contiene la chiave desiderata e l'ultima cella esaminata è vuota. Definiamo la variabile casuale <var>X</var> come il numero di ispezioni fatte in una ricerca senza successo; definiamo inoltre <var>A<sub>i</sub></var> (con <var>i = 1, 2, …</var>) come l'evento in cui l'<var>i</var>-esima ispezione viene eseguita e trova una cella occupata. Allora l'evento <var>{X ≥ i}</var> è l'intersezione degli eventi <var>A<sub>1</sub> ∩ A<sub>2</sub> ∩ ··· ∩ A<sub>i−1</sub></var>. Limiteremo <var>Pr {X ≥ i}</var> limitando <var>Pr {A<sub>1</sub> ∩ A<sub>2</sub> ∩ ··· ∩ A<sub>i−1</sub>}</var>. Per l'Esercizio C.2-5, si ha</p>
+<p class="book-eq">Pr {A<sub>1</sub> ∩ A<sub>2</sub> ∩ ··· ∩ A<sub>i−1</sub>} = Pr {A<sub>1</sub>} · Pr {A<sub>2</sub> | A<sub>1</sub>} · Pr {A<sub>3</sub> | A<sub>1</sub> ∩ A<sub>2</sub>} ···<br>Pr {A<sub>i−1</sub> | A<sub>1</sub> ∩ A<sub>2</sub> ∩ ··· ∩ A<sub>i−2</sub>}</p>
+<p>Poiché ci sono <var>n</var> elementi ed <var>m</var> celle, <var>Pr {A<sub>1</sub>} = n/m</var>. Per <var>j &gt; 1</var>, la probabilità che la <var>j</var>-esima ispezione trovi una cella occupata, dopo che le prime <var>j − 1</var> ispezioni hanno trovato celle occupate, è <var>(n − j + 1)/(m − j + 1)</var>. Questa probabilità deriva dal fatto che dovremmo trovare uno dei restanti <var>(n − (j − 1))</var> elementi in una delle <var>(m − (j − 1))</var> celle non ancora esaminate e, per l'ipotesi di hashing uniforme, la probabilità è il rapporto di queste quantità. Osservando che <var>n &lt; m</var> implica che <var>(n − j)/(m − j) ≤ n/m</var> per ogni <var>j</var> tale che <var>0 ≤ j &lt; m</var>, allora per ogni <var>i</var> tale che <var>1 ≤ i ≤ m</var>, si ha</p>
+<p class="book-eq">Pr {X ≥ i} = n/m · (n − 1)/(m − 1) · (n − 2)/(m − 2) ··· (n − i + 2)/(m − i + 2)<br>≤ (n/m)<sup>i−1</sup><br>= α<sup>i−1</sup></p>
+<p>Adesso utilizziamo l'equazione (C.25) per limitare il numero atteso di ispezioni:</p>
+<p class="book-eq">E[X] = Σ<sub>i=1..∞</sub> Pr {X ≥ i}<br>≤ Σ<sub>i=1..∞</sub> α<sup>i−1</sup><br>= Σ<sub>i=0..∞</sub> α<sup>i</sup><br>= 1/(1 − α)»</p>
+</div>
+<p>Due passaggi che il libro lascia a te (conti miei). <b>Primo</b>, perché <var>(n − j)/(m − j) ≤ n/m</var>. I denominatori sono positivi (<var>j &lt; m</var>), quindi moltiplico in croce: la disuguaglianza equivale a <var>m(n − j) ≤ n(m − j)</var>, cioè <var>mn − mj ≤ mn − nj</var>, cioè <var>nj ≤ mj</var>. È vera perché <var>n &lt; m</var> e <var>j ≥ 0</var>. A parole: ogni cella occupata che scavalchi toglie un elemento e una cella, e la frazione di celle piene tra quelle rimaste scende. <b>Secondo</b>, quanti fattori ha il prodotto: <var>i − 1</var>, uno per ciascuna delle prime <var>i − 1</var> ispezioni. Sono <var>(n − j)/(m − j)</var> con <var>j = 0, 1, …, i − 2</var> (la <var>j</var> della disuguaglianza è il numero dell'ispezione meno uno), e ognuno è al più <var>n/m</var>. Da qui <var>(n/m)<sup>i−1</sup></var>.</p>
+<div class="lett-try">
+<p><b>🔹 🔮 Prevedi.</b> (a) Tavola piena a metà: al più quante ispezioni in media per una ricerca senza successo? E piena al 90%? (b) Fai lo stesso per <var>α = 3/4</var> e <var>α = 7/8</var> (Esercizio 11.4-3). (c) Che cosa succede al limite superiore <var>1/(1 − α)</var> quando <var>α</var> si avvicina a 1?</p>
+<details><summary>Apri dopo averci provato ((a) è nel libro, p. 228; (b) e (c) calcolati, non dal libro)</summary>
+<p>(a) <var>1/(1 − 0,5) = 2</var> e <var>1/(1 − 0,9) = 10</var>.</p>
+<p>(b) <var>1/(1 − 3/4) = 1/(1/4) = 4</var> e <var>1/(1 − 7/8) = 1/(1/8) = 8</var>.</p>
+<p>(c) Il denominatore <var>1 − α</var> va a 0 e il limite superiore cresce senza fermarsi: dimezzare lo spazio libero lo raddoppia (da 4 a 8 passando da 1/4 a 1/8 di celle libere). Una tavola a indirizzamento aperto non va tenuta quasi piena.</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (dimostrazione in quattro mosse):</b> "Uno: <var>X</var> è il numero di ispezioni di una ricerca senza successo; ogni ispezione tranne l'ultima trova una cella occupata, l'ultima una cella vuota. Quindi <var>X ≥ i</var> vuol dire che le prime <var>i − 1</var> ispezioni hanno trovato celle occupate. Due: per l'hashing uniforme, la prima cella è occupata con probabilità <var>n/m</var>; la <var>j</var>-esima, sapendo occupate le precedenti, con probabilità <var>(n − j + 1)/(m − j + 1)</var>, cioè elementi rimasti diviso celle non ancora esaminate. Tre: poiché <var>n &lt; m</var>, ognuno di questi rapporti è al più <var>n/m</var>, quindi <var>Pr {X ≥ i} ≤ (n/m)<sup>i−1</sup> = α<sup>i−1</sup></var>. Quattro: <var>E[X]</var> è la somma su <var>i ≥ 1</var> di <var>Pr {X ≥ i}</var>, che è al più la somma degli <var>α<sup>i−1</sup></var>: una serie geometrica, che vale <var>1/(1 − α)</var>." Dove usi l'ipotesi di hashing uniforme? Nella mossa due. Dove usi <var>α &lt; 1</var>? Nella mossa tre (<var>n &lt; m</var>) e nella quattro (la serie converge).</p>
+<p class="lett-oral">🗣️ <b>Che cosa significa:</b> se <var>α</var> è una costante minore di 1, una ricerca senza successo richiede tempo <var>O(1)</var> in media. Gli esempi del libro (p. 228): tavola piena a metà, al massimo <var>1/(1 − 0,5) = 2</var> ispezioni in media; piena al 90%, al massimo <var>1/(1 − 0,9) = 10</var>. Vicino a 1 il limite esplode: una tavola a indirizzamento aperto non va tenuta quasi piena. È un limite superiore ("al massimo"), non un valore esatto. E vale per lo schema ideale, l'hashing uniforme.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "e se la tavola è piena, <var>α = 1</var>?" Il teorema non si applica: chiede <var>α &lt; 1</var>, e <var>1/(1 − α)</var> non sarebbe definito. Una ricerca senza successo non trova mai NIL e si ferma solo quando <var>i = m</var>, dopo <var>m</var> ispezioni (riga 7 di <span class="proc">HASH-SEARCH</span>; ragionamento mio).</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "la somma arriva a ∞, ma le celle sono <var>m</var>." Per <var>i</var> grande <var>Pr {X ≥ i}</var> è 0: con <var>n</var> celle occupate le ispezioni sono al più <var>n + 1</var>. Zero è al più <var>α<sup>i−1</sup></var>, quindi la maggiorazione termine a termine resta vera. Per <var>i = 1</var> il prodotto non ha fattori e vale 1: la prima ispezione si fa sempre, e infatti <var>α<sup>0</sup> = 1</var>. (Ragionamento mio.)</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "dove usi che la sequenza è una permutazione?" Nella mossa due: una cella già esaminata non viene riguardata, quindi alla <var>j</var>-esima ispezione le celle possibili sono le <var>m − (j − 1)</var> non ancora viste. Da lì il denominatore <var>m − j + 1</var>. (Ragionamento mio.)</p>
+
+<h4>⭐ Corollario 11.7: l'inserimento</h4>
+<div class="lett-book">
+<p class="lett-kicker">📖 Enunciato e dimostrazione <span class="pg">p. 228</span></p>
+<p>«<b>Corollario 11.7</b><br>L'inserimento di un elemento in una tavola hash a indirizzamento aperto con un fattore di carico <var>α</var> richiede in media non più di <var>1/(1 − α)</var> ispezioni, nell'ipotesi di hashing uniforme.</p>
+<p><b><i>Dimostrazione</i></b> Un elemento viene inserito soltanto se c'è spazio nella tavola e, quindi, <var>α &lt; 1</var>. L'inserimento di una chiave richiede una ricerca senza successo seguita dalla sistemazione della chiave nella prima cella vuota che viene trovata. Quindi, il numero atteso di ispezioni è al massimo <var>1/(1 − α)</var>.»</p>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "Inserire una chiave nuova è fare una ricerca senza successo e scrivere nella prima cella vuota trovata: stesse ispezioni, stesso limite <var>1/(1 − α)</var>."</p>
+
+<h4>⭐ Teorema 11.8: ricerca con successo</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Trovare una chiave costa quanto è costato inserirla: stesso giro, stesse celle. E quando l'hai inserita la tavola era più vuota di adesso. Le prime chiavi sono entrate in una tavola quasi vuota e si trovano con circa una ispezione; solo le ultime hanno pagato il fattore di carico di oggi. La media su tutte le chiavi viene quindi più bassa di <var>1/(1 − α)</var>.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">p. 228</span></p>
+<p>«<b>Teorema 11.8</b><br>Data una tavola hash a indirizzamento aperto con un fattore di carico <var>α &lt; 1</var>, il numero atteso di ispezioni in una ricerca con successo è al massimo</p>
+<p class="book-eq">(1/α) ln (1/(1 − α))</p>
+<p>supponendo che l'hashing sia uniforme e che ogni chiave nella tavola abbia la stessa probabilità di essere cercata.»</p>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (enunciato e idea):</b> "Con hashing uniforme, <var>α &lt; 1</var> e ogni chiave della tavola cercata con la stessa probabilità, una ricerca con successo fa in media al più <var>(1/α) ln (1/(1 − α))</var> ispezioni. Idea: la ricerca di <var>k</var> segue la stessa sequenza del suo inserimento. Se <var>k</var> era la <var>(i + 1)</var>-esima chiave inserita, in quel momento la tavola conteneva <var>i</var> chiavi, cioè aveva fattore di carico <var>i/m</var>: per il Corollario 11.7 le ispezioni attese sono al più <var>1/(1 − i/m) = m/(m − i)</var>. Faccio la media sulle <var>n</var> chiavi, cioè su <var>i</var> da 0 a <var>n − 1</var>, e maggioro la somma con un integrale di <var>1/x</var>: da lì esce il logaritmo naturale." Numeri del libro (p. 229): tavola piena a metà, meno di 1,387 ispezioni; piena al 90%, meno di 2,559.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "dove usi l'ipotesi che ogni chiave sia cercata con la stessa probabilità?" Quando faccio la media: ognuna delle <var>n</var> chiavi pesa <var>1/n</var>, ed è il fattore <var>1/n</var> davanti alla somma. (Ragionamento mio.)</p>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 La dimostrazione <span class="pg">p. 229</span></p>
+<p>«<b><i>Dimostrazione</i></b> La ricerca di una chiave <var>k</var> segue la stessa sequenza di ispezione che è stata seguita quando è stato inserito l'elemento con chiave <var>k</var>. Per il Corollario 11.7, se <var>k</var> era la <var>(i + 1)</var>-esima chiave inserita nella tavola hash, il numero atteso di ispezioni fatte in una ricerca di <var>k</var> è al massimo <var>1/(1 − i/m) = m/(m − i)</var>. Calcolando la media su tutte le <var>n</var> chiavi della tavola hash, si ottiene il numero medio di ispezioni durante una ricerca con successo:</p>
+<p class="book-eq">(1/n) Σ<sub>i=0..n−1</sub> m/(m − i) = (m/n) Σ<sub>i=0..n−1</sub> 1/(m − i)<br>= (1/α) Σ<sub>k=m−n+1..m</sub> 1/k<br>≤ (1/α) ∫<sub>m−n</sub><sup>m</sup> (1/x) dx &nbsp; (per la disequazione (A.12))<br>= (1/α) ln (m/(m − n))<br>= (1/α) ln (1/(1 − α))»</p>
+</div>
+<p>🔹 I passaggi, uno per uno (spiegazioni mie). Prima riga: <var>m</var> non dipende da <var>i</var> ed esce dalla somma. Seconda: <var>m/n = 1/α</var>; poi cambio indice con <var>k = m − i</var>: quando <var>i</var> va da 0 a <var>n − 1</var>, <var>k</var> va da <var>m</var> giù fino a <var>m − n + 1</var>. Terza: <var>1/x</var> è decrescente, quindi <var>1/k</var> è al più l'area sotto <var>1/x</var> tra <var>k − 1</var> e <var>k</var>; sommando su <var>k</var> ottieni l'integrale da <var>m − n</var> a <var>m</var>. Quarta: l'integrale di <var>1/x</var> è <var>ln x</var>, e <var>ln m − ln (m − n) = ln (m/(m − n))</var>. Quinta: divido sopra e sotto per <var>m</var>: <var>m/(m − n) = 1/(1 − n/m) = 1/(1 − α)</var>.</p>
+<div class="lett-try">
+<p><b>🔹 🔮 Prevedi.</b> Calcola il limite del Teorema 11.8 per <var>α = 3/4</var> e <var>α = 7/8</var> (Esercizio 11.4-3; serve la calcolatrice: <var>ln 4 ≈ 1,386</var>, <var>ln 8 ≈ 2,079</var>) e confrontalo con quello della ricerca senza successo.</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<p><var>α = 3/4</var>: <var>(4/3) · ln 4 ≈ 1,333 · 1,386 ≈ 1,848</var>, contro 4 senza successo.</p>
+<p><var>α = 7/8</var>: <var>(8/7) · ln 8 ≈ 2,377</var>, contro 8 senza successo.</p>
+<p>Trovare una chiave che c'è costa molto meno che accorgersi che non c'è, e la distanza cresce quando la tavola si riempie.</p>
+</details>
+</div>
+
+<h4>⭐ Tranelli e domande trasversali</h4>
+<div class="scroll"><table>
+<thead><tr><th>Affermazione</th><th>Vera?</th><th>Perché</th></tr></thead>
+<tbody>
+<tr><td>Una ricerca senza successo fa <var>1/(1 − α)</var> ispezioni</td><td>❌ detta così</td><td>Ne fa <i>in media al massimo</i> <var>1/(1 − α)</var>, con l'hashing uniforme e <var>α &lt; 1</var></td></tr>
+<tr><td>Il doppio hashing soddisfa l'hashing uniforme</td><td>❌</td><td>Produce <var>Θ(m²)</var> sequenze, non <var>m!</var>. È solo l'approssimazione migliore delle tre (pp. 225, 227)</td></tr>
+</tbody></table></div>
+<p class="lett-oral">🗣️ <b>Domanda trasversale, la riga dell'indirizzamento aperto:</b> "che strutture conosci per un dizionario?" Tavola hash a indirizzamento aperto, con hashing uniforme e <var>α &lt; 1</var>: ricerca senza successo e inserimento, in media al più <var>1/(1 − α)</var> ispezioni; ricerca con successo, in media al più <var>(1/α) ln (1/(1 − α))</var>; tutto <var>O(1)</var> se <var>α</var> è una costante. Cancellazione: con DELETED, e allora i tempi di ricerca non dipendono più da <var>α</var>; se si cancella spesso meglio il concatenamento. Caso peggiore, senza cancellazioni: una ricerca senza successo trova occupate tutte le <var>n</var> celle piene prima di una vuota, cioè <var>n + 1</var> ispezioni (<var>m</var> se la tavola è piena): <var>Θ(n)</var>, come nel concatenamento (ragionamento mio, dalla riga 7 di <span class="proc">HASH-SEARCH</span>). Niente puntatori, ma <var>α ≤ 1</var>.</p>
+<p class="lett-oral">🗣️ <b>Domanda trasversale, analisi probabilistica:</b> anche qui la probabilità sta in un'ipotesi sulla funzione hash, l'hashing uniforme (ogni sequenza di ispezione è una delle <var>m!</var> permutazioni con la stessa probabilità). Gli strumenti: probabilità condizionate e la formula <var>E[X] = Σ Pr {X ≥ i}</var>.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "concatenamento o indirizzamento aperto?" Concatenamento: <var>α</var> può superare 1, la cancellazione è semplice, la ricerca senza successo esamina in media <var>α</var> elementi (dimostrazione del Teorema 11.1), ma servono i puntatori. Indirizzamento aperto: niente puntatori e quindi più celle a parità di memoria, ma <var>α ≤ 1</var>, cancellazione difficile e limite <var>1/(1 − α)</var>, che esplode vicino a 1. Con <var>α = 0,9</var>: in media 0,9 elementi esaminati in una lista contro un limite di 10 ispezioni. (Il confronto numerico è mio, non dal libro.)</p>
+
+<div class="lett-pause">
+<b>⏸ Pausa 5'</b>
+<span>Breve. Poi l'ultimo pezzo: tirare fuori tutto senza guardare.</span>
+<button type="button" class="tmr" data-min="5" data-done="⏰ Pausa finita: chiusura 🍓">▶ Avvia pausa (5')</button>
+</div>
+
+<!-- ================= 🍓 ================= -->
+<h4>🍓 Chiusura · Adesso chiudi tutto</h4>
+<div class="lett-start"><span>25 minuti, risposte chiuse</span><button type="button" class="tmr" data-min="25" data-done="⏰ Fine sessione: apri le risposte e confronta">▶ Avvia 🍓 (25')</button></div>
+<p>Su un foglio (o in <span class="mono">schede/hashing.md</span>) scrivi, <b>senza guardare</b> e senza aprire le risposte:</p>
+<div class="lett-try">
+<ol>
+<li>Indirizzamento aperto: che cos'è, com'è fatta la funzione hash, che cosa si chiede alla sequenza di ispezione, quanto può valere <var>α</var>.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><b>Che cos'è.</b> Tutti gli elementi sono memorizzati nella tavola stessa: ogni cella contiene un elemento oppure NIL. Niente liste e niente puntatori. Per inserire esamino in successione le celle (ispezione) finché ne trovo una vuota.</p>
+<p><b>Funzione hash.</b> Ha un secondo argomento, il numero d'ordine dell'ispezione, che parte da 0:</p>
+<p class="lett-eq">h : U × {0, 1, …, m − 1} → {0, 1, …, m − 1}</p>
+<p><var>h(k, i)</var> è la cella che guardo al tentativo <var>i</var> per la chiave <var>k</var>.</p>
+<p><b>Sequenza di ispezione.</b> Per ogni chiave <var>k</var>, <var>⟨h(k, 0), h(k, 1), …, h(k, m − 1)⟩</var> deve essere una permutazione di <var>⟨0, 1, …, m − 1⟩</var>: così ogni cella può ricevere una nuova chiave mentre la tavola si riempie (pp. 223–224).</p>
+<p><b>Fattore di carico.</b> Al più un elemento per cella: <var>n ≤ m</var>, quindi <var>α ≤ 1</var>. La tavola si può riempire. In cambio, niente puntatori: a parità di memoria, più celle.</p>
+</details></li>
+<li><span class="proc">HASH-INSERT</span> e <span class="proc">HASH-SEARCH</span>: pseudocodice. Perché la ricerca può fermarsi a una cella vuota?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">HASH-INSERT(T, k)
+1  i = 0
+2  repeat
+3      j = h(k, i)
+4      if T[j] == NIL
+5          T[j] = k
+6          return j
+7      else i = i + 1
+8  until i == m
+9  error “overflow della tavola hash”
+
+HASH-SEARCH(T, k)
+1  i = 0
+2  repeat
+3      j = h(k, i)
+4      if T[j] == k
+5          return j
+6      i = i + 1
+7  until T[j] == NIL or i == m
+8  return NIL</pre>
+<p><b>Perché si ferma alla cella vuota.</b> La ricerca di <var>k</var> esamina la stessa sequenza di celle del suo inserimento. Se trova una cella vuota, <var>k</var> non c'è: l'inserimento l'avrebbe messa lì, e non dopo nella sequenza. Il ragionamento presuppone che nessuna chiave sia stata cancellata (p. 224).</p>
+</details></li>
+<li>Ispezione lineare, quadratica, doppio hashing: le tre formule, il numero di sequenze distinte, l'addensamento primario e secondario, la condizione su <var>h<sub>2</sub></var>.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><b>Lineare.</b> <var>h(k, i) = (h′(k) + i) mod m</var>, con <var>h′</var> funzione hash ausiliaria. Parto da <var>T[h′(k)]</var> e scorro una cella alla volta, tornando alla 0 dopo la <var>m − 1</var>. Sequenze distinte: <var>m</var>, perché la prima cella determina tutto. Difetto: <b>addensamento primario</b> (il programma d'esame lo chiama agglomerazione primaria), lunghe file di celle occupate che aumentano il tempo medio di ricerca. Una cella vuota preceduta da <var>i</var> celle piene viene occupata con probabilità <var>(i + 1)/m</var>: le file lunghe tendono ad allungarsi (p. 225).</p>
+<p><b>Quadratica.</b> <var>h(k, i) = (h′(k) + c<sub>1</sub>i + c<sub>2</sub>i²) mod m</var>, con <var>c<sub>2</sub> ≠ 0</var>. Funziona molto meglio della lineare, ma <var>c<sub>1</sub></var>, <var>c<sub>2</sub></var> ed <var>m</var> non si possono scegliere arbitrariamente. Sequenze distinte: ancora <var>m</var>. Difetto: <b>addensamento secondario</b>, più lieve: due chiavi con la stessa posizione iniziale hanno la stessa sequenza intera (pp. 225–226).</p>
+<p><b>Doppio hashing.</b> <var>h(k, i) = (h<sub>1</sub>(k) + i h<sub>2</sub>(k)) mod m</var>: <var>h<sub>1</sub></var> dà la posizione iniziale, <var>h<sub>2</sub></var> la distanza tra due ispezioni successive. La sequenza dipende dalla chiave in due modi. Sequenze distinte: <var>Θ(m²)</var>, con <var>m</var> primo o potenza di 2. È la migliore delle tre, molto vicina all'hashing uniforme (pp. 226–227).</p>
+<p><b>Condizione su <var>h<sub>2</sub></var>.</b> <var>h<sub>2</sub>(k)</var> deve essere relativamente primo con <var>m</var>, perché venga ispezionata tutta la tavola. Due modi: <var>m</var> potenza di 2 e <var>h<sub>2</sub></var> sempre dispari; oppure <var>m</var> primo e <var>h<sub>2</sub></var> intero positivo minore di <var>m</var>, per esempio <var>h<sub>1</sub>(k) = k mod m</var> e <var>h<sub>2</sub>(k) = 1 + (k mod m′)</var> con <var>m′</var> un po' più piccolo di <var>m</var>.</p>
+</details></li>
+<li>Cancellazione: perché non NIL, che cosa fa DELETED, quali procedure cambiano, che prezzo si paga.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><b>Perché non NIL.</b> La ricerca si ferma alla prima cella vuota. Se scrivo NIL nella cella <var>i</var>, può diventare impossibile ritrovare una chiave <var>k</var> che nel suo inserimento aveva esaminato la cella <var>i</var> trovandola occupata ed era andata oltre. Esempio della lezione: ispezione lineare, <var>m = 11</var>; tolgo 15 dalla cella 5 con NIL, e la ricerca di 59 (che sta nella cella 8 e parte dalla 4) si ferma alla cella 5 e risponde NIL.</p>
+<p><b>DELETED.</b> Nella cella cancellata scrivo il valore speciale DELETED. <span class="proc">HASH-SEARCH</span> non cambia: DELETED non è la chiave cercata e non è NIL, quindi la ricerca prosegue. <span class="proc">HASH-INSERT</span> va modificata: tratta una cella DELETED come vuota e ci può scrivere una nuova chiave.</p>
+<p><b>Prezzo.</b> Con DELETED i tempi di ricerca non dipendono più dal fattore di carico <var>α</var>: <var>α</var> conta solo le chiavi presenti, ma la ricerca scavalca anche le celle DELETED. Per questo, quando le chiavi devono essere cancellate, di preferenza si sceglie il concatenamento (pp. 224–225).</p>
+</details></li>
+<li>Ipotesi di hashing uniforme. Teorema 11.6 con la dimostrazione.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><b>Hashing uniforme.</b> Ogni chiave ha la stessa probabilità di avere come sequenza di ispezione una qualsiasi delle <var>m!</var> permutazioni di <var>⟨0, 1, …, m − 1⟩</var> (p. 225). Estende l'hashing uniforme semplice: non una cella a caso, ma un'intera sequenza a caso. Nessuna delle tre tecniche lo soddisfa: producono al più <var>m²</var> sequenze.</p>
+<p><b>Teorema 11.6.</b> «Nell'ipotesi di hashing uniforme, data una tavola hash a indirizzamento aperto con un fattore di carico <var>α = n/m &lt; 1</var>, il numero atteso di ispezioni in una ricerca senza successo è al massimo <var>1/(1 − α)</var>.» <span class="pg">p. 227</span></p>
+<p><b>Dimostrazione, quattro mosse.</b> Uno: <var>X</var> è il numero di ispezioni. Ogni ispezione tranne l'ultima trova una cella occupata, l'ultima una cella vuota. <var>A<sub>i</sub></var> è l'evento "l'<var>i</var>-esima ispezione viene eseguita e trova una cella occupata". Allora <var>{X ≥ i} = A<sub>1</sub> ∩ A<sub>2</sub> ∩ ··· ∩ A<sub>i−1</sub></var>.</p>
+<p>Due: la probabilità dell'intersezione è il prodotto delle probabilità condizionate. <var>Pr {A<sub>1</sub>} = n/m</var>. Per <var>j &gt; 1</var>, sapendo occupate le prime <var>j − 1</var> celle esaminate, la <var>j</var>-esima è occupata con probabilità <var>(n − j + 1)/(m − j + 1)</var>: elementi rimasti diviso celle non ancora esaminate. Qui uso l'hashing uniforme.</p>
+<p>Tre: poiché <var>n &lt; m</var>, vale <var>(n − j)/(m − j) ≤ n/m</var> (in croce: <var>mn − mj ≤ mn − nj</var>, cioè <var>nj ≤ mj</var>). I fattori sono <var>i − 1</var>, ognuno al più <var>n/m</var>:</p>
+<p class="lett-eq">Pr {X ≥ i} = n/m · (n − 1)/(m − 1) ··· (n − i + 2)/(m − i + 2) ≤ (n/m)<sup>i−1</sup> = α<sup>i−1</sup></p>
+<p>Quattro: il valore atteso è la somma delle <var>Pr {X ≥ i}</var>:</p>
+<p class="lett-eq">E[X] = Σ<sub>i=1..∞</sub> Pr {X ≥ i} ≤ Σ<sub>i=1..∞</sub> α<sup>i−1</sup> = Σ<sub>i=0..∞</sub> α<sup>i</sup> = 1/(1 − α)</p>
+<p>L'ultima uguaglianza è la serie geometrica, che converge perché <var>α &lt; 1</var>.</p>
+<p><b>Lettura.</b> <var>1/(1 − α) = 1 + α + α² + …</var>: la prima ispezione si fa sempre, la seconda con probabilità circa <var>α</var>, la terza circa <var>α²</var>. Tavola piena a metà: al più 2 ispezioni in media; al 90%: al più 10. Con <var>α</var> costante, <var>O(1)</var>.</p>
+</details></li>
+<li>Corollario 11.7 (con il perché) e Teorema 11.8 (enunciato e idea). Domande trasversali: la riga dell'indirizzamento aperto tra le strutture per un dizionario; dove entra la probabilità.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><b>Corollario 11.7.</b> «L'inserimento di un elemento in una tavola hash a indirizzamento aperto con un fattore di carico <var>α</var> richiede in media non più di <var>1/(1 − α)</var> ispezioni, nell'ipotesi di hashing uniforme.» <span class="pg">p. 228</span> Perché: si inserisce solo se c'è spazio, quindi <var>α &lt; 1</var>; e inserire una chiave è una ricerca senza successo seguita dalla scrittura nella prima cella vuota trovata. Stesse ispezioni, stesso limite del Teorema 11.6.</p>
+<p><b>Teorema 11.8.</b> Con <var>α &lt; 1</var>, hashing uniforme e ogni chiave della tavola cercata con la stessa probabilità, il numero atteso di ispezioni in una ricerca con successo è al massimo</p>
+<p class="lett-eq">(1/α) ln (1/(1 − α))</p>
+<p><b>Idea.</b> La ricerca di <var>k</var> segue la stessa sequenza del suo inserimento. Se <var>k</var> era la <var>(i + 1)</var>-esima chiave inserita, la tavola aveva allora fattore di carico <var>i/m</var>, e per il Corollario 11.7 le ispezioni attese sono al più <var>1/(1 − i/m) = m/(m − i)</var>. Si fa la media sulle <var>n</var> chiavi e si maggiora la somma con un integrale di <var>1/x</var>: esce il logaritmo naturale. Numeri: piena a metà, meno di 1,387; al 90%, meno di 2,559. Meno della ricerca senza successo (2 e 10), perché le chiavi inserite per prime hanno trovato la tavola quasi vuota.</p>
+<p><b>Dizionario, riga dell'indirizzamento aperto.</b> Con hashing uniforme e <var>α &lt; 1</var>: ricerca senza successo e inserimento in media al più <var>1/(1 − α)</var> ispezioni; ricerca con successo in media al più <var>(1/α) ln (1/(1 − α))</var>; tutto <var>O(1)</var> se <var>α</var> è costante. Cancellazione con DELETED, ma allora i tempi di ricerca non dipendono più da <var>α</var>: se si cancella spesso, meglio il concatenamento. Caso peggiore della ricerca: <var>Θ(n)</var>, tutte le celle occupate prima di una vuota. Niente puntatori, ma <var>α ≤ 1</var>.</p>
+<p><b>Dove entra la probabilità.</b> Nell'ipotesi sulla funzione hash, l'hashing uniforme. Strumenti: probabilità condizionate e <var>E[X] = Σ Pr {X ≥ i}</var>.</p>
+</details></li>
+</ol>
+</div>
+<p>Poi apri le risposte una alla volta e confronta: ogni cosa che manca o è sbagliata la segni in rosso. Mandami il foglio (anche una foto) in un unico messaggio: quello che non ricordi va nell'error log e torna nel riscaldamento di domani.</p>
+</div>
+</details>
 <!--LETTURE:END-->
     </section>
 

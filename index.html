@@ -4512,6 +4512,995 @@ TREE-DELETE(T, z)
 <p>Poi apri le risposte una alla volta e confronta: ogni cosa che manca o è sbagliata la segni in rosso. Mandami il foglio (anche una foto) in un unico messaggio: quello che non ricordi va nell'error log e torna nel riscaldamento di domani.</p>
 </div>
 </details>
+
+<!-- Lettura: Blocco 8a, grafi (rappresentazioni con liste e matrice di adiacenza, BFS, costo, correttezza: Lemmi 22.1–22.3, Corollario 22.4, Teorema 22.5; alberi BF: Lemma 22.6, PRINT-PATH). Fonte: Cormen 3ª ed. it., cap. 22, pp. 493–503 (citazioni, pseudocodice e Figure 22.1–22.3 verificati sulle immagini delle pagine il 04/12, indice PDF = pagina + 20). Formato: vedi AGENTS.md in questa cartella. Iniettata da build_docs.py -->
+<details class="block lett" id="lettura-8a">
+<summary><h3>Blocco <span class="mono">8a</span> · Grafi: rappresentazioni e visita in ampiezza (BFS)</h3><span class="sec">Cormen pp. 493–503 · nucleo ⭐ ≈ 2 h di studio · 🔹 ≈ 1 h</span></summary>
+<div class="lett-body">
+
+<p class="note">Due passate. Alla prima leggi solo il nucleo ⭐ e salti le parti che cominciano con 🔹. Alla fine del 🍅 1 trovi tre domande ✍️ da fare senza guardare. ✂️ Fuori dal 20% (puoi saltare): il paragrafo «Rappresentazione degli attributi» (pp. 495–496), gli esercizi che la lezione non usa, le dimostrazioni riga per riga dei Lemmi 22.1–22.3 e del Teorema 22.5 (qui sono nei box 🔹: alla prima passata basta la struttura) e quella del Lemma 22.6 (qui c'è solo l'idea). La visita in profondità e l'ordinamento topologico sono nel blocco <span class="mono">8b</span>. Le tre domande trasversali del programma (ordinamenti, dizionari, analisi probabilistica) non riguardano i grafi; il confronto BFS / DFS è nel blocco <span class="mono">8b</span>.</p>
+
+<!-- ================= 🍅 1 ================= -->
+<h4>🍅 1 · Rappresentare un grafo, visitarlo in ampiezza</h4>
+<div class="lett-start"><span>Copre le pp. 493–500 · due metà (25 e 35 minuti), con 5 minuti di pausa in mezzo</span><button type="button" class="tmr" data-min="25" data-done="⏰ Fine prima metà: pausa di 5 minuti">▶ Avvia 🍅 1, prima metà (25')</button></div>
+
+<div class="lett-intuit">
+<p class="lett-kicker">💡 Parole che servono</p>
+<p>Il libro le definisce in un'appendice, fuori dalle pagine di questo blocco: qui sono in parole mie.</p>
+<p><b>Grafo</b> <var>G = (V, E)</var>: un insieme <var>V</var> di <b>vertici</b> (i punti) e un insieme <var>E</var> di <b>archi</b> (i collegamenti fra due vertici). <var>|V|</var> è il numero dei vertici, <var>|E|</var> il numero degli archi. Dentro <var>O</var>, <var>Θ</var> e <var>Ω</var> il libro scrive <var>V</var> ed <var>E</var> al posto di <var>|V|</var> ed <var>|E|</var>: <var>O(V + E)</var> vuol dire <var>O(|V| + |E|)</var>.</p>
+<p><b>Orientato</b>: ogni arco <var>(u, v)</var> è una freccia che parte da <var>u</var> e arriva in <var>v</var>; <var>(u, v)</var> e <var>(v, u)</var> sono due archi diversi, e può esistere il <b>cappio</b> <var>(u, u)</var>. <b>Non orientato</b>: l'arco non ha verso, <var>(u, v)</var> e <var>(v, u)</var> sono lo stesso arco. <b>Adiacente</b>: <var>v</var> è adiacente a <var>u</var> se esiste l'arco <var>(u, v)</var>; i vertici adiacenti a <var>u</var> sono i suoi <i>vicini</i>.</p>
+<p><b>Grado</b> di un vertice: il numero di archi che lo toccano. Se il grafo è orientato si distinguono <i>grado uscente</i> (archi che partono) e <i>grado entrante</i> (archi che arrivano).</p>
+<p><b>Cammino</b> da <var>u</var> a <var>v</var>: una sequenza di vertici che comincia con <var>u</var> e finisce con <var>v</var>, in cui ogni vertice è collegato al successivo da un arco. La sua <b>lunghezza</b> è il numero di archi. È <i>semplice</i> se non passa due volte per lo stesso vertice. <var>v</var> è <b>raggiungibile</b> da <var>u</var> se esiste un cammino da <var>u</var> a <var>v</var>.</p>
+<p>Dal blocco 5 serve la <b>coda</b> FIFO (il primo entrato è il primo a uscire): <span class="proc">ENQUEUE</span> mette in fondo, <span class="proc">DEQUEUE</span> toglie dalla testa, tutte e due in tempo <var>O(1)</var>.</p>
+</div>
+
+<h4>⭐ Liste di adiacenza: per ogni vertice, l'elenco dei vicini</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Una rubrica: una pagina per persona, con i nomi delle persone che conosce. L'array <var>Adj</var> ha una casella per vertice; <var>Adj[u]</var> è la lista dei vicini di <var>u</var>. Un arco orientato <var>(u, v)</var> compare una volta, in <var>Adj[u]</var>. Un arco non orientato compare due volte: <var>v</var> in <var>Adj[u]</var> e <var>u</var> in <var>Adj[v]</var>.</p>
+<p>Lo spazio: <var>|V|</var> caselle dell'array, più un elemento di lista per ogni comparsa di un arco. Paghi solo gli archi che esistono.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">pp. 493–494</span></p>
+<p>«La <b><i>rappresentazione con liste di adiacenza</i></b> di un grafo <var>G = (V, E)</var> consiste in un array <var>Adj</var> di <var>|V|</var> liste, una per ogni vertice in <var>V</var>. Per ogni <var>u ∈ V</var>, la lista di adiacenza <var>Adj[u]</var> contiene tutti i vertici <var>v</var> tali che esista un arco <var>(u, v) ∈ E</var>.» <span class="pg">p. 493</span></p>
+<p>«Se <var>G</var> è un grafo orientato, la somma delle lunghezze di tutte le liste di adiacenza è <var>|E|</var>, perché un arco della forma <var>(u, v)</var> è rappresentato inserendo <var>v</var> in <var>Adj[u]</var>. Se <var>G</var> è un grafo non orientato, la somma delle lunghezze di tutte le liste di adiacenza è <var>2|E|</var>, perché se <var>(u, v)</var> è un arco non orientato, allora <var>u</var> appare nella lista di adiacenza di <var>v</var> e viceversa. Per i grafi orientati e non orientati, la rappresentazione con liste di adiacenza ha l'interessante proprietà che la quantità di memoria richiesta è <var>Θ(V + E)</var>.» <span class="pg">p. 494</span></p>
+</div>
+
+<h4>⭐ Matrice di adiacenza: una tabella vertici × vertici</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Il tabellone delle distanze di un atlante stradale, ma con solo 0 e 1: riga <var>i</var>, colonna <var>j</var>, e nella casella c'è 1 se l'arco <var>(i, j)</var> esiste. Per sapere se un arco c'è guardi una casella: tempo costante. Il prezzo: la tabella ha <var>|V|²</var> caselle anche se gli archi sono pochi.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">p. 495</span></p>
+<p>«Per la <b><i>rappresentazione con matrice di adiacenza</i></b> di un grafo <var>G = (V, E)</var> si suppone che i vertici siano numerati <var>1, 2, …, |V|</var> in modo arbitrario. La rappresentazione con matrice di adiacenza di un grafo <var>G</var> consiste in una matrice <var>A = (a<sub>ij</sub>)</var> di dimensioni <var>|V| × |V|</var> tale che</p>
+<p class="book-eq">a<sub>ij</sub> = 1 &nbsp;se (i, j) ∈ E<br>a<sub>ij</sub> = 0 &nbsp;negli altri casi»</p>
+<p>«La matrice di adiacenza di un grafo richiede una memoria <var>Θ(V²)</var>, indipendentemente dal numero di archi nel grafo.»</p>
+</div>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 Esempio svolto (Figura 22.1, p. 494)</p>
+<p>Grafo <b>non orientato</b> con 5 vertici e 7 archi: 1–2, 1–5, 2–3, 2–4, 2–5, 3–4, 4–5. A sinistra le liste, a destra la matrice.</p>
+<pre class="lett-code">Adj[1]: 2, 5                 1 2 3 4 5
+Adj[2]: 1, 5, 3, 4        1  0 1 0 0 1
+Adj[3]: 2, 4              2  1 0 1 1 1
+Adj[4]: 2, 5, 3           3  0 1 0 1 0
+Adj[5]: 4, 1, 2           4  0 1 1 0 1
+                          5  1 1 0 1 0</pre>
+<p>Liste: l'ordine dentro una lista è libero. Lunghezze 2, 4, 2, 3, 3: somma 14, cioè <var>2|E|</var> con <var>|E| = 7</var>. Matrice: 25 caselle, cioè <var>|V|²</var>; è simmetrica rispetto alla diagonale, perché <var>(i, j)</var> e <var>(j, i)</var> sono lo stesso arco. "C'è l'arco 2–4?": con la matrice guardi la casella <var>a<sub>24</sub></var>; con le liste scorri <var>Adj[2]</var>, qui fino in fondo. (Conti miei sulla figura del libro.)</p>
+</div>
+
+<h4>⭐ Quale delle due: il confronto</h4>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">p. 493</span></p>
+<p>«Di solito, si preferisce la rappresentazione con liste di adiacenza, perché permette di rappresentare in modo compatto i grafi <b><i>sparsi</i></b> – quelli in cui <var>|E|</var> è molto più piccolo di <var>|V|²</var>. […] Tuttavia, potrebbe essere preferibile una rappresentazione con matrice di adiacenza, quando il grafo è <b><i>denso</i></b> – <var>|E|</var> è prossimo a <var>|V|²</var> – o quando dobbiamo essere in grado di dire rapidamente se c'è un arco che collega due vertici particolari.»</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice: lo svantaggio delle liste <span class="pg">p. 494</span></p>
+<p>«Uno svantaggio potenziale della rappresentazione con liste di adiacenza è che non c'è un modo più veloce per determinare se un particolare arco <var>(u, v)</var> è presente nel grafo che cercare <var>v</var> nella lista di adiacenza <var>Adj[u]</var>.»</p>
+</div>
+<div class="scroll"><table>
+<thead><tr><th></th><th>Liste di adiacenza</th><th>Matrice di adiacenza</th></tr></thead>
+<tbody>
+<tr><td>Spazio</td><td><var>Θ(V + E)</var></td><td><var>Θ(V²)</var>, quanti che siano gli archi</td></tr>
+<tr><td>C'è l'arco <var>(u, v)</var>?</td><td>scorro <var>Adj[u]</var>: tempo proporzionale alla lunghezza della lista nel caso peggiore</td><td>guardo <var>a<sub>uv</sub></var>: <var>Θ(1)</var></td></tr>
+<tr><td>Elencare i vicini di <var>u</var></td><td>scorro <var>Adj[u]</var>: tempo proporzionale al numero dei vicini</td><td>scorro tutta la riga <var>u</var>: <var>Θ(V)</var>, anche se i vicini sono pochi</td></tr>
+</tbody></table></div>
+<p class="note">Fonte: lo spazio dalle pp. 494–495. Le due righe sui tempi sono un ragionamento mio a partire dalle definizioni: il libro dice solo che con le liste non c'è modo più veloce che cercare <var>v</var> in <var>Adj[u]</var> (p. 494). La lunghezza di <var>Adj[u]</var> è il grado di <var>u</var> (il grado uscente, se il grafo è orientato).</p>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "Liste di adiacenza: un array <var>Adj</var> di <var>|V|</var> liste, e <var>Adj[u]</var> contiene i vertici <var>v</var> con <var>(u, v) ∈ E</var>. La somma delle lunghezze è <var>|E|</var> se il grafo è orientato e <var>2|E|</var> se non lo è: spazio <var>Θ(V + E)</var>. Matrice di adiacenza: <var>|V| × |V|</var>, con <var>a<sub>ij</sub> = 1</var> se <var>(i, j) ∈ E</var> e 0 altrimenti: spazio <var>Θ(V²)</var> qualunque sia il numero di archi. Le liste convengono per i grafi sparsi, cioè con <var>|E|</var> molto più piccolo di <var>|V|²</var>, e sono la scelta abituale. La matrice conviene se il grafo è denso o se devo sapere rapidamente se un arco c'è: guardo una casella, mentre con le liste devo scorrere <var>Adj[u]</var>."</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "e per un grafo non orientato la matrice com'è fatta?" Simmetrica: <var>(u, v)</var> e <var>(v, u)</var> sono lo stesso arco, quindi la matrice è uguale alla sua trasposta, <var>A = A<sup>T</sup></var>. Si può memorizzare solo la parte sopra e lungo la diagonale, e la memoria si riduce quasi della metà (p. 495). Resta <var>Θ(V²)</var>.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "e se gli archi hanno un peso?" Con le liste il peso <var>w(u, v)</var> si memorizza accanto a <var>v</var> nella lista di <var>u</var> (p. 494). Con la matrice il peso sta nella casella di riga <var>u</var> e colonna <var>v</var>; dove l'arco non c'è si mette NIL, oppure 0 o <var>∞</var> (p. 495).</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "la matrice ha altri vantaggi?" Due, a p. 495: è più semplice, e per questo può essere preferita quando il grafo è abbastanza piccolo; se il grafo non è pesato basta un bit per casella, invece di una parola di memoria.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "quanti archi può avere un grafo?" Se è orientato, al più uno per ogni coppia ordinata di vertici, cappi compresi: <var>|E| ≤ |V|²</var>. Se non è orientato le coppie sono meno, <var>|V|(|V| − 1)/2</var>, e il limite vale lo stesso. Quindi <var>|V| + |E|</var> è sempre <var>O(V²)</var>: su un grafo denso liste e matrice occupano lo stesso ordine di spazio, e <var>O(V + E)</var> diventa <var>O(V²)</var>. (Ragionamento mio.)</p>
+<p class="lett-oral">🔹 Collegamento con il blocco <span class="mono">6a</span>: l'Esercizio 22.1-8 (p. 497) propone di mettere in ogni <var>Adj[u]</var> una tavola hash al posto della lista, per rendere veloce la domanda "c'è l'arco <var>(u, v)</var>?". È una ricerca in un dizionario, la stessa della domanda trasversale sui dizionari.</p>
+
+<h4>⭐ BFS: l'idea, i colori, la coda</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Un sasso nello stagno: l'onda parte dalla sorgente <var>s</var> e si allarga a cerchi. Prima tocca i vertici a un arco da <var>s</var>, poi quelli a due archi, poi quelli a tre. La visita in ampiezza (<i>breadth-first search</i>, BFS) fa lo stesso: scopre tutti i vertici a distanza <var>k</var> prima di quelli a distanza <var>k + 1</var>.</p>
+<p>Per ogni vertice tiene tre cose. Il <b>colore</b>: bianco = mai visto; grigio = scoperto, ma la sua lista di vicini è ancora da esaminare; nero = scoperto e lista esaminata tutta. La <b>distanza</b> <var>v.d</var> dalla sorgente, in numero di archi. Il <b>predecessore</b> <var>v.π</var>: il vertice dalla cui lista <var>v</var> è stato scoperto.</p>
+<p>I grigi sono il bordo dell'onda, e stanno in una coda FIFO. Chi è stato scoperto prima viene esaminato prima: per questo l'onda avanza uno strato alla volta.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice: che cosa fa BFS, i colori <span class="pg">p. 497</span></p>
+<p>«Dato un grafo <var>G = (V, E)</var> e un vertice distinto <var>s</var>, detto <b><i>sorgente</i></b>, la visita in ampiezza ispeziona sistematicamente gli archi di <var>G</var> per “scoprire” tutti i vertici che sono raggiungibili da <var>s</var>. Calcola la distanza (il minimo numero di archi) da <var>s</var> a ciascun vertice raggiungibile. Genera anche un albero BF (breadth-first tree) con radice <var>s</var> che contiene tutti i vertici raggiungibili.»</p>
+<p>«Per tenere traccia del lavoro svolto, la visita in ampiezza colora i vertici di bianco, di grigio o di nero. Inizialmente tutti i vertici sono bianchi; dopo possono diventare grigi e poi neri. Un vertice viene <b><i>scoperto</i></b> quando viene incontrato per la prima volta durante la visita; in quel momento cessa di essere un vertice bianco. […] Se <var>(u, v) ∈ E</var> e il vertice <var>u</var> è nero, allora il vertice <var>v</var> è grigio oppure nero; ovvero tutti i vertici adiacenti ai vertici neri sono stati scoperti. I vertici grigi possono avere qualche vertice bianco adiacente; essi rappresentano la frontiera fra i vertici scoperti e quelli da scoprire.»</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Pseudocodice <span class="pg">p. 498</span></p>
+<pre class="lett-code">BFS(G, s)
+ 1  for ogni vertice u ∈ G.V − {s}
+ 2      u.color = WHITE
+ 3      u.d = ∞
+ 4      u.π = NIL
+ 5  s.color = GRAY
+ 6  s.d = 0
+ 7  s.π = NIL
+ 8  Q = ∅
+ 9  ENQUEUE(Q, s)
+10  while Q ≠ ∅
+11      u = DEQUEUE(Q)
+12      for ogni v ∈ G.Adj[u]
+13          if v.color == WHITE
+14              v.color = GRAY
+15              v.d = u.d + 1
+16              v.π = u
+17              ENQUEUE(Q, v)
+18      u.color = BLACK</pre>
+<p>L'invariante del ciclo <span class="mono">while</span>: «Quando viene eseguito il test della riga 10, la coda <var>Q</var> è formata dall'insieme dei vertici grigi.»</p>
+</div>
+<p>Come si legge. Righe 1–9: tutti bianchi con <var>d = ∞</var> e <var>π = NIL</var>, tranne <var>s</var>, che è grigio, a distanza 0, ed è l'unico in coda. Ciclo <span class="mono">while</span>: tolgo dalla testa un grigio <var>u</var> e scorro la sua lista. Ogni vicino <var>v</var> ancora bianco viene scoperto (righe 14–17): diventa grigio, prende <var>v.d = u.d + 1</var> e <var>v.π = u</var>, e va in fondo alla coda. Finita la lista, <var>u</var> diventa nero (riga 18). Si entra in coda diventando grigi e se ne esce per diventare neri: ecco perché la coda contiene proprio i grigi.</p>
+
+<div class="lett-pause">
+<b>⏸ Pausa 5'</b>
+<span>Sei a metà del 🍅 1. Alzati un momento. La seconda metà: BFS eseguita a mano, e quanto costa.</span>
+<button type="button" class="tmr" data-min="5" data-done="⏰ Pausa finita: seconda metà del 🍅 1">▶ Avvia pausa (5')</button>
+</div>
+<div class="lett-start"><span>Seconda metà: simulazione, costo <span class="mono">O(V + E)</span>, tranelli, tre domande · 35 minuti</span><button type="button" class="tmr" data-min="35" data-done="⏰ Fine 🍅 1: pausa di 10 minuti">▶ Avvia 🍅 1, seconda metà (35')</button></div>
+
+<h4>⭐ BFS a mano: l'esempio del libro</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 Esempio svolto (Figura 22.3, p. 499)</p>
+<p>Grafo non orientato con 8 vertici e 10 archi, sorgente <var>s</var>. Attenzione ai nomi: qui <var>u</var> e <var>v</var> sono anche due vertici del grafo, da non confondere con le variabili <var>u</var> e <var>v</var> dello pseudocodice. Il libro non dà le liste di adiacenza: l'ordine qui sotto l'ho scelto io, in modo da ottenere le stesse code della figura.</p>
+<pre class="lett-code">r ─── s     t ─── u        Adj[r]: s, v        Adj[v]: r
+│     │   ╱ │   ╱ │        Adj[s]: w, r        Adj[w]: s, t, x
+v     w ─── x ─── y        Adj[t]: w, x, u     Adj[x]: w, t, u, y
+                           Adj[u]: t, x, y     Adj[y]: x, u
+
+estratto    bianchi scoperti (d, π)    coda dopo      d in coda
+(inizio)    s (0, NIL)                 ⟨s⟩            0
+s           w (1, s)   r (1, s)        ⟨w, r⟩         1 1
+w           t (2, w)   x (2, w)        ⟨r, t, x⟩      1 2 2
+r           v (2, r)                   ⟨t, x, v⟩      2 2 2
+t           u (3, t)                   ⟨x, v, u⟩      2 2 3
+x           y (3, x)                   ⟨v, u, y⟩      2 3 3
+v           –                          ⟨u, y⟩         3 3
+u           –                          ⟨y⟩            3
+y           –                          ∅</pre>
+<p>Come si legge una riga della tabella: si estrae <var>w</var> (riga 11 di BFS); nella sua lista <var>s</var> è già nero e la riga 13 lo scarta, mentre <var>t</var> e <var>x</var> sono bianchi: prendono <var>d = w.d + 1 = 2</var> e <var>π = w</var> e vanno in fondo alla coda.</p>
+<p>L'ultima colonna: i valori <var>d</var> in coda non scendono mai dalla testa verso il fondo, e sono al più due valori diversi, consecutivi. Lo ritrovi nel 🍅 2 come Lemma 22.3. (Code e valori <var>d</var> sono quelli della Figura 22.3; la tabella è rifatta con uno script.)</p>
+</div>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> Grafo <b>orientato</b> con 6 vertici e 8 archi (Figura 22.2, p. 494). Le liste: <span class="mono">Adj[1]: 2, 4</span> · <span class="mono">Adj[2]: 5</span> · <span class="mono">Adj[3]: 6, 5</span> · <span class="mono">Adj[4]: 2</span> · <span class="mono">Adj[5]: 4</span> · <span class="mono">Adj[6]: 6</span> (un cappio). Disegnalo, poi esegui <var>BFS(G, 3)</var> (è l'Esercizio 22.2-1). Per ogni estrazione scrivi chi viene scoperto e la coda dopo. Alla fine: <var>d</var>, <var>π</var> e colore dei sei vertici. Quanti elementi delle liste sono stati esaminati in tutto?</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<pre class="lett-code">estratto   la sua lista   bianchi scoperti (d, π)     coda dopo
+(inizio)                  3 (0, NIL)                  ⟨3⟩
+3          6, 5           6 (1, 3)   5 (1, 3)         ⟨6, 5⟩
+6          6              – (6 è grigio: è lui)       ⟨5⟩
+5          4              4 (2, 5)                    ⟨4⟩
+4          2              2 (3, 4)                    ⟨2⟩
+2          5              – (5 è nero)                ∅</pre>
+<p>Il vertice 1 non è raggiungibile da 3 (nessun arco entra in 1): resta bianco, con <var>d = ∞</var> e <var>π = NIL</var>, e non entra mai in coda. Anche 3 ha <var>π = NIL</var>: è la sorgente. Tutti i vertici tranne 1 (cinque, sorgente compresa) sono neri.</p>
+<p>Elementi di lista esaminati: <var>2 + 1 + 1 + 1 + 1 = 6</var> su 8. I due di <var>Adj[1]</var> non vengono mai guardati.</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "BFS parte da una sorgente <var>s</var> e scopre i vertici raggiungibili in ordine di distanza. Ogni vertice ha un colore, una distanza <var>d</var> e un predecessore <var>π</var>. Bianco: non ancora scoperto. Grigio: scoperto, lista di adiacenza non ancora esaminata tutta; i grigi sono la frontiera e stanno nella coda FIFO <var>Q</var>. Nero: lista esaminata tutta. A ogni passo estraggo <var>u</var> dalla coda, scorro <var>Adj[u]</var>, e ogni vicino bianco <var>v</var> diventa grigio, con <var>v.d = u.d + 1</var> e <var>v.π = u</var>, ed entra in coda; poi <var>u</var> diventa nero. Invariante: al test della riga 10 la coda contiene esattamente i vertici grigi."</p>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice: l'ordine dei vicini <span class="pg">p. 499</span></p>
+<p>«I risultati della visita in ampiezza possono dipendere dall'ordine in cui i vicini di un dato vertice vengono visitati nella riga 12: l'albero BF può variare, ma le distanze <var>d</var> calcolate dall'algoritmo sono le stesse (Esercizio 22.2-5).»</p>
+</div>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "servono davvero tre colori?" No. La nota 1 di p. 497 dice che grigio e nero sono distinti solo per spiegare l'algoritmo: il risultato sarebbe lo stesso senza distinguerli. Il codice infatti controlla soltanto se un vertice è bianco (riga 13). Basta un bit per vertice: è l'Esercizio 22.2-3.</p>
+
+<h4>⭐ Quanto costa: <span class="mono">O(V + E)</span> con l'analisi aggregata</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Contare giro per giro dà una stima larga: il <span class="mono">while</span> fa al più <var>|V|</var> giri, e in un giro il <span class="mono">for</span> può scorrere una lista lunga quasi <var>|V|</var>; verrebbe <var>O(V²)</var>. L'<b>analisi aggregata</b> (il libro, a p. 499, la chiama metodo dell'aggregazione) somma invece il lavoro di tutta l'esecuzione, pezzo per pezzo.</p>
+<p>Inizializzazione: un passo per vertice, <var>O(V)</var>. Coda: un vertice entra solo se è bianco, e in quel momento smette di esserlo per sempre; quindi entra al più una volta ed esce al più una volta, con operazioni da <var>O(1)</var>: <var>O(V)</var>. Liste: <var>Adj[u]</var> si scorre solo quando <var>u</var> esce dalla coda, quindi al più una volta; tutte insieme sono lunghe <var>Θ(E)</var>, quindi <var>O(E)</var>. Somma: <var>O(V + E)</var>.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice: l'analisi <span class="pg">pp. 499–500</span></p>
+<p>«Dopo l'inizializzazione, nessun vertice sarà colorato di bianco, quindi il test nella riga 13 garantisce che ciascun vertice venga accodato al più una volta e, di conseguenza, venga eliminato dalla coda al più una volta. Le operazioni di inserimento e cancellazione dalla coda richiedono un tempo <var>O(1)</var>, quindi il tempo totale dedicato alle operazioni con la coda è <var>O(V)</var>. Poiché la lista di adiacenza di ciascun vertice viene ispezionata soltanto quando il vertice viene rimosso dalla coda, ogni lista di adiacenza viene ispezionata al più una volta. Poiché la somma delle lunghezze di tutte le liste di adiacenza è <var>Θ(E)</var>, il tempo totale impiegato per ispezionare le liste di adiacenza è <var>O(E)</var>. Il costo aggiuntivo di inizializzazione è <var>O(V)</var>, quindi il tempo di esecuzione totale di BFS è <var>O(V + E)</var>. In conclusione, la visita in ampiezza viene eseguita in un tempo che è lineare nella dimensione della rappresentazione con liste di adiacenza del grafo <var>G</var>.»</p>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "Uso l'analisi aggregata: sommo il lavoro su tutta l'esecuzione. Dopo l'inizializzazione nessun vertice torna bianco, quindi per il test della riga 13 ogni vertice entra in coda al più una volta e ne esce al più una volta: le operazioni sulla coda costano <var>O(1)</var> l'una, in tutto <var>O(V)</var>. La lista di un vertice si scorre solo quando il vertice esce dalla coda, quindi al più una volta; la somma delle lunghezze delle liste è <var>Θ(E)</var>, quindi lo scorrimento costa <var>O(E)</var>. Con l'inizializzazione, <var>O(V)</var>, il totale è <var>O(V + E)</var>: lineare nella dimensione delle liste di adiacenza."</p>
+
+<h4>⭐ Tranelli su BFS</h4>
+<div class="scroll"><table>
+<thead><tr><th>Affermazione</th><th>Vero o falso</th><th>Perché</th></tr></thead>
+<tbody>
+<tr><td>"BFS visita tutti i vertici del grafo"</td><td>Falso</td><td>Scopre solo quelli raggiungibili da <var>s</var>. Gli altri restano bianchi, con <var>d = ∞</var> e <var>π = NIL</var> (il vertice 1 dell'esercizio).</td></tr>
+<tr><td>"Ogni vertice entra in coda esattamente una volta"</td><td>Falso</td><td><i>Al più</i> una volta: i non raggiungibili non entrano mai.</td></tr>
+<tr><td>"BFS vale solo per i grafi non orientati"</td><td>Falso</td><td>«L'algoritmo opera sui grafi orientati e non orientati.» <span class="pg">p. 497</span></td></tr>
+</tbody></table></div>
+<p>🔹 Altri tranelli. "<var>v.d</var> può essere corretto più volte": falso, la riga 15 si esegue solo per un vertice bianco, che subito smette di esserlo.</p>
+<p>🔹 "Il costo è <var>O(V + E)</var> con qualsiasi rappresentazione": falso, l'analisi usa le liste di adiacenza, e la procedura le suppone (p. 498).</p>
+<p>🔹 "Il costo è <var>Θ(V + E)</var>": falso in generale; il libro dice <var>O(V + E)</var>, perché si scorrono solo le liste dei vertici raggiungibili (nell'esercizio 6 elementi su 8; ragionamento mio, non dal libro). Se invece tutti i vertici sono raggiungibili da <var>s</var>, tutte le liste si scorrono per intero e il tempo è <var>Θ(V + E)</var>: è il caso peggiore (nella simulazione della 🍓, 14 elementi su 14).</p>
+<p>🔹 "L'albero BF è unico": falso, dipende dall'ordine dei vicini nelle liste; le distanze <var>d</var> invece non cambiano (p. 499).</p>
+<p>🔹 "E per visitare anche i vertici non raggiungibili?": si fa ripartire la visita da un vertice rimasto bianco, finché ce ne sono. È quello che fa la DFS con il suo ciclo esterno: il confronto è nel blocco <span class="mono">8b</span>.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "e BFS con la matrice di adiacenza?" (Esercizio 22.2-4.) Per trovare i vicini di <var>u</var> bisogna scorrere tutta la riga <var>u</var>: <var>|V|</var> caselle per ogni vertice estratto. I vertici estratti sono al più <var>|V|</var>, quindi <var>O(V²)</var>: nel costo <var>|E|</var> non compare più. Se tutti i vertici sono raggiungibili da <var>s</var> le righe scorse sono <var>|V|</var>, e il tempo è <var>Θ(V²)</var> anche se gli archi sono pochi. (Ragionamento mio, non dal libro.)</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "e se al posto della coda uso una pila?" Si perde l'ordine per strati: la pila non è ordinata per <var>d</var>, e <var>v.d</var> può venire più grande della distanza. Esempio: archi <var>s</var>–<var>a</var>, <var>s</var>–<var>b</var>, <var>b</var>–<var>c</var>, <var>c</var>–<var>e</var>, <var>a</var>–<var>e</var>, con <span class="mono">Adj[s]: a, b</span>. Da <var>s</var> scopro <var>a</var> e <var>b</var> (<var>d = 1</var>). La pila restituisce l'ultimo entrato, <var>b</var>: scopro <var>c</var> (<var>d = 2</var>). Poi esce <var>c</var>: scopro <var>e</var> con <var>d = 3</var>. Ma <var>s</var>, <var>a</var>, <var>e</var> è un cammino di 2 archi. È la coda FIFO a garantire che i vertici più vicini siano esaminati prima. (Calcolato, non dal libro.)</p>
+
+<div class="lett-try">
+<p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
+<ol>
+<li>Liste di adiacenza e matrice di adiacenza: che cosa sono, quanto spazio occupano, quando conviene l'una e quando l'altra?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Liste: un array <var>Adj</var> di <var>|V|</var> liste; <var>Adj[u]</var> contiene i vertici <var>v</var> con <var>(u, v) ∈ E</var>. Spazio <var>Θ(V + E)</var>: la somma delle lunghezze è <var>|E|</var> (orientato) o <var>2|E|</var> (non orientato).</p>
+<p>Matrice: <var>|V| × |V|</var>, con <var>a<sub>ij</sub> = 1</var> se <var>(i, j) ∈ E</var> e 0 negli altri casi. Spazio <var>Θ(V²)</var>, indipendentemente dal numero di archi.</p>
+<p>Liste per i grafi sparsi (<var>|E|</var> molto più piccolo di <var>|V|²</var>): è la scelta abituale. Matrice per i grafi densi o quando serve dire rapidamente se un arco c'è.</p>
+</details></li>
+<li>Scrivi il ciclo <span class="mono">while</span> di <span class="proc">BFS</span> (righe 10–18). Che cosa vogliono dire bianco, grigio e nero, e che cosa contiene la coda?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">10  while Q ≠ ∅
+11      u = DEQUEUE(Q)
+12      for ogni v ∈ G.Adj[u]
+13          if v.color == WHITE
+14              v.color = GRAY
+15              v.d = u.d + 1
+16              v.π = u
+17              ENQUEUE(Q, v)
+18      u.color = BLACK</pre>
+<p>Bianco: non ancora scoperto. Grigio: scoperto, ma la sua lista di adiacenza non è stata esaminata tutta. Nero: scoperto e lista esaminata tutta. La coda contiene esattamente i vertici grigi (invariante al test della riga 10).</p>
+</details></li>
+<li>Perché BFS costa <var>O(V + E)</var>?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Analisi aggregata: sommo il lavoro di tutta l'esecuzione. Inizializzazione: <var>O(V)</var>. Nessun vertice torna bianco, quindi (riga 13) ogni vertice entra in coda al più una volta e ne esce al più una volta: <var>O(V)</var>. Ogni lista si scorre al più una volta, quando il suo vertice esce dalla coda, e la somma delle lunghezze è <var>Θ(E)</var>: <var>O(E)</var>. Totale <var>O(V + E)</var>.</p>
+</details></li>
+</ol>
+<p class="note">Scrivi tutte e tre le risposte, poi apri i box. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
+</div>
+
+<div class="lett-pause">
+<b>⏸ Pausa 10'</b>
+<span>Alzati. Dopo: perché i numeri <var>d</var> calcolati da BFS sono proprio le distanze minime.</span>
+<button type="button" class="tmr" data-min="10" data-done="⏰ Pausa finita: 🍅 2">▶ Avvia pausa (10')</button>
+</div>
+
+<!-- ================= 🍅 2 ================= -->
+<h4>🍅 2 · Correttezza di BFS, alberi BF, PRINT-PATH</h4>
+<div class="lett-start"><span>Copre le pp. 500–503 · 35 minuti</span><button type="button" class="tmr" data-min="35" data-done="⏰ Fine 🍅 2: pausa breve, poi chiusura">▶ Avvia 🍅 2 (35')</button></div>
+
+<h4>⭐ La distanza vera: <span class="mono">δ(s, v)</span></h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Due numeri da tenere distinti. <var>δ(s, v)</var> è una proprietà del grafo: il minor numero di archi con cui si va da <var>s</var> a <var>v</var>. <var>v.d</var> è quello che BFS scrive nel vertice. La correttezza dice che alla fine coincidono. Tre mosse: <var>v.d</var> non è mai troppo piccolo (Lemmi 22.1 e 22.2); la coda è ordinata per <var>d</var> (Lemma 22.3 e Corollario 22.4); quindi <var>v.d</var> non può essere troppo grande (Teorema 22.5, per assurdo).</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">p. 500</span></p>
+<p>«Definiamo la <b><i>distanza di cammino minimo</i></b> <var>δ(s, v)</var> da <var>s</var> a <var>v</var> come il numero minimo di archi in un cammino qualsiasi che va dal vertice <var>s</var> al vertice <var>v</var>; se non c'è un cammino che va da <var>s</var> a <var>v</var>, allora <var>δ(s, v) = ∞</var>. Un cammino di lunghezza <var>δ(s, v)</var> da <var>s</var> a <var>v</var> è detto <b><i>cammino minimo</i></b> da <var>s</var> a <var>v</var>.»</p>
+</div>
+
+<h4>⭐ Lemma 22.1: un arco allunga la distanza al più di 1</h4>
+<div class="lett-book">
+<p class="lett-kicker">📖 Lemma 22.1 <span class="pg">p. 500</span></p>
+<p>«Se <var>G = (V, E)</var> è un grafo orientato o non orientato e <var>s ∈ V</var> è un vertice arbitrario, allora per qualsiasi arco <var>(u, v) ∈ E</var> si ha</p>
+<p class="book-eq">δ(s, v) ≤ δ(s, u) + 1»</p>
+</div>
+<p>Perché: se so arrivare a <var>u</var> con <var>δ(s, u)</var> archi, aggiungo l'arco <var>(u, v)</var> e arrivo a <var>v</var> con un arco in più; il cammino minimo fino a <var>v</var> non può essere più lungo. Se <var>u</var> non è raggiungibile, a destra c'è <var>∞</var>.</p>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Dimostrazione del Lemma 22.1 <span class="pg">p. 500</span></p>
+<p>«<b><i>Dimostrazione</i></b> Se <var>u</var> è un vertice raggiungibile da <var>s</var>, allora lo è anche <var>v</var>. In questo caso, il cammino minimo da <var>s</var> a <var>v</var> non può essere più lungo del cammino minimo da <var>s</var> a <var>u</var> seguito dall'arco <var>(u, v)</var>, quindi la disuguaglianza è valida. Se <var>u</var> non è raggiungibile da <var>s</var>, allora <var>δ(s, u) = ∞</var> e la disuguaglianza è valida.»</p>
+</div>
+
+<h4>⭐ Lemma 22.2: <span class="mono">v.d</span> non è mai troppo piccolo</h4>
+<div class="lett-book">
+<p class="lett-kicker">📖 Lemma 22.2 <span class="pg">p. 500</span></p>
+<p>«Sia <var>G = (V, E)</var> un grafo orientato o non orientato e supponiamo che BFS venga eseguita sul grafo <var>G</var> da un dato vertice sorgente <var>s ∈ V</var>. Allora, al termine della procedura, per ogni vertice <var>v ∈ V</var>, il valore <var>v.d</var> calcolato da BFS soddisfa la relazione <var>v.d ≥ δ(s, v)</var>.»</p>
+</div>
+<p><b>Struttura della dimostrazione.</b> Induzione sul numero di <span class="proc">ENQUEUE</span>. Base, dopo la riga 9: <var>s.d = 0 = δ(s, s)</var> e gli altri hanno <var>d = ∞</var>. Passo: quando un bianco <var>v</var> viene scoperto dalla lista di <var>u</var>, <var>v.d = u.d + 1 ≥ δ(s, u) + 1 ≥ δ(s, v)</var>: la prima disuguaglianza è l'ipotesi induttiva su <var>u</var>, la seconda è il Lemma 22.1. Poi <var>v.d</var> non cambia più.</p>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Dimostrazione del Lemma 22.2, riga per riga <span class="pg">pp. 500–501</span></p>
+<p>«<b><i>Dimostrazione</i></b> Applichiamo l'induzione sul numero di operazioni <span class="proc">ENQUEUE</span>. La nostra ipotesi induttiva è che <var>v.d ≥ δ(s, v)</var> per ogni <var>v ∈ V</var>.</p>
+<p>Il caso base dell'induzione è la situazione che si ha subito dopo che il vertice <var>s</var> è stato inserito nella coda (riga 9 di BFS). L'ipotesi induttiva è vera qui, perché <var>s.d = 0 = δ(s, s)</var> e <var>v.d = ∞ ≥ δ(s, v)</var> per ogni <var>v ∈ V − {s}</var>.</p>
+<p>Per il passo induttivo, consideriamo un vertice bianco <var>v</var> che viene scoperto durante la visita a partire da un vertice <var>u</var>. L'ipotesi induttiva implica che <var>u.d ≥ δ(s, u)</var>. Per l'assegnazione eseguita nella riga 15 e per il Lemma 22.1, si ha</p>
+<p class="book-eq">v.d = u.d + 1<br>≥ δ(s, u) + 1<br>≥ δ(s, v)</p>
+<p>Il vertice <var>v</var> viene inserito nella coda e non sarà mai più reinserito perché viene anche colorato di grigio e la clausola <b>then</b> (righe 14–17) viene eseguita soltanto per i vertici bianchi. Quindi, il valore di <var>v.d</var> non cambierà più e l'ipotesi induttiva resta valida.»</p>
+</div>
+
+<h4>⭐ Lemma 22.3 e Corollario 22.4: la coda è ordinata per <span class="mono">d</span></h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>È l'ultima colonna dell'esempio svolto: in coda i valori <var>d</var> non scendono mai dalla testa verso il fondo, e l'ultimo supera il primo al più di 1. Quindi al più due valori diversi, <var>k</var> e <var>k + 1</var>.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Lemma 22.3 e Corollario 22.4 <span class="pg">p. 501</span></p>
+<p>«Supponiamo che durante l'esecuzione di BFS su un grafo <var>G = (V, E)</var>, la coda <var>Q</var> contenga i vertici <var>⟨v<sub>1</sub>, v<sub>2</sub>, …, v<sub>r</sub>⟩</var>, dove <var>v<sub>1</sub></var> è l'inizio della coda <var>Q</var> e <var>v<sub>r</sub></var> è la fine. Allora, <var>v<sub>r</sub>.d ≤ v<sub>1</sub>.d + 1</var> e <var>v<sub>i</sub>.d ≤ v<sub>i+1</sub>.d</var> per <var>i = 1, 2, …, r − 1</var>.»</p>
+<p><b>Corollario 22.4.</b> «Supponiamo che i vertici <var>v<sub>i</sub></var> e <var>v<sub>j</sub></var> siano inseriti nella coda durante l'esecuzione di BFS e che <var>v<sub>i</sub></var> sia inserito nella coda prima di <var>v<sub>j</sub></var>. Allora <var>v<sub>i</sub>.d ≤ v<sub>j</sub>.d</var> nell'istante in cui <var>v<sub>j</sub></var> viene inserito nella coda.»</p>
+</div>
+<p><b>Struttura della dimostrazione.</b> Lemma 22.3: induzione sul numero di operazioni sulla coda. Base: la coda contiene solo <var>s</var>. Passo: le disuguaglianze restano vere sia quando esce la testa, sia quando entra un vertice <var>v</var>, che ha <var>v.d = u.d + 1</var> con <var>u</var> appena uscito. Il Corollario segue dal lemma, perché un vertice riceve un <var>d</var> finito al più una volta.</p>
+<p>🔹 I due casi. <b>Esce la testa</b> <var>v<sub>1</sub></var>: la nuova testa è <var>v<sub>2</sub></var>. Per ipotesi <var>v<sub>1</sub>.d ≤ v<sub>2</sub>.d</var>, quindi <var>v<sub>r</sub>.d ≤ v<sub>1</sub>.d + 1 ≤ v<sub>2</sub>.d + 1</var>. <b>Entra</b> <var>v</var>, scoperto dalla lista di <var>u</var>: la testa attuale <var>v<sub>1</sub></var> stava dietro a <var>u</var>, quindi <var>v<sub>1</sub>.d ≥ u.d</var>, e allora <var>v.d = u.d + 1 ≤ v<sub>1</sub>.d + 1</var>. Prima di uscire, <var>u</var> era la testa: per ipotesi il vecchio ultimo <var>v<sub>r</sub></var> aveva <var>v<sub>r</sub>.d ≤ u.d + 1 = v.d</var>. Il nuovo arrivato non rompe l'ordine. Se invece la testa o l'ultimo sono entrati dopo l'uscita di <var>u</var>, sono stati scoperti dalla lista di <var>u</var> e hanno <var>d = u.d + 1 = v.d</var>: le due disuguaglianze valgono lo stesso.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "il lemma parla di vertici in coda insieme: e se <var>v<sub>i</sub></var> è già uscito quando entra <var>v<sub>j</sub></var>?" Chi entra ha un <var>d</var> maggiore o uguale a quello di chi è entrato subito prima: se quello è ancora in coda è il caso "entra un vertice" del lemma; se la coda è vuota, l'ultimo entrato è <var>u</var> stesso, e <var>v.d = u.d + 1</var>. I <var>d</var> non cambiano più, quindi le disuguaglianze si mettono in catena e valgono per due vertici qualsiasi. (Ragionamento mio: il libro dice «conseguenza immediata».)</p>
+<div class="lett-try">
+<p><b>🔹 🔮 Prevedi.</b> Nell'esempio svolto, a un certo punto la coda è <var>⟨x, v, u⟩</var> con <var>d</var> = 2, 2, 3. (a) Controlla le due disuguaglianze del Lemma 22.3. (b) Esce <var>x</var> ed entra <var>y</var>: che valore <var>d</var> riceve <var>y</var>? Il lemma vale ancora per la nuova coda? (c) Può esistere, in una qualsiasi esecuzione di BFS, una coda con <var>d</var> = 2, 3, 4?</p>
+<details><summary>Apri dopo averci provato (calcolato, non dal libro)</summary>
+<p>(a) Ordine: <var>2 ≤ 2 ≤ 3</var>, vero. Fine contro inizio: <var>v<sub>r</sub>.d = 3 ≤ v<sub>1</sub>.d + 1 = 2 + 1 = 3</var>, vero.</p>
+<p>(b) <var>y.d = x.d + 1 = 2 + 1 = 3</var>. La nuova coda è <var>⟨v, u, y⟩</var> con <var>d</var> = 2, 3, 3: ordine <var>2 ≤ 3 ≤ 3</var>, e <var>3 ≤ 2 + 1</var>. Vale ancora.</p>
+<p>(c) No: sarebbe <var>v<sub>r</sub>.d = 4</var> e <var>v<sub>1</sub>.d + 1 = 3</var>, contro la prima disuguaglianza. In coda ci sono al più due valori di <var>d</var> diversi, e consecutivi.</p>
+</details>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Dimostrazione del Lemma 22.3 e del Corollario 22.4, riga per riga <span class="pg">p. 501</span></p>
+<p>«<b><i>Dimostrazione</i></b> La dimostrazione è per induzione sul numero di operazioni eseguite con la coda. Inizialmente, quando la coda contiene soltanto <var>s</var>, il lemma è certamente valido.</p>
+<p>Per il passo induttivo, dobbiamo provare che il lemma è valido dopo l'inserimento e la cancellazione di un vertice nella coda. Se il vertice <var>v<sub>1</sub></var> viene eliminato dalla coda, <var>v<sub>2</sub></var> diventa il nuovo inizio della coda (se la coda si svuota, allora il lemma è banalmente valido). Per l'ipotesi induttiva, <var>v<sub>1</sub>.d ≤ v<sub>2</sub>.d</var>; ma allora abbiamo <var>v<sub>r</sub>.d ≤ v<sub>1</sub>.d + 1 ≤ v<sub>2</sub>.d + 1</var> e le restanti disuguaglianze restano inalterate. Dunque, il lemma è dimostrato con <var>v<sub>2</sub></var> all'inizio della coda.</p>
+<p>L'inserimento di un vertice nella coda richiede un esame più attento del codice. Quando inseriamo nella coda un vertice <var>v</var> (riga 17 di BFS), esso diventa <var>v<sub>r+1</sub></var>. In quel momento, abbiamo già eliminato dalla coda <var>Q</var> il vertice <var>u</var>, la cui lista di adiacenza è quella correntemente ispezionata e, per l'ipotesi induttiva, il nuovo inizio della coda <var>v<sub>1</sub></var> ha <var>v<sub>1</sub>.d ≥ u.d</var>. Pertanto, <var>v<sub>r+1</sub>.d = v.d = u.d + 1 ≤ v<sub>1</sub>.d + 1</var>. Per l'ipotesi induttiva, abbiamo anche <var>v<sub>r</sub>.d ≤ u.d + 1</var>, ovvero <var>v<sub>r</sub>.d ≤ u.d + 1 = v.d = v<sub>r+1</sub>.d</var>, e le restanti disuguaglianze restano inalterate. Dunque, il lemma è dimostrato quando <var>v</var> viene inserito nella coda.»</p>
+<p>Corollario 22.4: «<b><i>Dimostrazione</i></b> È una conseguenza immediata del Lemma 22.3 e della proprietà che ogni vertice riceve un valore finito <var>d</var> al più una volta durante l'esecuzione di BFS.»</p>
+</div>
+
+<h4>⭐ Teorema 22.5: BFS è corretta</h4>
+<div class="lett-book">
+<p class="lett-kicker">📖 Teorema 22.5 (Correttezza della visita in ampiezza) <span class="pg">p. 502</span></p>
+<p>«Sia <var>G = (V, E)</var> un grafo orientato o non orientato e supponiamo che la procedura BFS venga eseguita sul grafo <var>G</var> da un dato vertice sorgente <var>s ∈ V</var>. Allora, durante la sua esecuzione, BFS scopre tutti i vertici <var>v ∈ V</var> che sono raggiungibili dalla sorgente <var>s</var> e, alla fine dell'esecuzione, <var>v.d = δ(s, v)</var> per ogni <var>v ∈ V</var>. Inoltre, per qualsiasi vertice <var>v ≠ s</var> che è raggiungibile da <var>s</var>, uno dei cammini minimi da <var>s</var> a <var>v</var> è un cammino minimo da <var>s</var> a <var>v.π</var> seguito dall'arco <var>(v.π, v)</var>.»</p>
+</div>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 Struttura della dimostrazione (per assurdo, p. 502)</p>
+<p><b>1. Il primo colpevole.</b> Suppongo che qualche vertice finisca con un <var>d</var> sbagliato. Fra questi prendo <var>v</var>, quello con <var>δ(s, v)</var> minimo. Non è <var>s</var>: <var>s.d = 0 = δ(s, s)</var> è giusto.</p>
+<p><b>2. Sbagliato vuol dire troppo grande.</b> Per il Lemma 22.2 <var>v.d ≥ δ(s, v)</var>; siccome è sbagliato, <var>v.d &gt; δ(s, v)</var>. Allora <var>v</var> è raggiungibile: altrimenti <var>δ(s, v)</var> sarebbe <var>∞</var>, e niente è maggiore di <var>∞</var>.</p>
+<p><b>3. Il vertice prima.</b> Su un cammino minimo da <var>s</var> a <var>v</var> chiamo <var>u</var> il vertice subito prima di <var>v</var>: <var>δ(s, v) = δ(s, u) + 1</var>. <var>u</var> è più vicino a <var>s</var> di <var>v</var>, quindi per come ho scelto <var>v</var> non è sbagliato: <var>u.d = δ(s, u)</var>. Mettendo insieme:</p>
+<p class="lett-eq">v.d &gt; δ(s, v) = δ(s, u) + 1 = u.d + 1 &nbsp; (22.1)</p>
+<p><b>4. Tre colori, tre contraddizioni.</b> Guardo il momento in cui <var>u</var> esce dalla coda (riga 11): <var>v</var> è bianco, grigio o nero. In tutti e tre i casi viene <var>v.d ≤ u.d + 1</var>, contro la (22.1): è l'esercizio qui sotto.</p>
+<p><b>5. Il resto dell'enunciato.</b> Un vertice raggiungibile è scoperto per forza: altrimenti avrebbe <var>v.d = ∞</var>, più della sua distanza. E se <var>v.π = u</var> allora <var>v.d = u.d + 1</var>: un cammino minimo fino a <var>v.π</var>, più l'arco <var>(v.π, v)</var>, è un cammino minimo fino a <var>v</var>.</p>
+</div>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> Sei al passo 4: vale la (22.1), cioè <var>v.d &gt; u.d + 1</var>, esiste l'arco <var>(u, v)</var> e <var>u</var> sta uscendo dalla coda. Trova la contraddizione per ciascun colore di <var>v</var>. (a) Bianco: che cosa fa la riga 15? (b) Nero: <var>v</var> è uscito dalla coda prima o dopo <var>u</var>? Che cosa dice il Corollario 22.4? (c) Grigio: <var>v</var> è stato scoperto dalla lista di un certo <var>w</var>. Confronta <var>w.d</var> con <var>u.d</var>.</p>
+<details><summary>Apri dopo averci provato (è la dimostrazione del libro, p. 502, in parole mie)</summary>
+<p>(a) Bianco: <var>v</var> è nella lista di <var>u</var>, quindi viene scoperto adesso e la riga 15 pone <var>v.d = u.d + 1</var>. Contro la (22.1).</p>
+<p>(b) Nero: <var>v</var> è uscito dalla coda prima di <var>u</var>, quindi vi era anche entrato prima (la coda è FIFO). Per il Corollario 22.4, <var>v.d ≤ u.d</var>. Contro la (22.1).</p>
+<p>(c) Grigio: <var>v</var> è stato scoperto dalla lista di un <var>w</var> uscito dalla coda prima di <var>u</var>, con <var>v.d = w.d + 1</var>. Per il Corollario 22.4 <var>w.d ≤ u.d</var>, quindi <var>v.d ≤ u.d + 1</var>. Contro la (22.1).</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (correttezza):</b> "<var>δ(s, v)</var> è il numero minimo di archi di un cammino da <var>s</var> a <var>v</var>, <var>∞</var> se non c'è cammino. Teorema 22.5: BFS scopre tutti i vertici raggiungibili da <var>s</var>, alla fine <var>v.d = δ(s, v)</var> per ogni <var>v</var>, e un cammino minimo fino a <var>v</var> è un cammino minimo fino a <var>v.π</var> più l'arco <var>(v.π, v)</var>. Servono tre lemmi. Il 22.1: per ogni arco <var>(u, v)</var>, <var>δ(s, v) ≤ δ(s, u) + 1</var>. Il 22.2: <var>v.d ≥ δ(s, v)</var>, per induzione sul numero di ENQUEUE. Il 22.3: nella coda i <var>d</var> sono in ordine non decrescente e l'ultimo è al più il primo più 1; ne segue il Corollario 22.4: chi entra prima ha <var>d</var> minore o uguale. Il teorema è per assurdo: fra i vertici con <var>d</var> sbagliato prendo <var>v</var>, quello con <var>δ</var> minimo, e <var>u</var> che lo precede su un cammino minimo; ottengo <var>v.d &gt; u.d + 1</var>. Quando <var>u</var> esce dalla coda, <var>v</var> è bianco, grigio o nero, e in ogni caso <var>v.d ≤ u.d + 1</var>: contraddizione."</p>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Dimostrazione del Teorema 22.5, riga per riga <span class="pg">p. 502</span></p>
+<p>«<b><i>Dimostrazione</i></b> Supponiamo, per assurdo, che qualche vertice riceva un valore <var>d</var> che non è uguale alla distanza del suo cammino minimo. Sia <var>v</var> il vertice con il minimo <var>δ(s, v)</var> che riceve questo valore errato <var>d</var>; chiaramente <var>v ≠ s</var>. Per il Lemma 22.2, <var>v.d ≥ δ(s, v)</var>, e quindi <var>v.d &gt; δ(s, v)</var>. Il vertice <var>v</var> deve essere raggiungibile da <var>s</var>, perché se non lo fosse, allora <var>δ(s, v) = ∞ ≥ v.d</var>. Sia <var>u</var> il vertice che precede immediatamente <var>v</var> in un cammino minimo da <var>s</var> a <var>v</var>, cosicché <var>δ(s, v) = δ(s, u) + 1</var>. Poiché <var>δ(s, u) &lt; δ(s, v)</var> e per come abbiamo scelto <var>v</var>, deve essere <var>u.d = δ(s, u)</var>. Ponendo insieme queste proprietà, si ha</p>
+<p class="book-eq">v.d &gt; δ(s, v) = δ(s, u) + 1 = u.d + 1 &nbsp; (22.1)</p>
+<p>Adesso consideriamo il momento in cui BFS sceglie di eliminare il vertice <var>u</var> dalla coda <var>Q</var> (riga 11). In quel momento, il vertice <var>v</var> può essere bianco, grigio o nero. Dimostreremo che in ciascuno di questi casi, si arriva a una contraddizione della disuguaglianza (22.1). Se il vertice <var>v</var> è bianco, allora la riga 15 imposta <var>v.d = u.d + 1</var>, che contraddice la disuguaglianza (22.1). Se il vertice <var>v</var> è nero, allora era stato già rimosso dalla coda e, per il Corollario 22.4, si ha <var>v.d ≤ u.d</var>, che contraddice ancora la disuguaglianza (22.1). Se il vertice <var>v</var> è grigio, allora era stato colorato di grigio dopo la cancellazione dalla coda di qualche vertice <var>w</var>, che era stato cancellato da <var>Q</var> prima di <var>u</var> e per il quale <var>v.d = w.d + 1</var>. Per il Corollario 22.4, però, <var>w.d ≤ u.d</var>, e quindi si ha <var>v.d = w.d + 1 ≤ u.d + 1</var>, che contraddice ancora la disuguaglianza (22.1). Dunque, possiamo concludere che <var>v.d = δ(s, v)</var> per ogni <var>v ∈ V</var>. Tutti i vertici raggiungibili da <var>s</var> devono essere scoperti, perché se non lo fossero, avrebbero <var>∞ = v.d &gt; δ(s, v)</var>. Per concludere la dimostrazione del teorema, osserviamo che, se <var>v.π = u</var>, allora <var>v.d = u.d + 1</var>. Quindi, possiamo ottenere un cammino minimo da <var>s</var> a <var>v</var> prendendo un cammino minimo da <var>s</var> a <var>v.π</var> e poi attraversando l'arco <var>(v.π, v)</var>.»</p>
+</div>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "perché si prende proprio il vertice sbagliato con <var>δ</var> minimo?" Perché serve un vertice <var>u</var> di cui fidarsi. <var>u</var> precede <var>v</var> su un cammino minimo, quindi <var>δ(s, u) &lt; δ(s, v)</var>: se anche <var>u</var> fosse sbagliato, <var>v</var> non sarebbe il vertice sbagliato con <var>δ</var> minimo. Così <var>u.d = δ(s, u)</var>, e si può scrivere la (22.1).</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "chi garantisce che <var>u</var> esca davvero dalla coda?" <var>u.d = δ(s, u)</var> è finito, perché <var>u</var> sta su un cammino che parte da <var>s</var>. Un vertice riceve un <var>d</var> finito solo alla riga 6 (se è <var>s</var>) o alla riga 15, e in tutti e due i casi entra in coda (righe 9 e 17). Il ciclo finisce solo a coda vuota, quindi <var>u</var> prima o poi esce. (Ragionamento mio: il libro lo dà per scontato.)</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "BFS trova i cammini minimi anche se gli archi hanno un peso?" No. Qui <var>δ(s, v)</var> conta gli archi: la nota 2 di p. 500 dice che i grafi di questo capitolo non sono pesati, cioè tutti gli archi hanno peso unitario. Con i pesi il cammino con meno archi può non essere quello di peso minimo: il libro ne parla nei Capitoli 24 e 25, fuori programma.</p>
+
+<h4>⭐ Alberi BF: i puntatori <span class="mono">π</span> disegnano un albero</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Ogni vertice scoperto ricorda in <var>π</var> chi lo ha scoperto. Se disegni solo gli archi <var>(v.π, v)</var> ottieni un albero con radice <var>s</var>: ogni vertice raggiungibile diverso da <var>s</var> ha un solo padre (il suo predecessore <var>v.π</var>), e risalendo di padre in padre arrivi a <var>s</var>. Quel percorso, letto da <var>s</var> in giù, è un cammino minimo. Nell'esempio svolto l'albero ha 7 archi per 8 vertici.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">pp. 502–503</span></p>
+<p>«Più formalmente, per un grafo <var>G = (V, E)</var> con sorgente <var>s</var>, definiamo il <b><i>sottografo dei predecessori</i></b> di <var>G</var> come <var>G<sub>π</sub> = (V<sub>π</sub>, E<sub>π</sub>)</var>, dove</p>
+<p class="book-eq">V<sub>π</sub> = {v ∈ V : v.π ≠ NIL} ∪ {s}</p>
+<p>e</p>
+<p class="book-eq">E<sub>π</sub> = {(v.π, v) : v ∈ V<sub>π</sub> − {s}}</p>
+<p>Il sottografo dei predecessori <var>G<sub>π</sub></var> è un <b><i>albero BF</i></b> (o albero di visita in ampiezza) se <var>V<sub>π</sub></var> è formato dai vertici raggiungibili da <var>s</var> e, per ogni <var>v ∈ V<sub>π</sub></var>, c'è un solo cammino semplice da <var>s</var> a <var>v</var> in <var>G<sub>π</sub></var> che è anche un cammino minimo da <var>s</var> a <var>v</var> in <var>G</var>. […] Gli archi in <var>E<sub>π</sub></var> sono detti <b><i>archi d'albero</i></b>.»</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Lemma 22.6 <span class="pg">p. 503</span></p>
+<p>«Quando viene applicata a un grafo <var>G = (V, E)</var>, orientato o non orientato, la procedura BFS costruisce <var>π</var> in modo tale» che «il sottografo dei predecessori <var>G<sub>π</sub> = (V<sub>π</sub>, E<sub>π</sub>)</var> sia un albero BF.»</p>
+<p class="note">Nel libro c'è un refuso: è stampato "tale the il sottografo".</p>
+</div>
+<p>🔹 Idea della dimostrazione (p. 503). La riga 16 assegna <var>v.π = u</var> se e soltanto se <var>(u, v)</var> è un arco e <var>v</var> è raggiungibile da <var>s</var>: quindi <var>V<sub>π</sub></var> è fatto dei vertici raggiungibili. <var>G<sub>π</sub></var> è un albero, quindi contiene un unico cammino semplice da <var>s</var> a ogni suo vertice. Che questi cammini siano minimi viene dal Teorema 22.5 applicato più volte: cammino minimo fino a <var>v.π</var>, più un arco.</p>
+
+<h4>⭐ PRINT-PATH: stampare un cammino minimo</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>I puntatori <var>π</var> vanno all'indietro, da <var>v</var> verso <var>s</var>; il cammino va stampato in avanti. La ricorsione rovescia l'ordine da sola: prima stampo il cammino fino al padre di <var>v</var>, poi <var>v</var>. Se <var>v</var> non è <var>s</var> e ha <var>π = NIL</var>, il cammino non esiste. Succede solo alla prima chiamata: un vertice con un padre è raggiungibile, e risalendo si arriva sempre a <var>s</var>.</p>
+<p>Esempio, sul grafo orientato dell'esercizio del 🍅 1 dopo <var>BFS(G, 3)</var>: i padri sono <var>2.π = 4</var>, <var>4.π = 5</var>, <var>5.π = 3</var>. <var>PRINT-PATH(G, 3, 2)</var> chiama sé stessa su 4, poi su 5, poi su 3, che è la sorgente: stampa 3. Tornando indietro le chiamate stampano 5, 4, 2. Risultato: <b>3 5 4 2</b>, tre archi, e infatti <var>2.d = 3</var>. (Calcolato, non dal libro.)</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Pseudocodice <span class="pg">p. 503</span></p>
+<pre class="lett-code">PRINT-PATH(G, s, v)
+1  if v == s
+2      stampa s
+3  elseif v.π == NIL
+4      stampa “non ci sono cammini da” s “a” v
+5  else PRINT-PATH(G, s, v.π)
+6      stampa v</pre>
+<p>«Questa procedura viene eseguita in un tempo lineare nel numero di vertici del cammino stampato, perché ogni chiamata ricorsiva riguarda un cammino che ha un vertice in meno.»</p>
+</div>
+<div class="lett-try">
+<p><b>🔹 🔮 Prevedi.</b> (a) Nell'esempio svolto del 🍅 1 (Figura 22.3) i padri sono <var>w.π = s</var>, <var>x.π = w</var>, <var>y.π = x</var>. Che cosa stampa <var>PRINT-PATH(G, s, y)</var>? Quante chiamate fa? (b) Sul grafo orientato dell'esercizio, dopo <var>BFS(G, 3)</var>: che cosa stampa <var>PRINT-PATH(G, 3, 1)</var>? (c) Sempre lì: quali sono gli archi di <var>E<sub>π</sub></var>, e quanti vertici ha <var>V<sub>π</sub></var>?</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<p>(a) Le chiamate scendono su <var>y</var>, <var>x</var>, <var>w</var>, <var>s</var>: quattro chiamate. L'ultima stampa <var>s</var>; tornando indietro si stampano <var>w</var>, <var>x</var>, <var>y</var>. Risultato: <b><var>s w x y</var></b>, tre archi, e infatti <var>y.d = 3</var>.</p>
+<p>(b) <var>1 ≠ 3</var> e <var>1.π = NIL</var>: riga 4, stampa “non ci sono cammini da” 3 “a” 1.</p>
+<p>(c) <var>E<sub>π</sub> = {(3, 6), (3, 5), (5, 4), (4, 2)}</var>: 4 archi. <var>V<sub>π</sub> = {2, 4, 5, 6} ∪ {3}</var>: 5 vertici, quelli raggiungibili da 3. Torna <var>|E<sub>π</sub>| = |V<sub>π</sub>| − 1</var>.</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale (alberi BF e PRINT-PATH):</b> "Il sottografo dei predecessori <var>G<sub>π</sub></var> ha come vertici <var>s</var> e quelli con <var>π ≠ NIL</var>, e come archi le coppie <var>(v.π, v)</var>. È un albero BF se i suoi vertici sono quelli raggiungibili da <var>s</var> e, per ogni vertice <var>v</var>, contiene un solo cammino semplice da <var>s</var> a <var>v</var>, che è anche un cammino minimo nel grafo. Il Lemma 22.6 dice che BFS costruisce <var>π</var> proprio così. PRINT-PATH, dopo che BFS ha calcolato i <var>π</var> a partire da <var>s</var>, stampa un cammino minimo da <var>s</var> a <var>v</var>: se <var>v = s</var> stampa <var>s</var>; se <var>v.π = NIL</var> il cammino non c'è; altrimenti prima chiama sé stessa su <var>v.π</var>, poi stampa <var>v</var>. Tempo lineare nel numero di vertici del cammino."</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "perché <var>G<sub>π</sub></var> è un albero?" Il libro (p. 503): «Un albero BF è effettivamente un albero, perché è connesso e <var>|E<sub>π</sub>| = |V<sub>π</sub>| − 1</var> (vedere il Teorema B.2).» Il conto degli archi: ogni vertice di <var>V<sub>π</sub></var> diverso da <var>s</var> porta esattamente un arco, quello che arriva dal suo padre, perché un vertice viene scoperto una volta sola. <i>Connesso</i> vuol dire che ogni vertice si raggiunge da ogni altro senza badare al verso degli archi. Qui è vero perché da ogni vertice di <var>V<sub>π</sub></var>, risalendo i <var>π</var>, si arriva a <var>s</var>: a ogni passo <var>d</var> cala di 1 (riga 15), e l'unico vertice con <var>d = 0</var> è <var>s</var>. (Il conto degli archi e il motivo per cui è connesso sono ragionamenti miei.)</p>
+<p>🔹 Il cammino stampato è semplice, quindi ha al più <var>|V|</var> vertici: PRINT-PATH costa <var>O(V)</var>. (Ragionamento mio.)</p>
+
+<div class="lett-pause">
+<b>⏸ Pausa 5'</b>
+<span>Breve. Poi l'ultimo pezzo: tirare fuori tutto senza guardare.</span>
+<button type="button" class="tmr" data-min="5" data-done="⏰ Pausa finita: chiusura 🍓">▶ Avvia pausa (5')</button>
+</div>
+
+<!-- ================= 🍓 ================= -->
+<h4>🍓 Chiusura · Adesso chiudi tutto</h4>
+<div class="lett-start"><span>25 minuti, risposte chiuse</span><button type="button" class="tmr" data-min="25" data-done="⏰ Fine sessione: apri le risposte e confronta">▶ Avvia 🍓 (25')</button></div>
+<p>Su un foglio (o in <span class="mono">schede/grafi.md</span>) scrivi, <b>senza guardare</b> e senza aprire le risposte:</p>
+<div class="lett-try">
+<ol>
+<li>Rappresentazioni di un grafo: liste di adiacenza e matrice di adiacenza. Definizioni, spazio, quanto costa sapere se un arco c'è ed elencare i vicini, quando usare quale.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><b>Liste di adiacenza:</b> un array <var>Adj</var> di <var>|V|</var> liste, una per vertice; <var>Adj[u]</var> contiene tutti i vertici <var>v</var> tali che <var>(u, v) ∈ E</var>. Somma delle lunghezze delle liste: <var>|E|</var> se il grafo è orientato (l'arco <var>(u, v)</var> mette <var>v</var> in <var>Adj[u]</var>), <var>2|E|</var> se non è orientato (<var>u</var> compare nella lista di <var>v</var> e viceversa). Spazio <var>Θ(V + E)</var>.</p>
+<p><b>Matrice di adiacenza:</b> vertici numerati <var>1, 2, …, |V|</var>; matrice <var>A = (a<sub>ij</sub>)</var> di dimensioni <var>|V| × |V|</var> con <var>a<sub>ij</sub> = 1</var> se <var>(i, j) ∈ E</var> e 0 negli altri casi. Spazio <var>Θ(V²)</var>, indipendentemente dal numero di archi.</p>
+<p><b>C'è l'arco <var>(u, v)</var>?</b> Con le liste devo cercare <var>v</var> in <var>Adj[u]</var>: nel caso peggiore scorro tutta la lista. Con la matrice guardo una casella: <var>Θ(1)</var>. <b>Elencare i vicini di <var>u</var>:</b> con le liste scorro <var>Adj[u]</var>, tempo proporzionale al numero dei vicini; con la matrice scorro tutta la riga, <var>Θ(V)</var>. (I tempi sono un ragionamento della lezione, non dal libro.)</p>
+<p><b>Quando:</b> le liste per i grafi sparsi, cioè con <var>|E|</var> molto più piccolo di <var>|V|²</var>; sono la scelta abituale. La matrice per i grafi densi, con <var>|E|</var> prossimo a <var>|V|²</var>, o quando serve dire rapidamente se un arco c'è.</p>
+</details></li>
+<li>Scrivi <span class="proc">BFS</span>. Che cosa sono i colori, <var>d</var>, <var>π</var>, e che cosa contiene la coda?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">BFS(G, s)
+ 1  for ogni vertice u ∈ G.V − {s}
+ 2      u.color = WHITE
+ 3      u.d = ∞
+ 4      u.π = NIL
+ 5  s.color = GRAY
+ 6  s.d = 0
+ 7  s.π = NIL
+ 8  Q = ∅
+ 9  ENQUEUE(Q, s)
+10  while Q ≠ ∅
+11      u = DEQUEUE(Q)
+12      for ogni v ∈ G.Adj[u]
+13          if v.color == WHITE
+14              v.color = GRAY
+15              v.d = u.d + 1
+16              v.π = u
+17              ENQUEUE(Q, v)
+18      u.color = BLACK</pre>
+<p>La visita in ampiezza parte dalla sorgente <var>s</var> e scopre i vertici raggiungibili da <var>s</var>: tutti quelli a distanza <var>k</var> prima di quelli a distanza <var>k + 1</var>. Vale per grafi orientati e non orientati.</p>
+<p>Bianco: non ancora scoperto. Grigio: scoperto, lista di adiacenza non ancora esaminata tutta; i grigi sono la frontiera. Nero: scoperto e lista esaminata tutta. <var>v.d</var>: la distanza da <var>s</var> calcolata dall'algoritmo. <var>v.π</var>: il predecessore, cioè il vertice dalla cui lista <var>v</var> è stato scoperto; NIL per <var>s</var> e per chi non è stato scoperto.</p>
+<p>La coda FIFO <var>Q</var> contiene esattamente i vertici grigi: è l'invariante del ciclo <span class="mono">while</span>, al test della riga 10. Un vertice entra in coda quando diventa grigio (righe 5 e 9 per <var>s</var>, righe 14 e 17 per gli altri) e, quando ne esce (riga 11), diventa nero (riga 18).</p>
+</details></li>
+<li>Simulazione. Grafo non orientato della Figura 22.1, con le liste <var>Adj[1]</var> → 2 → 5; <var>Adj[2]</var> → 1 → 5 → 3 → 4; <var>Adj[3]</var> → 2 → 4; <var>Adj[4]</var> → 2 → 5 → 3; <var>Adj[5]</var> → 4 → 1 → 2. Esegui <var>BFS(G, 3)</var>: per ogni estrazione, chi viene scoperto e la coda dopo; alla fine <var>d</var> e <var>π</var> di tutti. Che cosa stampa <var>PRINT-PATH(G, 3, 5)</var>?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">estratto   la sua lista    che cosa succede                     coda dopo    d in coda
+(inizio)                   3: grigio, d = 0, π = NIL            ⟨3⟩          0
+3          2, 4            2: d = 1, π = 3;  4: d = 1, π = 3    ⟨2, 4⟩       1 1
+2          1, 5, 3, 4      1: d = 2, π = 2;  5: d = 2, π = 2    ⟨4, 1, 5⟩    1 2 2
+4          2, 5, 3         nessun bianco                        ⟨1, 5⟩       2 2
+1          2, 5            nessun bianco                        ⟨5⟩          2
+5          4, 1, 2         nessun bianco                        ∅
+
+vertice    1     2     3      4     5
+d          2     1     0      1     2
+π          2     3     NIL    3     2</pre>
+<p><var>PRINT-PATH(G, 3, 5)</var> stampa <b>3 2 5</b>: <var>5.π = 2</var>, <var>2.π = 3</var>, e 3 è la sorgente. Tutti i vertici sono raggiungibili da 3, quindi alla fine sono tutti neri. Elementi di lista esaminati: <var>2 + 4 + 3 + 2 + 3 = 14</var>, cioè <var>2|E|</var>. (Calcolato e controllato con uno script, non dal libro.)</p>
+</details></li>
+<li>Il costo di BFS: quanto, e perché (analisi aggregata).
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><var>O(V + E)</var>, con il grafo rappresentato con liste di adiacenza. Analisi aggregata: non si stima il giro peggiore del ciclo, si somma il lavoro di tutta l'esecuzione.</p>
+<p>Inizializzazione: <var>O(V)</var>. Coda: dopo l'inizializzazione nessun vertice torna bianco, quindi per il test della riga 13 ogni vertice entra in coda al più una volta e ne esce al più una volta; ogni operazione costa <var>O(1)</var>, in tutto <var>O(V)</var>. Liste: la lista di un vertice si scorre solo quando il vertice esce dalla coda, quindi al più una volta; la somma delle lunghezze di tutte le liste è <var>Θ(E)</var>, quindi lo scorrimento costa in tutto <var>O(E)</var>. Totale <var>O(V + E)</var>: lineare nella dimensione della rappresentazione con liste di adiacenza.</p>
+<p>🔹 Incalzo, "e con la matrice?": per ogni vertice estratto si scorre una riga intera di <var>|V|</var> caselle, e i vertici estratti sono al più <var>|V|</var>: <var>O(V²)</var>. (Ragionamento della lezione, non dal libro.)</p>
+</details></li>
+<li>Correttezza di BFS: definisci <var>δ(s, v)</var>; enuncia i Lemmi 22.1, 22.2, 22.3, il Corollario 22.4 e il Teorema 22.5; per ciascuno la struttura della dimostrazione.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><b><var>δ(s, v)</var></b>, distanza di cammino minimo: il numero minimo di archi in un cammino da <var>s</var> a <var>v</var>; <var>∞</var> se non c'è un cammino. Un cammino di lunghezza <var>δ(s, v)</var> è un cammino minimo.</p>
+<p><b>Lemma 22.1.</b> Grafo orientato o non orientato, <var>s</var> qualsiasi: per ogni arco <var>(u, v) ∈ E</var>, <var>δ(s, v) ≤ δ(s, u) + 1</var>. Perché: se <var>u</var> è raggiungibile, un cammino minimo fino a <var>u</var> più l'arco <var>(u, v)</var> arriva a <var>v</var>, e il cammino minimo fino a <var>v</var> non può essere più lungo; se <var>u</var> non è raggiungibile, <var>δ(s, u) = ∞</var>.</p>
+<p><b>Lemma 22.2.</b> Al termine di BFS, per ogni vertice <var>v</var>, <var>v.d ≥ δ(s, v)</var>. Induzione sul numero di ENQUEUE. Base, dopo la riga 9: <var>s.d = 0 = δ(s, s)</var> e gli altri hanno <var>d = ∞</var>. Passo: <var>v</var> bianco scoperto da <var>u</var>; <var>v.d = u.d + 1 ≥ δ(s, u) + 1 ≥ δ(s, v)</var>, la prima disuguaglianza per l'ipotesi induttiva, la seconda per il Lemma 22.1. Poi <var>v</var> è grigio e <var>v.d</var> non cambia più.</p>
+<p><b>Lemma 22.3.</b> Se la coda contiene <var>⟨v<sub>1</sub>, v<sub>2</sub>, …, v<sub>r</sub>⟩</var>, con <var>v<sub>1</sub></var> in testa, allora <var>v<sub>r</sub>.d ≤ v<sub>1</sub>.d + 1</var> e <var>v<sub>i</sub>.d ≤ v<sub>i+1</sub>.d</var> per <var>i = 1, 2, …, r − 1</var>. Cioè: i <var>d</var> in coda sono in ordine non decrescente e ci sono al più due valori diversi. Induzione sul numero di operazioni sulla coda. Base: la coda contiene solo <var>s</var>. Passo: le disuguaglianze restano vere sia quando esce la testa, sia quando entra un vertice <var>v</var>, che ha <var>v.d = u.d + 1</var> con <var>u</var> appena uscito.</p>
+<p>🔹 I due casi. Esce <var>v<sub>1</sub></var>: <var>v<sub>r</sub>.d ≤ v<sub>1</sub>.d + 1 ≤ v<sub>2</sub>.d + 1</var>. Entra <var>v</var>, scoperto da <var>u</var> appena uscito: <var>v.d = u.d + 1 ≤ v<sub>1</sub>.d + 1</var>, perché la testa attuale ha <var>v<sub>1</sub>.d ≥ u.d</var>; e <var>v<sub>r</sub>.d ≤ u.d + 1 = v.d</var>.</p>
+<p><b>Corollario 22.4.</b> Se <var>v<sub>i</sub></var> entra in coda prima di <var>v<sub>j</sub></var>, allora <var>v<sub>i</sub>.d ≤ v<sub>j</sub>.d</var> nell'istante in cui <var>v<sub>j</sub></var> entra. Segue dal Lemma 22.3 e dal fatto che ogni vertice riceve un <var>d</var> finito al più una volta.</p>
+<p><b>Teorema 22.5.</b> BFS scopre tutti i vertici raggiungibili da <var>s</var> e alla fine <var>v.d = δ(s, v)</var> per ogni <var>v ∈ V</var>. Inoltre, per ogni <var>v ≠ s</var> raggiungibile, uno dei cammini minimi da <var>s</var> a <var>v</var> è un cammino minimo da <var>s</var> a <var>v.π</var> seguito dall'arco <var>(v.π, v)</var>.</p>
+<p>Struttura, per assurdo. (1) Fra i vertici con <var>d</var> sbagliato prendo <var>v</var> con <var>δ(s, v)</var> minimo; <var>v ≠ s</var>. (2) Per il Lemma 22.2, <var>v.d &gt; δ(s, v)</var>; quindi <var>v</var> è raggiungibile. (3) <var>u</var> è il vertice che precede <var>v</var> su un cammino minimo: <var>δ(s, v) = δ(s, u) + 1</var>, e <var>u.d = δ(s, u)</var> per la scelta di <var>v</var>. Quindi <var>v.d &gt; u.d + 1</var>, la (22.1). (4) Quando <var>u</var> esce dalla coda: se <var>v</var> è bianco, la riga 15 pone <var>v.d = u.d + 1</var>; se è nero, era uscito prima di <var>u</var> e per il Corollario 22.4 <var>v.d ≤ u.d</var>; se è grigio, è stato scoperto da un <var>w</var> uscito prima di <var>u</var>, quindi <var>v.d = w.d + 1 ≤ u.d + 1</var>. Sempre contro la (22.1). (5) I raggiungibili sono scoperti, altrimenti avrebbero <var>d = ∞</var>, maggiore della distanza. Se <var>v.π = u</var> allora <var>v.d = u.d + 1</var>: cammino minimo fino a <var>v.π</var>, più un arco.</p>
+</details></li>
+<li>Alberi BF: sottografo dei predecessori, quando è un albero BF, Lemma 22.6. Scrivi <span class="proc">PRINT-PATH</span> e il suo costo.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Sottografo dei predecessori: <var>G<sub>π</sub> = (V<sub>π</sub>, E<sub>π</sub>)</var>, con</p>
+<p class="lett-eq">V<sub>π</sub> = {v ∈ V : v.π ≠ NIL} ∪ {s} &nbsp;&nbsp; E<sub>π</sub> = {(v.π, v) : v ∈ V<sub>π</sub> − {s}}</p>
+<p><var>G<sub>π</sub></var> è un albero BF se <var>V<sub>π</sub></var> è formato dai vertici raggiungibili da <var>s</var> e, per ogni <var>v ∈ V<sub>π</sub></var>, c'è un solo cammino semplice da <var>s</var> a <var>v</var> in <var>G<sub>π</sub></var>, che è anche un cammino minimo da <var>s</var> a <var>v</var> in <var>G</var>. Gli archi di <var>E<sub>π</sub></var> sono gli archi d'albero.</p>
+<p>🔹 È un albero perché è connesso e <var>|E<sub>π</sub>| = |V<sub>π</sub>| − 1</var>.</p>
+<p><b>Lemma 22.6.</b> Su un grafo orientato o non orientato, BFS costruisce <var>π</var> in modo tale che il sottografo dei predecessori <var>G<sub>π</sub></var> sia un albero BF.</p>
+<pre class="lett-code">PRINT-PATH(G, s, v)
+1  if v == s
+2      stampa s
+3  elseif v.π == NIL
+4      stampa “non ci sono cammini da” s “a” v
+5  else PRINT-PATH(G, s, v.π)
+6      stampa v</pre>
+<p>Si usa dopo BFS. Tempo lineare nel numero di vertici del cammino stampato, perché ogni chiamata ricorsiva riguarda un cammino con un vertice in meno.</p>
+</details></li>
+</ol>
+</div>
+<p>Poi apri le risposte una alla volta e confronta: ogni cosa che manca o è sbagliata la segni in rosso. Mandami il foglio (anche una foto) in un unico messaggio: quello che non ricordi va nell'error log e torna nel riscaldamento di domani.</p>
+</div>
+</details>
+
+<!-- Lettura: Blocco 8b, visita in profondità (DFS) e ordinamento topologico. Fonte: Cormen 3ª ed. it., cap. 22, par. 22.3–22.4, pp. 504–514 (citazioni, pseudocodice e Figure 22.4 e 22.7 verificati sulle immagini delle pagine il 04/12, indice PDF = pagina + 20). Formato: vedi AGENTS.md in questa cartella. Iniettata da build_docs.py -->
+<details class="block lett" id="lettura-8b">
+<summary><h3>Blocco <span class="mono">8b</span> · DFS e ordinamento topologico</h3><span class="sec">Cormen pp. 504–514 · nucleo ⭐ ≈ 2 h di studio · 🔹 ≈ 35'</span></summary>
+<div class="lett-body">
+
+<p class="note">Due passate. Alla prima leggi solo il nucleo ⭐ e salti le parti che cominciano con 🔹. Alla fine del 🍅 1 trovi tre domande ✍️ da fare senza guardare. Dal blocco <span class="mono">8a</span> porti con te: il grafo <var>G = (V, E)</var>, le liste di adiacenza <var>Adj[u]</var>, i colori bianco, grigio e nero, il predecessore <var>v.π</var> e la BFS con il suo costo <var>O(V + E)</var>. ✂️ Fuori dal 20% (puoi saltare): le componenti fortemente connesse (paragrafo 22.5), gli esercizi che la lezione non usa.</p>
+
+<!-- ================= 🍅 1 ================= -->
+<h4>🍅 1 · DFS: algoritmo, tempi, costo, parentesi, cammino bianco</h4>
+<div class="lett-start"><span>Copre le pp. 504–509 · 47 minuti</span><button type="button" class="tmr" data-min="47" data-done="⏰ Fine 🍅 1: fai le tre domande, poi pausa">▶ Avvia 🍅 1 (47')</button></div>
+
+<div class="lett-intuit">
+<p class="lett-kicker">💡 Parole che servono</p>
+<p><b>Foresta</b>: un insieme di alberi senza vertici in comune. <b>Antenato</b> e <b>discendente</b>: in un albero, <var>v</var> è un discendente di <var>u</var> (e <var>u</var> un antenato di <var>v</var>) se <var>u</var> sta sul cammino dalla radice a <var>v</var>. Per il libro ogni vertice è discendente di sé stesso; <b>discendente proprio</b> vuol dire discendente e diverso da <var>u</var>. <b>Cappio</b>: un arco <var>(u, u)</var>. <b>Ciclo</b>: un cammino con almeno un arco che torna al vertice di partenza.</p>
+</div>
+
+<h4>⭐ La visita in profondità: vai a fondo, poi torna indietro</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Un labirinto esplorato con un filo in mano. Da dove sei prendi il primo corridoio mai visto e vai avanti, sempre più a fondo. Quando non ci sono più corridoi nuovi, riavvolgi il filo di un passo e provi il corridoio successivo. La BFS si allarga a onde intorno alla sorgente; la DFS scende lungo un solo cammino finché può.</p>
+<p>I colori hanno questo significato. <b>Bianco</b>: mai visto. <b>Grigio</b>: scoperto, ma la sua lista di adiacenza non è ancora finita; i grigi sono i vertici lungo il filo. <b>Nero</b>: completato, lista finita. Un orologio, <var>time</var>, scatta di uno a ogni scoperta e a ogni completamento: ogni vertice <var>v</var> riceve due timbri, <var>v.d</var> (scoperta, diventa grigio) e <var>v.f</var> (completamento, detto anche tempo di fine: diventa nero). Con <var>|V|</var> vertici gli scatti sono <var>2|V|</var>, quindi i timbri sono gli interi da 1 a <var>2|V|</var>, tutti diversi, e per ogni vertice <var>u.d &lt; u.f</var> (è la disuguaglianza (22.2), p. 505).</p>
+<p>Seconda differenza dalla BFS: non c'è una sorgente sola. Un ciclo esterno fa ripartire la visita da ogni vertice rimasto bianco. Per questo i predecessori <var>v.π</var> non formano un albero ma una foresta.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice: colori e tempi <span class="pg">p. 505</span></p>
+<p>«Inizialmente, tutti i vertici sono bianchi. Un vertice diventa grigio quando viene <b><i>scoperto</i></b> durante la visita; diventa nero quando viene <b><i>completato</i></b>, ovvero quando la sua lista di adiacenza è stata completamente ispezionata.»</p>
+<p>«Ogni vertice <var>v</var> ha due informazioni temporali: la prima <var>v.d</var> registra il momento in cui il vertice <var>v</var> viene scoperto (e colorato di grigio); la seconda <var>v.f</var> registra il momento in cui la visita completa l'ispezione della lista di adiacenza del vertice <var>v</var> (che diventa nero).»</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Pseudocodice <span class="pg">pp. 505–506</span></p>
+<pre class="lett-code">DFS(G)
+1  for ogni vertice u ∈ G.V
+2      u.color = WHITE
+3      u.π = NIL
+4  time = 0
+5  for ogni vertice u ∈ G.V
+6      if u.color == WHITE
+7          DFS-VISIT(G, u)
+
+DFS-VISIT(G, u)
+ 1  time = time + 1            // Il vertice bianco u è stato appena scoperto.
+ 2  u.d = time
+ 3  u.color = GRAY
+ 4  for ogni v ∈ G.Adj[u]      // Ispeziona l'arco (u, v)
+ 5      if v.color == WHITE
+ 6          v.π = u
+ 7          DFS-VISIT(G, v)
+ 8  u.color = BLACK            // Colora di nero u; visita completata.
+ 9  time = time + 1
+10  u.f = time</pre>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice: la foresta DF <span class="pg">p. 505</span></p>
+<p>«Il <b><i>sottografo dei predecessori</i></b> di una visita in profondità è quindi definito in modo un po' diverso da quello di una visita in ampiezza: poniamo <var>G<sub>π</sub> = (V, E<sub>π</sub>)</var>, dove</p>
+<p class="book-eq">E<sub>π</sub> = {(v.π, v) : v ∈ V e v.π ≠ NIL}</p>
+<p>Il sottografo dei predecessori di una visita in profondità forma una <b><i>foresta DF</i></b> (depth-first forest) composta da vari <b><i>alberi DF</i></b> (depth-first tree). Gli archi in <var>E<sub>π</sub></var> sono detti <b><i>archi d'albero</i></b>.»</p>
+</div>
+<p>In parole: <var>(u, v)</var> è un arco d'albero quando <var>v.π = u</var>. Ogni chiamata fatta dalla riga 7 di <span class="proc">DFS</span> apre un albero nuovo, e il suo vertice ne è la radice (p. 506).</p>
+
+<h4>⭐ Esempio svolto: il grafo della Figura 22.4</h4>
+<svg class="lett-fig" viewBox="0 0 240 120" role="img">
+<line x1="43" y1="25" x2="89" y2="25" stroke="currentColor" stroke-width="1.3"/><polygon points="96,25 89,28 89,22" fill="currentColor"/>
+<line x1="30" y1="38" x2="30" y2="74" stroke="currentColor" stroke-width="1.3"/><polygon points="30,81 26,74 34,74" fill="currentColor"/>
+<line x1="110" y1="38" x2="110" y2="74" stroke="currentColor" stroke-width="1.3"/><polygon points="110,81 106,74 114,74" fill="currentColor"/>
+<line x1="180" y1="34" x2="126" y2="81" stroke="currentColor" stroke-width="1.3"/><polygon points="121,86 123,79 128,84" fill="currentColor"/>
+<line x1="190" y1="38" x2="190" y2="74" stroke="currentColor" stroke-width="1.3"/><polygon points="190,81 186,74 194,74" fill="currentColor"/>
+<line x1="40" y1="86" x2="94" y2="39" stroke="currentColor" stroke-width="1.3"/><polygon points="99,34 97,41 92,36" fill="currentColor"/>
+<line x1="97" y1="95" x2="51" y2="95" stroke="currentColor" stroke-width="1.3"/><polygon points="44,95 51,92 51,98" fill="currentColor"/>
+<path d="M200 87 C225 73 225 117 205 102" fill="none" stroke="currentColor" stroke-width="1.3"/><polygon points="202,104 212,103 208,110" fill="currentColor"/>
+<circle cx="30" cy="25" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="30" y="29" text-anchor="middle" font-size="12" fill="currentColor">u</text>
+<circle cx="110" cy="25" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="110" y="29" text-anchor="middle" font-size="12" fill="currentColor">v</text>
+<circle cx="190" cy="25" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="190" y="29" text-anchor="middle" font-size="12" fill="currentColor">w</text>
+<circle cx="30" cy="95" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="30" y="99" text-anchor="middle" font-size="12" fill="currentColor">x</text>
+<circle cx="110" cy="95" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="110" y="99" text-anchor="middle" font-size="12" fill="currentColor">y</text>
+<circle cx="190" cy="95" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="190" y="99" text-anchor="middle" font-size="12" fill="currentColor">z</text>
+</svg>
+<p>Sei vertici, otto archi (c'è un cappio su <var>z</var>). Il ciclo di <span class="proc">DFS</span> guarda i vertici nell'ordine <var>u, v, w, x, y, z</var>. Le liste: <var>Adj[u] = ⟨v, x⟩</var>, <var>Adj[v] = ⟨y⟩</var>, <var>Adj[w] = ⟨y, z⟩</var>, <var>Adj[x] = ⟨v⟩</var>, <var>Adj[y] = ⟨x⟩</var>, <var>Adj[z] = ⟨z⟩</var>. Con questi ordini la simulazione dà gli stessi tempi della Figura 22.4 (p. 506); la tabella è rifatta con uno script.</p>
+<div class="scroll"><table>
+<thead><tr><th><var>time</var></th><th>Che cosa succede</th><th>Grigi (il filo)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><span class="proc">DFS</span> trova <var>u</var> bianco e lo visita: <var>u.d = 1</var></td><td><var>u</var></td></tr>
+<tr><td>2</td><td>arco <var>(u, v)</var>: <var>v</var> bianco, <var>v.π = u</var>, <var>v.d = 2</var></td><td><var>u, v</var></td></tr>
+<tr><td>3</td><td>arco <var>(v, y)</var>: <var>y</var> bianco, <var>y.π = v</var>, <var>y.d = 3</var></td><td><var>u, v, y</var></td></tr>
+<tr><td>4</td><td>arco <var>(y, x)</var>: <var>x</var> bianco, <var>x.π = y</var>, <var>x.d = 4</var></td><td><var>u, v, y, x</var></td></tr>
+<tr><td></td><td>arco <var>(x, v)</var>: <var>v</var> è grigio, nessuna chiamata</td><td><var>u, v, y, x</var></td></tr>
+<tr><td>5</td><td>lista di <var>x</var> finita: <var>x</var> nero, <var>x.f = 5</var></td><td><var>u, v, y</var></td></tr>
+<tr><td>6</td><td>lista di <var>y</var> finita: <var>y.f = 6</var></td><td><var>u, v</var></td></tr>
+<tr><td>7</td><td>lista di <var>v</var> finita: <var>v.f = 7</var></td><td><var>u</var></td></tr>
+<tr><td></td><td>arco <var>(u, x)</var>: <var>x</var> è nero, nessuna chiamata</td><td><var>u</var></td></tr>
+<tr><td>8</td><td>lista di <var>u</var> finita: <var>u.f = 8</var>. Primo albero chiuso</td><td>nessuno</td></tr>
+<tr><td>9</td><td><span class="proc">DFS</span> salta <var>v</var> (nero) e trova <var>w</var> bianco: <var>w.d = 9</var>, nuova radice</td><td><var>w</var></td></tr>
+<tr><td></td><td>arco <var>(w, y)</var>: <var>y</var> è nero, nessuna chiamata</td><td><var>w</var></td></tr>
+<tr><td>10</td><td>arco <var>(w, z)</var>: <var>z</var> bianco, <var>z.π = w</var>, <var>z.d = 10</var></td><td><var>w, z</var></td></tr>
+<tr><td></td><td>arco <var>(z, z)</var>: <var>z</var> è grigio, nessuna chiamata</td><td><var>w, z</var></td></tr>
+<tr><td>11</td><td><var>z.f = 11</var></td><td><var>w</var></td></tr>
+<tr><td>12</td><td><var>w.f = 12</var>. <var>x, y, z</var> sono neri: fine</td><td>nessuno</td></tr>
+</tbody></table></div>
+<p>Risultato, scritto come scoperta/completamento: <var>u</var> 1/8, <var>v</var> 2/7, <var>y</var> 3/6, <var>x</var> 4/5, <var>w</var> 9/12, <var>z</var> 10/11. La foresta DF ha due alberi: <var>u → v → y → x</var> e <var>w → z</var>. L'ultimo timbro è <var>12 = 2|V|</var>.</p>
+
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> Adesso tu, su questo grafo orientato: vertici <var>a, b, c, d, e, f</var>, considerati in ordine alfabetico; liste <var>Adj[a] = ⟨b, c, d⟩</var>, <var>Adj[b] = ⟨c⟩</var>, <var>Adj[c] = ⟨a⟩</var>, <var>Adj[d] = ⟨c⟩</var>, <var>Adj[e] = ⟨b, f⟩</var>, <var>Adj[f] = ⟨e⟩</var>. Esegui <span class="proc">DFS</span> a mano: scrivi <var>v.d</var>, <var>v.f</var> e <var>v.π</var> di ogni vertice e disegna la foresta DF. Tieni il foglio: ti serve altre due volte.</p>
+<svg class="lett-fig" viewBox="0 0 220 120" role="img">
+<line x1="43" y1="25" x2="89" y2="25" stroke="currentColor" stroke-width="1.3"/><polygon points="96,25 89,28 89,22" fill="currentColor"/>
+<line x1="36" y1="37" x2="91" y2="85" stroke="currentColor" stroke-width="1.3"/><polygon points="96,90 89,88 93,82" fill="currentColor"/>
+<line x1="30" y1="38" x2="30" y2="74" stroke="currentColor" stroke-width="1.3"/><polygon points="30,81 26,74 34,74" fill="currentColor"/>
+<line x1="110" y1="38" x2="110" y2="74" stroke="currentColor" stroke-width="1.3"/><polygon points="110,81 106,74 114,74" fill="currentColor"/>
+<line x1="104" y1="83" x2="49" y2="35" stroke="currentColor" stroke-width="1.3"/><polygon points="44,30 51,32 47,38" fill="currentColor"/>
+<line x1="43" y1="95" x2="89" y2="95" stroke="currentColor" stroke-width="1.3"/><polygon points="96,95 89,98 89,92" fill="currentColor"/>
+<line x1="177" y1="25" x2="131" y2="25" stroke="currentColor" stroke-width="1.3"/><polygon points="124,25 131,22 131,28" fill="currentColor"/>
+<line x1="185" y1="38" x2="185" y2="74" stroke="currentColor" stroke-width="1.3"/><polygon points="185,81 182,74 188,74" fill="currentColor"/>
+<line x1="195" y1="82" x2="195" y2="46" stroke="currentColor" stroke-width="1.3"/><polygon points="195,39 198,46 192,46" fill="currentColor"/>
+<circle cx="30" cy="25" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="30" y="29" text-anchor="middle" font-size="12" fill="currentColor">a</text>
+<circle cx="110" cy="25" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="110" y="29" text-anchor="middle" font-size="12" fill="currentColor">b</text>
+<circle cx="110" cy="95" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="110" y="99" text-anchor="middle" font-size="12" fill="currentColor">c</text>
+<circle cx="30" cy="95" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="30" y="99" text-anchor="middle" font-size="12" fill="currentColor">d</text>
+<circle cx="190" cy="25" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="190" y="29" text-anchor="middle" font-size="12" fill="currentColor">e</text>
+<circle cx="190" cy="95" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="190" y="99" text-anchor="middle" font-size="12" fill="currentColor">f</text>
+</svg>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<p>Scoperte e completamenti, nell'ordine: <var>a.d = 1</var>; <var>b.d = 2</var>; <var>c.d = 3</var>; arco <var>(c, a)</var>, <var>a</var> grigio, niente; <var>c.f = 4</var>; <var>b.f = 5</var>; arco <var>(a, c)</var>, <var>c</var> nero, niente; <var>d.d = 6</var>; arco <var>(d, c)</var>, <var>c</var> nero, niente; <var>d.f = 7</var>; <var>a.f = 8</var>. Il ciclo di <span class="proc">DFS</span> salta <var>b, c, d</var> (neri) e riparte da <var>e</var>: <var>e.d = 9</var>; arco <var>(e, b)</var>, <var>b</var> nero, niente; <var>f.d = 10</var>; arco <var>(f, e)</var>, <var>e</var> grigio, niente; <var>f.f = 11</var>; <var>e.f = 12</var>.</p>
+<div class="scroll"><table>
+<thead><tr><th>vertice</th><th><var>a</var></th><th><var>b</var></th><th><var>c</var></th><th><var>d</var></th><th><var>e</var></th><th><var>f</var></th></tr></thead>
+<tbody>
+<tr><td><var>v.d</var> / <var>v.f</var></td><td>1/8</td><td>2/5</td><td>3/4</td><td>6/7</td><td>9/12</td><td>10/11</td></tr>
+<tr><td><var>v.π</var></td><td>NIL</td><td><var>a</var></td><td><var>b</var></td><td><var>a</var></td><td>NIL</td><td><var>e</var></td></tr>
+</tbody></table></div>
+<p>Foresta DF: un albero con radice <var>a</var> (figli <var>b</var> e <var>d</var>; <var>c</var> è figlio di <var>b</var>) e un albero con radice <var>e</var> (figlio <var>f</var>). Gli archi d'albero sono <var>(a, b)</var>, <var>(b, c)</var>, <var>(a, d)</var>, <var>(e, f)</var>.</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "<span class="proc">DFS</span> colora tutti i vertici di bianco, azzera <var>time</var> e chiama <span class="proc">DFS-VISIT</span> su ogni vertice ancora bianco. <span class="proc">DFS-VISIT</span><var>(G, u)</var> registra <var>u.d</var> e colora <var>u</var> di grigio; per ogni <var>v</var> bianco in <var>Adj[u]</var> mette <var>v.π = u</var> e si richiama su <var>v</var>; alla fine colora <var>u</var> di nero e registra <var>u.f</var>. I tempi vanno da 1 a <var>2|V|</var> e <var>u.d &lt; u.f</var>. I predecessori formano una foresta DF, un albero per ogni chiamata fatta da <span class="proc">DFS</span>."</p>
+<p>🔹 Il risultato dipende dall'ordine in cui <span class="proc">DFS</span> guarda i vertici (riga 5) e dall'ordine dentro le liste (riga 4 di <span class="proc">DFS-VISIT</span>): con ordini diversi cambiano tempi e foresta. Per il libro non è un problema, perché qualsiasi risultato della visita di solito va bene lo stesso (p. 507). All'orale dichiara l'ordine che usi prima di simulare.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "la BFS usa una coda; e la DFS?" Una pila: quella delle chiamate ricorsive. I vertici grigi sono esattamente quelli sulla pila (lo dice il libro a p. 510, lo leggi nel 🍅 2). Si può togliere la ricorsione usando una pila esplicita (è l'Esercizio 22.3-7, p. 512).</p>
+
+
+<h4>⭐ Il costo: Θ(V + E) con l'analisi aggregata</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Non contare quanto costa una singola chiamata: conta quante volte, in tutta l'esecuzione, si fa ogni cosa. È l'analisi aggregata, la stessa della BFS. Due conti. Primo: <span class="proc">DFS-VISIT</span> parte solo su un vertice bianco e come prima cosa lo colora di grigio, quindi viene chiamata una volta sola per vertice. Secondo: la chiamata su <var>v</var> scorre la lista <var>Adj[v]</var> una volta, quindi in tutta l'esecuzione ogni lista viene scorsa una volta sola. La somma delle lunghezze delle liste è <var>|E|</var> in un grafo orientato (ogni arco sta in una lista) e <var>2|E|</var> in uno non orientato (ogni arco sta in due liste): in tutti e due i casi <var>Θ(E)</var>. Aggiungi i due cicli di <span class="proc">DFS</span>, che passano su tutti i vertici: <var>Θ(V)</var>.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice: l'analisi del costo <span class="pg">p. 507</span></p>
+<p>«I cicli nelle righe 1–3 e nelle righe 5–7 di DFS impiegano un tempo <var>Θ(V)</var>, escluso il tempo per eseguire le chiamate di <span class="proc">DFS-VISIT</span>. Come abbiamo fatto per la visita in ampiezza, applichiamo il metodo dell'aggregazione. La procedura <span class="proc">DFS-VISIT</span> è chiamata esattamente una volta per ogni vertice <var>v ∈ V</var>, perché <span class="proc">DFS-VISIT</span> viene invocata soltanto se un vertice è bianco e la prima cosa che fa è colorare di grigio il vertice. Durante un'esecuzione di <span class="proc">DFS-VISIT</span><var>(v)</var>, il ciclo nelle righe 4–7 viene eseguito <var>|Adj[v]|</var> volte. Poiché</p>
+<p class="book-eq">∑<sub>v ∈ V</sub> |Adj[v]| = Θ(E)</p>
+<p>il costo totale per eseguire le righe 4–7 di <span class="proc">DFS-VISIT</span> è <var>Θ(E)</var>. Il tempo di esecuzione di DFS è dunque <var>Θ(V + E)</var>.»</p>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "Analisi aggregata. I due cicli di <span class="proc">DFS</span> costano <var>Θ(V)</var>. <span class="proc">DFS-VISIT</span> è chiamata esattamente una volta per vertice, perché parte solo da un bianco e subito lo colora di grigio. La chiamata su <var>v</var> esegue il ciclo <var>|Adj[v]|</var> volte, e la somma di <var>|Adj[v]|</var> su tutti i vertici è <var>Θ(E)</var>. Totale <var>Θ(V + E)</var>."</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "perché <var>Θ</var> e per la BFS <var>O</var>?" La DFS passa sempre da tutti i vertici (ciclo esterno) e scorre sempre tutte le liste fino in fondo, quindi <var>V + E</var> è anche un limite inferiore. La BFS parte da una sola sorgente e scorre solo le liste dei vertici che raggiunge: può fare meno lavoro. (La spiegazione è un ragionamento mio; il libro scrive <var>Θ(V + E)</var> a p. 507.)</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "e con la matrice di adiacenza?" Per trovare i vicini di <var>u</var> devi scorrere tutta la riga di <var>u</var>, <var>|V|</var> celle, anche se i vicini sono pochi. Una riga per vertice: <var>Θ(V²)</var>. (Ragionamento mio, non dal libro.)</p>
+
+<h4>⭐ Teorema delle parentesi (22.7) e Corollario 22.8</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Scrivi "<var>(u</var>" quando scopri <var>u</var> e "<var>u)</var>" quando lo completi. Nell'esempio della Figura 22.4 viene <var>(u (v (y (x x) y) v) u) (w (z z) w)</var>: parentesi annidate bene, come in un'espressione corretta. Il motivo è la ricorsione: l'ultima chiamata aperta è la prima a chiudersi. Quindi due intervalli <var>[u.d, u.f]</var> e <var>[v.d, v.f]</var> o non si toccano, o stanno uno dentro l'altro. Mai a cavallo. E "dentro" vuol dire "discendente": chi è scoperto mentre <var>u</var> è grigio finisce sotto <var>u</var> nella foresta.</p>
+<p>Sul tuo grafo <var>a…f</var> (calcolato, non dal libro) viene <var>(a (b (c c) b) (d d) a) (e (f f) e)</var>. <var>[3, 4]</var> sta dentro <var>[1, 8]</var>: <var>c</var> è un discendente di <var>a</var>. <var>[2, 5]</var> e <var>[6, 7]</var> sono disgiunti: <var>b</var> e <var>d</var> sono fratelli, nessuno discende dall'altro. <var>[3, 4]</var> e <var>[9, 12]</var> sono disgiunti: <var>c</var> ed <var>e</var> stanno in alberi diversi.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice: quando un vertice è discendente <span class="pg">p. 507</span></p>
+<p>«In aggiunta, il vertice <var>v</var> è un discendente del vertice <var>u</var> nella foresta DF se e soltanto se <var>v</var> viene scoperto durante il periodo in cui <var>u</var> è grigio.»</p>
+</div>
+<p>🔹 Perché: finché <var>u</var> è grigio la sua chiamata è aperta, e ogni vertice scoperto in quel periodo è scoperto da una chiamata nata dentro quella di <var>u</var>. Risalendo i <var>π</var> da quel vertice si arriva a <var>u</var>: l'albero DF ricalca le chiamate ricorsive. (Ragionamento mio.)</p>
+<div class="lett-book">
+<p class="lett-kicker">📖 Teorema 22.7 (Teorema delle parentesi) <span class="pg">p. 508</span></p>
+<p>«In qualsiasi visita in profondità di un grafo <var>G = (V, E)</var> (orientato o non orientato), per ogni coppia di vertici <var>u</var> e <var>v</var>, è soddisfatta una sola delle seguenti tre condizioni:</p>
+<ul>
+<li>Gli intervalli <var>[u.d, u.f]</var> e <var>[v.d, v.f]</var> sono completamente disgiunti; inoltre <var>u</var> e <var>v</var> non sono discendenti l'uno dell'altro nella foresta DF.</li>
+<li>L'intervallo <var>[u.d, u.f]</var> è interamente contenuto nell'intervallo <var>[v.d, v.f]</var>; inoltre <var>u</var> è un discendente di <var>v</var> in un albero DF.</li>
+<li>L'intervallo <var>[v.d, v.f]</var> è interamente contenuto nell'intervallo <var>[u.d, u.f]</var>; inoltre <var>v</var> è un discendente di <var>u</var> in un albero DF.»</li>
+</ul>
+</div>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 Idea della dimostrazione</p>
+<p>Prendi <var>u.d &lt; v.d</var> (l'altro caso è uguale, con i nomi scambiati). Ci sono solo due possibilità.</p>
+<p>(1) <var>v.d &lt; u.f</var>: <var>v</var> è stato scoperto mentre <var>u</var> era grigio, quindi è un discendente di <var>u</var>. È più recente di <var>u</var>, quindi la sua chiamata finisce prima che si torni a <var>u</var>: <var>v.f &lt; u.f</var>. In tutto <var>u.d &lt; v.d &lt; v.f &lt; u.f</var>: l'intervallo di <var>v</var> sta dentro quello di <var>u</var>.</p>
+<p>(2) <var>u.f &lt; v.d</var>: con <var>u.d &lt; u.f</var> e <var>v.d &lt; v.f</var> (la (22.2)) viene <var>u.d &lt; u.f &lt; v.d &lt; v.f</var>: intervalli disgiunti. Nessuno dei due è stato scoperto mentre l'altro era grigio, quindi nessuno è discendente dell'altro.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Dimostrazione del Teorema 22.7 <span class="pg">pp. 508–509</span></p>
+<p>«Iniziamo con il caso in cui <var>u.d &lt; v.d</var>. Ci sono due sottocasi da considerare, a seconda che <var>v.d &lt; u.f</var> oppure no. Il primo sottocaso si verifica quando <var>v.d &lt; u.f</var>, quindi <var>v</var> è stato scoperto mentre <var>u</var> era ancora grigio. Questo implica che <var>v</var> è un discendente di <var>u</var>. Inoltre, poiché <var>v</var> è stato scoperto più recentemente di <var>u</var>, vengono ispezionati tutti i suoi archi uscenti e l'ispezione di <var>v</var> viene completata prima che la visita riprenda da <var>u</var> e venga completata l'ispezione di <var>u</var>. In questo caso, quindi, l'intervallo <var>[v.d, v.f]</var> è interamente contenuto nell'intervallo <var>[u.d, u.f]</var>. Nel secondo sottocaso, <var>u.f &lt; v.d</var> e, per la disuguaglianza (22.2), <var>u.d &lt; u.f &lt; v.d &lt; v.f</var>; quindi gli intervalli <var>[u.d, u.f]</var> e <var>[v.d, v.f]</var> sono disgiunti. Poiché gli intervalli sono disgiunti, nessuno dei due vertici è stato scoperto mentre l'altro era grigio, quindi nessuno dei due vertici è un discendente dell'altro.</p>
+<p>Il caso in cui <var>v.d &lt; u.d</var> è simile, perché basta invertire i ruoli di <var>u</var> e <var>v</var> nella precedente discussione.»</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Corollario 22.8 (Annidamento degli intervalli dei discendenti) <span class="pg">p. 509</span></p>
+<p>«Il vertice <var>v</var> è un discendente proprio del vertice <var>u</var> nella foresta DF per un grafo <var>G</var> (orientato o non orientato) se e soltanto se <var>u.d &lt; v.d &lt; v.f &lt; u.f</var>.»</p>
+</div>
+<p>🔹 Da dove viene il corollario: è il terzo caso del Teorema 22.7. Le disuguaglianze sono strette perché i timbri sono tutti diversi e <var>v ≠ u</var>.</p>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "Teorema delle parentesi: per ogni coppia <var>u</var>, <var>v</var> gli intervalli <var>[u.d, u.f]</var> e <var>[v.d, v.f]</var> o sono disgiunti, e allora nessuno dei due è discendente dell'altro, o uno contiene l'altro, e allora quello dentro è discendente di quello fuori. Idea: se <var>u.d &lt; v.d</var>, o <var>v</var> è scoperto mentre <var>u</var> è grigio, e allora si chiude prima di <var>u</var>, oppure <var>u</var> era già chiuso. Corollario 22.8: <var>v</var> è discendente proprio di <var>u</var> se e solo se <var>u.d &lt; v.d &lt; v.f &lt; u.f</var>." Tranello: intervalli a cavallo, come <var>u.d &lt; v.d &lt; u.f &lt; v.f</var>, non esistono.</p>
+
+<h4>⭐ Teorema del cammino bianco (22.9)</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Il Corollario 22.8 riconosce i discendenti a visita finita, dai tempi. Il cammino bianco li prevede in anticipo. Nell'istante in cui scopri <var>u</var> fai una fotografia dei colori: i discendenti di <var>u</var> saranno esattamente i vertici che da <var>u</var> si raggiungono passando solo su vertici bianchi. Il perché, a parole: la visita non chiude <var>u</var> finché non ha esaurito tutto ciò che da <var>u</var> si può ancora scoprire. I vertici già grigi o neri invece sbarrano la strada: la visita non li riattraversa.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Teorema 22.9 (Teorema del cammino bianco) <span class="pg">p. 509</span></p>
+<p>«In una foresta DF di un grafo <var>G = (V, E)</var> (orientato o non orientato), il vertice <var>v</var> è un discendente del vertice <var>u</var> se e soltanto se, al tempo <var>u.d</var> in cui viene scoperto <var>u</var>, il vertice <var>v</var> può essere raggiunto da <var>u</var> lungo un cammino che è formato esclusivamente da vertici bianchi.»</p>
+</div>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 Idea della dimostrazione</p>
+<p><b>⇒</b> Se <var>v</var> è un discendente di <var>u</var>, guarda il cammino da <var>u</var> a <var>v</var> dentro l'albero DF. A parte <var>u</var>, i suoi vertici sono tutti discendenti propri di <var>u</var>, quindi per il Corollario 22.8 sono scoperti dopo <var>u.d</var>: al tempo <var>u.d</var> erano bianchi.</p>
+<p>🔹 <b>⇐</b> Per assurdo. C'è un cammino bianco da <var>u</var> a <var>v</var>, ma qualche suo vertice non diventa discendente di <var>u</var>. Prendi il primo che non lo diventa e da qui in poi chiama <var>v</var> lui. Il vertice prima di lui sul cammino, <var>w</var>, è un discendente di <var>u</var> (può essere <var>u</var> stesso: per questo <var>≤</var> e non <var>&lt;</var>), quindi <var>w.f ≤ u.f</var>. Ora, <var>v</var> era bianco al tempo <var>u.d</var>, e sta nella lista di <var>w</var>: viene scoperto prima che <var>w</var> sia completato. Quindi <var>u.d &lt; v.d &lt; w.f ≤ u.f</var>: <var>v</var> è scoperto mentre <var>u</var> è grigio. Per il teorema delle parentesi il suo intervallo sta dentro quello di <var>u</var>, cioè <var>v</var> è un discendente di <var>u</var>. Contraddizione.</p>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "<var>v</var> è discendente di <var>u</var> nella foresta DF se e solo se, al tempo <var>u.d</var>, esiste un cammino da <var>u</var> a <var>v</var> fatto solo di vertici bianchi. Un verso: i discendenti sono scoperti dopo <var>u</var>, quindi al tempo <var>u.d</var> erano bianchi." L'altro verso (cammino bianco ⇒ discendente) è quello che serve nel 🍅 2, per il Lemma 22.11.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "e l'altro verso come si dimostra?" Per assurdo: prendi il primo vertice del cammino che non diventa discendente di <var>u</var>. Quello prima di lui, <var>w</var>, lo è, quindi <var>w.f ≤ u.f</var>. Il primo sta nella lista di <var>w</var>, quindi è scoperto prima di <var>w.f</var>, cioè mentre <var>u</var> è grigio: per le parentesi è un discendente. Contraddizione.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "se c'è un cammino da <var>u</var> a <var>v</var> e <var>u.d &lt; v.d</var>, allora <var>v</var> è discendente di <var>u</var>?" No: il cammino deve essere bianco al tempo <var>u.d</var>. Controesempio (Esercizio 22.3-8; l'esempio è calcolato da me): archi <var>(w, u)</var>, <var>(u, w)</var>, <var>(w, v)</var>, con <var>Adj[w] = ⟨u, v⟩</var>, partendo da <var>w</var>. Tempi: <var>w</var> 1/6, <var>u</var> 2/3, <var>v</var> 4/5. Il cammino <var>u → w → v</var> esiste e <var>u.d = 2 &lt; v.d = 4</var>, ma <var>v</var> non è discendente di <var>u</var>: sono fratelli, figli di <var>w</var>. Al tempo 2 il cammino passava da <var>w</var>, che era grigio.</p>
+
+<div class="lett-try">
+<p><b>🔹 🔮 Prevedi.</b> Riprendi il tuo grafo <var>a…f</var>, con i tempi <var>a</var> 1/8, <var>b</var> 2/5, <var>c</var> 3/4, <var>d</var> 6/7, <var>e</var> 9/12, <var>f</var> 10/11. (a) Per la coppia <var>(d, f)</var>: quale dei tre casi del Teorema 22.7 vale? (b) Cammino bianco: al tempo <var>e.d = 9</var> esiste l'arco <var>(e, b)</var>. Perché <var>b</var> non diventa un discendente di <var>e</var>? Chi sono i discendenti propri di <var>e</var>? (c) Al tempo <var>a.d = 1</var>, quali vertici si raggiungono da <var>a</var> con un cammino bianco?</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<p>(a) <var>[6, 7]</var> e <var>[10, 11]</var> sono disgiunti: è il primo caso, nessuno dei due discende dall'altro (stanno in due alberi diversi).</p>
+<p>(b) Al tempo 9 <var>b</var> è nero (<var>b.f = 5</var>), non bianco: il cammino <var>e → b</var> non è un cammino bianco. L'unico vertice bianco al tempo 9 è <var>f</var>, raggiungibile con l'arco <var>(e, f)</var>: l'unico discendente proprio di <var>e</var> è <var>f</var>. Torna con il Corollario 22.8: <var>9 &lt; 10 &lt; 11 &lt; 12</var>.</p>
+<p>(c) Al tempo 1 tutti i vertici sono bianchi. Da <var>a</var> si raggiungono <var>b</var> e <var>d</var> con un arco e <var>c</var> passando da <var>b</var>; <var>e</var> ed <var>f</var> sono bianchi ma nessun arco porta da <var>a, b, c, d</var> verso di loro. Quindi i discendenti propri di <var>a</var> sono <var>b, c, d</var>: i loro intervalli <var>[2, 5]</var>, <var>[3, 4]</var>, <var>[6, 7]</var> stanno dentro <var>[1, 8]</var>.</p>
+</details>
+</div>
+
+<div class="lett-try">
+<p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
+<ol>
+<li>Che cosa fa <span class="proc">DFS-VISIT</span><var>(G, u)</var>, passo per passo? Che cosa vogliono dire i tre colori, <var>u.d</var> e <var>u.f</var>? Perché viene una foresta e non un albero?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Incrementa <var>time</var>, registra <var>u.d</var> e colora <var>u</var> di grigio. Scorre <var>Adj[u]</var>: per ogni <var>v</var> bianco mette <var>v.π = u</var> e si richiama su <var>v</var>. Alla fine colora <var>u</var> di nero, incrementa <var>time</var> e registra <var>u.f</var>.</p>
+<p>Bianco: non scoperto. Grigio: scoperto, lista non finita. Nero: completato. <var>u.d</var> è il tempo di scoperta, <var>u.f</var> quello di completamento.</p>
+<p>Foresta: <span class="proc">DFS</span> chiama <span class="proc">DFS-VISIT</span> su ogni vertice ancora bianco, e ogni chiamata apre un nuovo albero DF.</p>
+</details></li>
+<li>Quanto costa <span class="proc">DFS</span>, e come lo dimostri?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><var>Θ(V + E)</var>, con l'analisi aggregata. I due cicli di <span class="proc">DFS</span> costano <var>Θ(V)</var>, escluse le chiamate. <span class="proc">DFS-VISIT</span> è chiamata esattamente una volta per vertice, perché parte solo da un vertice bianco e per prima cosa lo colora di grigio. La chiamata su <var>v</var> esegue il ciclo delle righe 4–7 <var>|Adj[v]|</var> volte; la somma di <var>|Adj[v]|</var> su tutti i vertici è <var>Θ(E)</var>. Totale <var>Θ(V + E)</var>.</p>
+</details></li>
+<li>Enuncia il teorema delle parentesi, il Corollario 22.8 e il teorema del cammino bianco.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Parentesi: per ogni coppia <var>u</var>, <var>v</var> gli intervalli <var>[u.d, u.f]</var> e <var>[v.d, v.f]</var> o sono disgiunti, e nessuno dei due è discendente dell'altro, o uno contiene l'altro, e quello dentro è un discendente di quello fuori.</p>
+<p>Corollario 22.8: <var>v</var> è un discendente proprio di <var>u</var> se e soltanto se <var>u.d &lt; v.d &lt; v.f &lt; u.f</var>.</p>
+<p>Cammino bianco: <var>v</var> è un discendente di <var>u</var> se e soltanto se, al tempo <var>u.d</var>, <var>v</var> si raggiunge da <var>u</var> lungo un cammino di soli vertici bianchi.</p>
+</details></li>
+</ol>
+<p class="note">Scrivi tutte e tre le risposte, poi apri i box. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
+</div>
+
+<div class="lett-pause">
+<b>⏸ Pausa 10'</b>
+<span>Stacca dal tablet. Dopo: i quattro tipi di archi, i cicli e l'ordinamento topologico.</span>
+<button type="button" class="tmr" data-min="10" data-done="⏰ Pausa finita: 🍅 2">▶ Avvia pausa (10')</button>
+</div>
+
+<!-- ================= 🍅 2 ================= -->
+<h4>🍅 2 · Tipi di archi, grafi aciclici, ordinamento topologico</h4>
+<div class="lett-start"><span>Copre le pp. 509–514 · 46 minuti</span><button type="button" class="tmr" data-min="46" data-done="⏰ Fine 🍅 2: pausa breve, poi chiusura">▶ Avvia 🍅 2 (46')</button></div>
+
+<h4>⭐ I quattro tipi di archi</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>A visita finita, ogni arco <var>(u, v)</var> del grafo si confronta con la foresta DF: o è un suo ramo, o risale a un antenato, o salta giù a un discendente, o fa altro. Sono i quattro tipi.</p>
+<p>La DFS li riconosce mentre lavora, guardando il colore di <var>v</var> nel momento in cui ispeziona <var>(u, v)</var>. Bianco: lo scopre adesso, arco d'albero. Grigio: i grigi sono i vertici lungo il filo, cioè gli antenati di <var>u</var> (e <var>u</var> stesso), quindi arco all'indietro. Nero: <var>v</var> è già completato, e ci sono due casi. Scoperto dopo <var>u</var> (<var>u.d &lt; v.d</var>): è stato scoperto mentre <var>u</var> era grigio, quindi è un suo discendente. Arco in avanti. Scoperto prima di <var>u</var> (<var>u.d &gt; v.d</var>): era già nero quando <var>u</var> è stato scoperto. Arco trasversale.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice: i quattro tipi <span class="pg">p. 510</span></p>
+<p>«Possiamo definire quattro tipi di archi in base alla foresta DF <var>G<sub>π</sub></var> prodotta da una visita in profondità del grafo <var>G</var>.</p>
+<ol>
+<li><b><i>Archi d'albero</i></b>: sono gli archi nella foresta DF <var>G<sub>π</sub></var>. L'arco <var>(u, v)</var> è un arco d'albero se <var>v</var> viene scoperto la prima volta durante l'esplorazione di <var>(u, v)</var>.</li>
+<li><b><i>Archi all'indietro</i></b>: sono quegli archi <var>(u, v)</var> che collegano un vertice <var>u</var> a un antenato <var>v</var> in un albero DF. I cappi, che possono presentarsi nei grafi orientati, sono considerati archi all'indietro.</li>
+<li><b><i>Archi in avanti</i></b>: sono gli archi <var>(u, v)</var> (diversi dagli archi d'albero) che collegano un vertice <var>u</var> a un discendente <var>v</var> in un albero DF.</li>
+<li><b><i>Archi trasversali</i></b>: tutti gli altri archi. Possono connettere i vertici nello stesso albero DF, purché un vertice non sia un antenato dell'altro, oppure possono connettere vertici di alberi DF differenti.»</li>
+</ol>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice: riconoscerli dal colore <span class="pg">p. 510</span></p>
+<p>«L'idea chiave è che ogni arco <var>(u, v)</var> può essere classificato in base al colore del vertice <var>v</var> che viene raggiunto quando l'arco viene ispezionato per la prima volta:</p>
+<ol>
+<li>WHITE indica un arco d'albero.</li>
+<li>GRAY indica un arco all'indietro.</li>
+<li>BLACK indica un arco in avanti o trasversale.»</li>
+</ol>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice: perché grigio vuol dire antenato <span class="pg">p. 510</span></p>
+<p>«Per il secondo caso, notate che i vertici grigi formano sempre una catena lineare di discendenti che corrisponde allo stack delle chiamate attive di <span class="proc">DFS-VISIT</span>; il numero di vertici grigi è uno più della profondità dell'ultimo vertice scoperto nella foresta DF. L'ispezione procede sempre a partire dal vertice grigio più profondo, quindi un arco che raggiunge un altro vertice grigio raggiunge un antenato.»</p>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Colore di <var>v</var> quando ispezioni <var>(u, v)</var></th><th>Tipo</th><th>Gli intervalli (Esercizio 22.3-5, p. 511)</th><th>Nella Figura 22.4</th></tr></thead>
+<tbody>
+<tr><td>bianco</td><td>d'albero</td><td><var>u.d &lt; v.d &lt; v.f &lt; u.f</var></td><td><var>(u, v)</var>, <var>(v, y)</var>, <var>(y, x)</var>, <var>(w, z)</var></td></tr>
+<tr><td>grigio</td><td>all'indietro (<span class="mono">B</span>)</td><td><var>v.d ≤ u.d &lt; u.f ≤ v.f</var></td><td><var>(x, v)</var>; il cappio <var>(z, z)</var></td></tr>
+<tr><td>nero, con <var>u.d &lt; v.d</var></td><td>in avanti (<span class="mono">F</span>)</td><td><var>u.d &lt; v.d &lt; v.f &lt; u.f</var></td><td><var>(u, x)</var>: 1 &lt; 4</td></tr>
+<tr><td>nero, con <var>u.d &gt; v.d</var></td><td>trasversale (<span class="mono">C</span>)</td><td><var>v.d &lt; v.f &lt; u.d &lt; u.f</var></td><td><var>(w, y)</var>: 9 &gt; 3</td></tr>
+</tbody></table></div>
+<p class="note"><span class="mono">B</span>, <span class="mono">F</span>, <span class="mono">C</span> sono le lettere usate nelle figure del libro. Nella riga del grigio i due ≤ sono uguaglianze solo per un cappio, dove <var>u = v</var>.</p>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> Ancora il tuo grafo <var>a…f</var>, con le liste del tuo foglio e i tempi <var>a</var> 1/8, <var>b</var> 2/5, <var>c</var> 3/4, <var>d</var> 6/7, <var>e</var> 9/12, <var>f</var> 10/11. (a) Classifica tutti e nove gli archi, dicendo per ognuno il colore di <var>v</var> al momento dell'ispezione. (b) Ci sono archi all'indietro? Per ognuno trova il ciclo che chiude.</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<div class="scroll"><table>
+<thead><tr><th>Arco</th><th>Colore di <var>v</var></th><th>Tipo</th></tr></thead>
+<tbody>
+<tr><td><var>(a, b)</var>, <var>(b, c)</var>, <var>(a, d)</var>, <var>(e, f)</var></td><td>bianco</td><td>d'albero</td></tr>
+<tr><td><var>(c, a)</var></td><td><var>a</var> grigio</td><td>all'indietro</td></tr>
+<tr><td><var>(f, e)</var></td><td><var>e</var> grigio</td><td>all'indietro</td></tr>
+<tr><td><var>(a, c)</var></td><td><var>c</var> nero, <var>a.d = 1 &lt; c.d = 3</var></td><td>in avanti</td></tr>
+<tr><td><var>(d, c)</var></td><td><var>c</var> nero, <var>d.d = 6 &gt; c.d = 3</var></td><td>trasversale (stesso albero, rami diversi)</td></tr>
+<tr><td><var>(e, b)</var></td><td><var>b</var> nero, <var>e.d = 9 &gt; b.d = 2</var></td><td>trasversale (alberi diversi)</td></tr>
+</tbody></table></div>
+<p>(b) Due archi all'indietro. <var>(c, a)</var>: nell'albero c'è il cammino <var>a → b → c</var>, e l'arco lo chiude nel ciclo <var>a → b → c → a</var>. <var>(f, e)</var>: con l'arco d'albero <var>(e, f)</var> chiude il ciclo <var>e → f → e</var>. Il grafo non è aciclico: è quello che dice il Lemma 22.11, che trovi tra poco.</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "Quattro tipi, rispetto alla foresta DF. D'albero: <var>v</var> è scoperto esplorando <var>(u, v)</var>. All'indietro: <var>v</var> è un antenato di <var>u</var>; i cappi contano come archi all'indietro. In avanti: <var>v</var> è un discendente di <var>u</var>, ma l'arco non è d'albero. Trasversali: tutti gli altri, nello stesso albero senza che uno sia antenato dell'altro, o tra alberi diversi. Li riconosco dal colore di <var>v</var> alla prima ispezione di <var>(u, v)</var>: bianco d'albero, grigio all'indietro, nero in avanti se <var>u.d &lt; v.d</var> e trasversale se <var>u.d &gt; v.d</var>."</p>
+
+<h4>⭐ Teorema 22.10: nei grafi non orientati solo due tipi</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>In un grafo non orientato l'arco tra <var>u</var> e <var>v</var> sta in tutte e due le liste, quindi la visita lo incontra due volte. Lo si classifica la prima volta (p. 510). Dimostrazione in breve. Sia <var>u</var> quello scoperto per primo: <var>u.d &lt; v.d</var>. Poiché <var>v</var> sta in <var>Adj[u]</var>, la visita non può chiudere <var>u</var> senza aver scoperto e completato <var>v</var>: tutto succede mentre <var>u</var> è grigio. Due casi. Se l'arco viene ispezionato prima da <var>u</var>, in quel momento <var>v</var> è ancora bianco (se non lo fosse, l'arco sarebbe già stato ispezionato dalla parte di <var>v</var>): arco d'albero. Se viene ispezionato prima da <var>v</var>, dall'altra parte c'è <var>u</var>, che è ancora grigio: arco all'indietro. Un vertice nero alla prima ispezione non capita mai, quindi niente archi in avanti e niente trasversali.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Teorema 22.10 <span class="pg">p. 510</span></p>
+<p>«In una visita in profondità di un grafo non orientato <var>G</var>, gli archi di <var>G</var> possono essere archi d'albero o archi all'indietro.»</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Dimostrazione del Teorema 22.10 <span class="pg">p. 511</span></p>
+<p>«Sia <var>(u, v)</var> un arco arbitrario di <var>G</var> e, senza perdere in generalità, supponiamo che <var>u.d &lt; v.d</var>. Allora, il vertice <var>v</var> deve essere scoperto e completato prima che sia completato <var>u</var> (mentre <var>u</var> è grigio), perché <var>v</var> si trova nella lista di adiacenza di <var>u</var>. Se l'arco <var>(u, v)</var> viene ispezionato prima nella direzione da <var>u</var> a <var>v</var>, allora <var>v</var> è un vertice non scoperto (bianco) fino a quel momento, perché altrimenti avremmo già ispezionato questo arco nella direzione da <var>v</var> a <var>u</var>. Quindi, <var>(u, v)</var> diventa un arco d'albero. Se <var>(u, v)</var> viene ispezionato prima nella direzione da <var>v</var> a <var>u</var>, allora <var>(u, v)</var> è un arco all'indietro, perché <var>u</var> è ancora grigio quando l'arco viene esplorato per la prima volta.»</p>
+</div>
+<p>🔹 Esempio (calcolato con uno script, non dal libro): grafo non orientato con gli archi <var>a–b</var>, <var>a–c</var>, <var>b–c</var>, <var>c–d</var>, liste in ordine alfabetico, partenza da <var>a</var>. La visita scende <var>a → b → c</var>: <var>a–b</var> e <var>b–c</var> sono archi d'albero. Da <var>c</var> l'arco verso <var>a</var> trova <var>a</var> grigio: all'indietro. Da <var>c</var> si rivede anche <var>b</var>, grigio, ma <var>b–c</var> era già stato classificato come arco d'albero: conta la prima ispezione. Poi <var>c–d</var>: d'albero. Quando più tardi <var>a</var> ritrova <var>c</var> nella sua lista, quell'arco è già stato classificato.</p>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "In un grafo non orientato la DFS produce solo archi d'albero e archi all'indietro. Prendo <var>u.d &lt; v.d</var>: <var>v</var> sta nella lista di <var>u</var>, quindi è scoperto e completato mentre <var>u</var> è grigio. Se l'arco è ispezionato prima da <var>u</var> verso <var>v</var>, <var>v</var> è bianco: arco d'albero. Se prima da <var>v</var> verso <var>u</var>, <var>u</var> è grigio: arco all'indietro."</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "come trovi un ciclo in un grafo non orientato?" Con la DFS: per il Teorema 22.10 gli archi sono solo d'albero o all'indietro. Se sono tutti d'albero il grafo è una foresta, senza cicli; un arco all'indietro chiude un ciclo con il cammino dell'albero. L'antenato che raggiunge non è il padre, perché l'arco verso il padre è già classificato come arco d'albero: quindi il ciclo ha almeno tre vertici. (Ragionamento mio.)</p>
+
+<h4>⭐ Lemma 22.11: aciclico ⇔ nessun arco all'indietro (con dimostrazione)</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Un arco all'indietro <var>(u, v)</var> risale da <var>u</var> a un suo antenato <var>v</var>. Ma dall'antenato al discendente si scende lungo l'albero: discesa più risalita fanno un giro chiuso. Quindi arco all'indietro vuol dire ciclo.</p>
+<p>Al contrario, se c'è un ciclo, guarda il momento in cui la visita ne tocca il primo vertice, <var>v</var>. Tutto il resto del ciclo è ancora bianco: è un cammino bianco che da <var>v</var> porta fino a <var>u</var>, il vertice che nel ciclo viene subito prima di <var>v</var>. Per il teorema del cammino bianco <var>u</var> finirà sotto <var>v</var>. E allora l'arco <var>(u, v)</var> del ciclo va da un discendente a un antenato: è all'indietro.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Lemma 22.11 e dimostrazione <span class="pg">p. 514</span></p>
+<p>«Un grafo orientato <var>G</var> è aciclico se e soltanto se una visita in profondità di <var>G</var> non genera archi all'indietro.</p>
+<p><b><i>Dimostrazione</i></b> ⇒: supponiamo che ci sia un arco all'indietro <var>(u, v)</var>. Allora, il vertice <var>v</var> è un antenato del vertice <var>u</var> nella foresta DF. Quindi, esiste un cammino che va da <var>v</var> a <var>u</var> nel grafo <var>G</var> e l'arco all'indietro <var>(u, v)</var> completa un ciclo.</p>
+<p>⇐: supponiamo che il grafo <var>G</var> contenga un ciclo <var>c</var>. Dimostriamo che una visita in profondità di <var>G</var> genera un arco all'indietro. Sia <var>v</var> il primo vertice che viene scoperto in <var>c</var> e sia <var>(u, v)</var> l'arco precedente in <var>c</var>. Al tempo <var>v.d</var>, i vertici di <var>c</var> formano un cammino di vertici bianchi da <var>v</var> a <var>u</var>. Per il teorema del cammino bianco, il vertice <var>u</var> diventa un discendente di <var>v</var> nella foresta DF. Dunque, <var>(u, v)</var> è un arco all'indietro.»</p>
+</div>
+<p>Come leggere le due frecce. Il libro dimostra ogni verso nella forma rovesciata (la contronominale). Per "aciclico ⇒ nessun arco all'indietro" dimostra: se c'è un arco all'indietro, c'è un ciclo. Per "nessun arco all'indietro ⇒ aciclico" dimostra: se c'è un ciclo, c'è un arco all'indietro. In tutti e due i casi la frase rovesciata equivale a quella di partenza.</p>
+<p class="lett-oral">🗣️ <b>All'orale (la dimostrazione, in quattro mosse):</b> "Primo verso: se la DFS trova un arco all'indietro <var>(u, v)</var>, <var>v</var> è un antenato di <var>u</var>; lungo l'albero c'è un cammino da <var>v</var> a <var>u</var>, e l'arco <var>(u, v)</var> lo chiude in un ciclo. Secondo verso: sia <var>c</var> un ciclo, <var>v</var> il suo primo vertice scoperto e <var>(u, v)</var> l'arco di <var>c</var> che entra in <var>v</var>. Al tempo <var>v.d</var> gli altri vertici di <var>c</var> sono bianchi, quindi c'è un cammino bianco da <var>v</var> a <var>u</var>. Per il teorema del cammino bianco <var>u</var> diventa discendente di <var>v</var>. Quindi <var>(u, v)</var> va da un discendente a un antenato: è un arco all'indietro." Tranello: "perché proprio il <i>primo</i> vertice scoperto?" Perché solo così sei sicuro che tutti gli altri vertici del ciclo siano ancora bianchi.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "come controlli in pratica se un grafo orientato ha un ciclo?" Esegui la DFS: se ispezionando un arco <var>(u, v)</var> trovi <var>v</var> grigio, è un arco all'indietro e c'è un ciclo; se non succede mai, il grafo è aciclico. Costo <var>Θ(V + E)</var>, quello della DFS. (Applicazione mia del Lemma 22.11 e della regola dei colori.)</p>
+
+<h4>⭐ Ordinamento topologico</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Un <b>dag</b> è un grafo orientato aciclico (<i>directed acyclic graph</i>). Pensa agli archi come precedenze: <var>(u, v)</var> vuol dire "<var>u</var> va fatto prima di <var>v</var>", come le calze prima delle scarpe. Un ordinamento topologico mette i vertici in fila in modo che ogni arco vada da sinistra a destra.</p>
+<p>Il trucco: in un dag, nella DFS un vertice si chiude (diventa nero) solo dopo che si è chiuso tutto quello verso cui punta. Con un ciclo non sarebbe vero: un arco all'indietro punta a un vertice ancora grigio, che si chiude dopo. Quindi chi si chiude <i>per ultimo</i> può stare <i>per primo</i>. Ogni volta che un vertice diventa nero lo metti in testa a una lista: alla fine la lista è in ordine di <var>v.f</var> decrescente, ed è l'ordinamento topologico.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice: la definizione <span class="pg">p. 512</span></p>
+<p>«Un <b><i>ordinamento topologico</i></b> di un dag <var>G = (V, E)</var> è un ordinamento lineare di tutti i suoi vertici tale che, se <var>G</var> contiene un arco <var>(u, v)</var>, allora <var>u</var> appare prima di <var>v</var> nell'ordinamento (se il grafo non è aciclico, allora non è possibile effettuare alcun ordinamento lineare).»</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Pseudocodice e costo <span class="pg">p. 513</span></p>
+<pre class="lett-code">TOPOLOGICAL-SORT(G)
+1  Chiama DFS(G) per calcolare i tempi di completamento v.f
+       per ciascun vertice v
+2  Una volta completata l'ispezione di un vertice,
+       inserisce il vertice in testa a una lista concatenata
+3  return la lista concatenata dei vertici</pre>
+<p>«È possibile eseguire un ordinamento topologico nel tempo <var>Θ(V + E)</var>, perché la visita in profondità impiega un tempo <var>Θ(V + E)</var> e occorre un tempo <var>O(1)</var> per inserire ciascuno dei <var>|V|</var> vertici in testa alla lista concatenata.»</p>
+</div>
+<p><b>Esempio svolto: il professore che si veste (Figura 22.7, p. 513).</b> Gli archi: mutande → pantaloni, mutande → scarpe, pantaloni → scarpe, pantaloni → cintura, calze → scarpe, camicia → cintura, camicia → cravatta, cravatta → giacca, cintura → giacca; l'orologio non ha archi. I tempi della figura, scoperta/completamento: camicia 1/8, cravatta 2/5, giacca 3/4, cintura 6/7, orologio 9/10, mutande 11/16, pantaloni 12/15, scarpe 13/14, calze 17/18. Ogni vertice va in testa alla lista quando si chiude: prima la giacca (4), poi la cravatta (5), la cintura (7), … per ultime le calze (18). La lista finale, da sinistra a destra per <var>v.f</var> decrescente:</p>
+<div class="scroll"><table>
+<tbody>
+<tr><td>calze</td><td>mutande</td><td>pantaloni</td><td>scarpe</td><td>orologio</td><td>camicia</td><td>cintura</td><td>cravatta</td><td>giacca</td></tr>
+<tr><td>18</td><td>16</td><td>15</td><td>14</td><td>10</td><td>8</td><td>7</td><td>5</td><td>4</td></tr>
+</tbody></table></div>
+<p>Controlla due archi: calze (18) sta prima di scarpe (14); cintura (7) sta prima di giacca (4). Tutti gli archi vanno da sinistra a destra.</p>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> Un dag: vertici <var>a, b, c, d, e, f</var> in ordine alfabetico; <var>Adj[a] = ⟨b, c⟩</var>, <var>Adj[b] = ⟨d⟩</var>, <var>Adj[c] = ⟨d⟩</var>, <var>Adj[e] = ⟨c, f⟩</var>; <var>d</var> e <var>f</var> non hanno archi uscenti. (a) Esegui <span class="proc">TOPOLOGICAL-SORT</span>: tempi e lista finale. (b) Controlla che ogni arco vada da sinistra a destra. (c) Se invece mettessi i vertici in ordine di <var>v.d</var> crescente, verrebbe un ordinamento topologico?</p>
+<svg class="lett-fig" viewBox="0 0 220 120" role="img">
+<line x1="43" y1="25" x2="89" y2="25" stroke="currentColor" stroke-width="1.3"/><polygon points="96,25 89,28 89,22" fill="currentColor"/>
+<line x1="30" y1="38" x2="30" y2="74" stroke="currentColor" stroke-width="1.3"/><polygon points="30,81 26,74 34,74" fill="currentColor"/>
+<line x1="110" y1="38" x2="110" y2="74" stroke="currentColor" stroke-width="1.3"/><polygon points="110,81 106,74 114,74" fill="currentColor"/>
+<line x1="43" y1="95" x2="89" y2="95" stroke="currentColor" stroke-width="1.3"/><polygon points="96,95 89,98 89,92" fill="currentColor"/>
+<line x1="178" y1="30" x2="49" y2="87" stroke="currentColor" stroke-width="1.3"/><polygon points="43,89 48,83 51,90" fill="currentColor"/>
+<line x1="190" y1="38" x2="190" y2="74" stroke="currentColor" stroke-width="1.3"/><polygon points="190,81 186,74 194,74" fill="currentColor"/>
+<circle cx="30" cy="25" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="30" y="29" text-anchor="middle" font-size="12" fill="currentColor">a</text>
+<circle cx="110" cy="25" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="110" y="29" text-anchor="middle" font-size="12" fill="currentColor">b</text>
+<circle cx="110" cy="95" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="110" y="99" text-anchor="middle" font-size="12" fill="currentColor">d</text>
+<circle cx="30" cy="95" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="30" y="99" text-anchor="middle" font-size="12" fill="currentColor">c</text>
+<circle cx="190" cy="25" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="190" y="29" text-anchor="middle" font-size="12" fill="currentColor">e</text>
+<circle cx="190" cy="95" r="13" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="190" y="99" text-anchor="middle" font-size="12" fill="currentColor">f</text>
+</svg>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<p>(a) Tempi: <var>a</var> 1/8, <var>b</var> 2/5, <var>d</var> 3/4, <var>c</var> 6/7, <var>e</var> 9/12, <var>f</var> 10/11. Ordine di completamento: <var>d</var> (4), <var>b</var> (5), <var>c</var> (7), <var>a</var> (8), <var>f</var> (11), <var>e</var> (12). Ognuno entra in testa, quindi la lista finale è <var>e, f, a, c, b, d</var>.</p>
+<p>(b) <var>(a, b)</var>, <var>(a, c)</var>, <var>(b, d)</var>, <var>(c, d)</var>, <var>(e, c)</var>, <var>(e, f)</var>: in tutti e sei il primo vertice sta a sinistra del secondo. Nessun arco all'indietro durante la visita: quando si ispezionano <var>(c, d)</var> ed <var>(e, c)</var> il vertice di arrivo è nero.</p>
+<p>(c) No. Per <var>v.d</var> crescente viene <var>a, b, d, c, e, f</var>: l'arco <var>(c, d)</var> andrebbe da destra a sinistra, e anche <var>(e, c)</var>. Il tempo di scoperta non basta: serve quello di completamento.</p>
+</details>
+</div>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 Perché funziona (Teorema 22.12)</p>
+<p>Basta far vedere che per ogni arco <var>(u, v)</var> del dag vale <var>v.f &lt; u.f</var>: allora <var>u</var> entra in testa alla lista dopo <var>v</var>, e quindi gli sta davanti. Si guarda il colore di <var>v</var> quando si ispeziona <var>(u, v)</var>: i tre casi sono nel 🗣️ qui sotto.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Teorema 22.12 <span class="pg">p. 514</span></p>
+<p>«<span class="proc">TOPOLOGICAL-SORT</span><var>(G)</var> produce un ordinamento topologico di un grafo orientato aciclico <var>G</var>.»</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Dimostrazione del Teorema 22.12 <span class="pg">p. 514</span></p>
+<p>«Supponiamo che la procedura DFS venga eseguita su un dato dag <var>G = (V, E)</var> per determinare i tempi di completamento dei suoi vertici. È sufficiente dimostrare che per una coppia qualsiasi di vertici distinti <var>u, v ∈ V</var>, se esiste un arco in <var>G</var> che va da <var>u</var> a <var>v</var>, allora <var>v.f &lt; u.f</var>. Consideriamo un arco qualsiasi <var>(u, v)</var> ispezionato da <span class="proc">DFS</span><var>(G)</var>. Quando questo arco viene ispezionato, il vertice <var>v</var> non può essere grigio, perché altrimenti <var>v</var> sarebbe un antenato di <var>u</var> e <var>(u, v)</var> sarebbe un arco all'indietro, contraddicendo il Lemma 22.11. Quindi, il vertice <var>v</var> deve essere bianco o nero. Se <var>v</var> è bianco, diventa un discendente di <var>u</var> e quindi <var>v.f &lt; u.f</var>. Se <var>v</var> è nero, la sua ispezione è stata già completata, quindi il valore di <var>v.f</var> è già stato impostato. Poiché stiamo ancora ispezionando dal vertice <var>u</var>, dobbiamo ancora assegnare un'informazione temporale a <var>u.f</var> e, quando lo faremo, avremo ancora <var>v.f &lt; u.f</var>. Quindi, per qualsiasi arco <var>(u, v)</var> nel dag, si ha <var>v.f &lt; u.f</var>, e questo dimostra il teorema.»</p>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "<span class="proc">TOPOLOGICAL-SORT</span>: eseguo <span class="proc">DFS</span>, ogni vertice appena completato va in testa a una lista concatenata, restituisco la lista. I vertici escono in ordine di <var>v.f</var> decrescente. Costo <var>Θ(V + E)</var>: la DFS più <var>O(1)</var> per ognuno dei <var>|V|</var> inserimenti. Correttezza: basta che per ogni arco <var>(u, v)</var> sia <var>v.f &lt; u.f</var>. Quando ispeziono <var>(u, v)</var>, <var>v</var> non è grigio: altrimenti <var>(u, v)</var> sarebbe un arco all'indietro, e in un grafo aciclico non ce ne sono (Lemma 22.11). Se è bianco diventa discendente di <var>u</var>, quindi <var>v.f &lt; u.f</var>. Se è nero, <var>v.f</var> è già fissato e <var>u.f</var> no, quindi <var>v.f &lt; u.f</var>."</p>
+
+<h4>⭐ Tranelli e confronto BFS / DFS</h4>
+<div class="scroll"><table>
+<thead><tr><th>Affermazione</th><th>Vera?</th><th>Perché</th></tr></thead>
+<tbody>
+<tr><td>L'ordinamento topologico di un dag è unico</td><td>❌</td><td>Nella Figura 22.7 l'orologio non ha archi: può stare in qualunque punto della fila. Il libro stesso dice che calze e pantaloni si possono indossare in qualsiasi ordine (p. 513)</td></tr>
+<tr><td>Basta ordinare per <var>v.d</var> crescente</td><td>❌</td><td>Controesempio nel 🔮 del dag, punto (c): <var>d</var> è scoperto prima di <var>c</var>, ma c'è l'arco <var>(c, d)</var></td></tr>
+<tr><td>Alla fine bisogna ordinare i vertici, quindi <var>Θ(V lg V)</var></td><td>❌</td><td>Non si ordina niente: la lista si costruisce con un inserimento in testa da <var>O(1)</var> a ogni completamento. Totale <var>Θ(V + E)</var></td></tr>
+<tr><td>Se il grafo ha un ciclo, un ordinamento topologico esiste lo stesso</td><td>❌</td><td>Non esiste (p. 512). La procedura restituirebbe comunque una lista, ma sbagliata: per accorgersene basta controllare se la DFS incontra un vertice grigio (Lemma 22.11)</td></tr>
+</tbody></table></div>
+<div class="scroll"><table>
+<thead><tr><th></th><th>BFS</th><th>DFS</th></tr></thead>
+<tbody>
+<tr><td>Come avanza</td><td>a onde: prima tutti i vicini, poi i vicini dei vicini; usa una coda</td><td>a fondo lungo un cammino, poi torna indietro; usa la ricorsione</td></tr>
+<tr><td>Da dove parte</td><td>una sorgente <var>s</var>; visita solo ciò che <var>s</var> raggiunge</td><td>riparte da ogni vertice bianco; visita tutto il grafo</td></tr>
+<tr><td>Predecessori <var>v.π</var></td><td>un albero (albero BF)</td><td>una foresta DF</td></tr>
+<tr><td>Che cos'è <var>v.d</var></td><td>la distanza da <var>s</var></td><td>il tempo di scoperta; c'è anche <var>v.f</var></td></tr>
+<tr><td>Costo</td><td><var>O(V + E)</var></td><td><var>Θ(V + E)</var></td></tr>
+<tr><td>A che cosa serve</td><td>cammini minimi da una sorgente</td><td>tipi di archi, cicli (Lemma 22.11), ordinamento topologico</td></tr>
+</tbody></table></div>
+<p class="note">Fonte del confronto: nota 3 di p. 505 (una sorgente contro più sorgenti, e a che cosa servono di solito le due visite) e pp. 504–505; la colonna BFS riassume il blocco <span class="mono">8a</span>.</p>
+<p class="lett-oral">🗣️ <b>Domanda di confronto tipica, "confronta BFS e DFS":</b> "Tutte e due visitano il grafo con i tre colori e costano tempo lineare in <var>V + E</var> con le liste di adiacenza. La BFS parte da una sorgente, usa una coda, calcola le distanze e un albero BF: serve per i cammini minimi. La DFS riparte da ogni vertice bianco, è ricorsiva, calcola i tempi <var>v.d</var> e <var>v.f</var> e una foresta DF: serve come base per altri algoritmi, per esempio classificare gli archi, trovare cicli e fare l'ordinamento topologico." Tranello: <var>v.d</var> ha lo stesso nome ma significati diversi, distanza nella BFS e tempo di scoperta nella DFS.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "un altro modo di fare l'ordinamento topologico?" (Esercizio 22.4-5, p. 515: l'idea e il costo <var>O(V + E)</var> sono nel testo dell'esercizio.) Trova un vertice con grado entrante 0, stampalo, toglilo dal grafo insieme ai suoi archi uscenti, e ripeti. Se il grafo ha un ciclo, a un certo punto restano vertici ma nessuno ha grado entrante 0, e l'algoritmo si ferma senza averli stampati tutti. Costo: prima calcoli il grado entrante di ogni vertice scorrendo tutte le liste, <var>Θ(V + E)</var>, e metti in una coda i vertici a grado 0. Poi "togliere" <var>u</var> vuol dire scorrere <var>Adj[u]</var> e abbassare di uno il contatore di ogni vicino; chi arriva a 0 entra in coda. Ogni vertice esce dalla coda al più una volta e ogni lista si scorre al più una volta: in tutto <var>O(V + E)</var>. (La seconda frase e il conto del costo sono ragionamenti miei.)</p>
+
+<div class="lett-pause">
+<b>⏸ Pausa 5'</b>
+<span>Breve. Poi l'ultimo pezzo: tirare fuori tutto senza guardare.</span>
+<button type="button" class="tmr" data-min="5" data-done="⏰ Pausa finita: chiusura 🍓">▶ Avvia pausa (5')</button>
+</div>
+
+<!-- ================= 🍓 ================= -->
+<h4>🍓 Chiusura · Adesso chiudi tutto</h4>
+<div class="lett-start"><span>25 minuti, risposte chiuse</span><button type="button" class="tmr" data-min="25" data-done="⏰ Fine sessione: apri le risposte e confronta">▶ Avvia 🍓 (25')</button></div>
+<p>Su un foglio (o in <span class="mono">schede/grafi.md</span>) scrivi, <b>senza guardare</b> e senza aprire le risposte:</p>
+<div class="lett-try">
+<ol>
+<li>DFS: pseudocodice di <span class="proc">DFS</span> e <span class="proc">DFS-VISIT</span>, colori, tempi di scoperta e di completamento, foresta DF; costo <var>Θ(V + E)</var> con l'analisi aggregata.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">DFS(G)
+1  for ogni vertice u ∈ G.V
+2      u.color = WHITE
+3      u.π = NIL
+4  time = 0
+5  for ogni vertice u ∈ G.V
+6      if u.color == WHITE
+7          DFS-VISIT(G, u)
+
+DFS-VISIT(G, u)
+ 1  time = time + 1            // Il vertice bianco u è stato appena scoperto.
+ 2  u.d = time
+ 3  u.color = GRAY
+ 4  for ogni v ∈ G.Adj[u]      // Ispeziona l'arco (u, v)
+ 5      if v.color == WHITE
+ 6          v.π = u
+ 7          DFS-VISIT(G, v)
+ 8  u.color = BLACK            // Colora di nero u; visita completata.
+ 9  time = time + 1
+10  u.f = time</pre>
+<p>Colori. Bianco: non ancora scoperto. Grigio: scoperto, lista di adiacenza non ancora finita. Nero: completato, lista tutta ispezionata. <var>v.d</var> è il tempo di scoperta (diventa grigio), <var>v.f</var> il tempo di completamento (diventa nero). I tempi sono interi da 1 a <var>2|V|</var> e <var>u.d &lt; u.f</var>.</p>
+<p>Foresta DF: è il sottografo dei predecessori, <var>G<sub>π</sub> = (V, E<sub>π</sub>)</var> con <var>E<sub>π</sub></var> fatto degli archi <var>(v.π, v)</var> per i <var>v</var> con <var>v.π ≠ NIL</var>. È una foresta e non un albero perché <span class="proc">DFS</span> riparte da ogni vertice ancora bianco: ogni chiamata dalla riga 7 di <span class="proc">DFS</span> apre un nuovo albero DF. Gli archi di <var>E<sub>π</sub></var> sono gli archi d'albero.</p>
+<p>Costo, con l'analisi aggregata. I cicli delle righe 1–3 e 5–7 di <span class="proc">DFS</span> costano <var>Θ(V)</var>, escluse le chiamate. <span class="proc">DFS-VISIT</span> è chiamata esattamente una volta per vertice, perché parte solo da un vertice bianco e per prima cosa lo colora di grigio. La chiamata su <var>v</var> esegue il ciclo delle righe 4–7 <var>|Adj[v]|</var> volte, e la somma di <var>|Adj[v]|</var> su tutti i vertici è <var>Θ(E)</var>. Totale <var>Θ(V + E)</var>.</p>
+</details></li>
+<li>Teorema delle parentesi (22.7) con l'idea della dimostrazione, Corollario 22.8, teorema del cammino bianco (22.9) con l'idea.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><b>Parentesi.</b> In qualsiasi visita in profondità, per ogni coppia di vertici <var>u</var> e <var>v</var> vale una sola di tre condizioni: gli intervalli <var>[u.d, u.f]</var> e <var>[v.d, v.f]</var> sono disgiunti, e <var>u</var> e <var>v</var> non sono discendenti l'uno dell'altro; <var>[u.d, u.f]</var> è interamente contenuto in <var>[v.d, v.f]</var>, e <var>u</var> è un discendente di <var>v</var>; <var>[v.d, v.f]</var> è interamente contenuto in <var>[u.d, u.f]</var>, e <var>v</var> è un discendente di <var>u</var>.</p>
+<p>Idea: serve il fatto che <var>v</var> è discendente di <var>u</var> se e soltanto se è scoperto mentre <var>u</var> è grigio. Prendi <var>u.d &lt; v.d</var>. Se <var>v.d &lt; u.f</var>, <var>v</var> è scoperto mentre <var>u</var> è grigio: è un discendente, ed essendo più recente si chiude prima di <var>u</var>, quindi <var>u.d &lt; v.d &lt; v.f &lt; u.f</var>. Se invece <var>u.f &lt; v.d</var>, allora <var>u.d &lt; u.f &lt; v.d &lt; v.f</var>: intervalli disgiunti, nessuno scoperto mentre l'altro era grigio, nessun discendente. Il caso <var>v.d &lt; u.d</var> è lo stesso con i nomi scambiati.</p>
+<p><b>Corollario 22.8.</b> <var>v</var> è un discendente proprio di <var>u</var> nella foresta DF se e soltanto se <var>u.d &lt; v.d &lt; v.f &lt; u.f</var>.</p>
+<p><b>Cammino bianco.</b> <var>v</var> è un discendente di <var>u</var> se e soltanto se, al tempo <var>u.d</var>, <var>v</var> può essere raggiunto da <var>u</var> lungo un cammino formato solo da vertici bianchi.</p>
+<p>Idea. ⇒: i vertici sul cammino dell'albero da <var>u</var> a <var>v</var>, a parte <var>u</var>, sono discendenti propri di <var>u</var>, quindi scoperti dopo <var>u.d</var> (Corollario 22.8): al tempo <var>u.d</var> erano bianchi.</p>
+<p>🔹 ⇐, per assurdo: sia <var>v</var> il primo vertice del cammino bianco che non diventa discendente di <var>u</var>, e <var>w</var> quello prima di lui; <var>w</var> è un discendente, quindi <var>w.f ≤ u.f</var>. <var>v</var> era bianco al tempo <var>u.d</var> e sta nella lista di <var>w</var>, quindi è scoperto prima che <var>w</var> sia completato: <var>u.d &lt; v.d &lt; w.f ≤ u.f</var>. Per le parentesi l'intervallo di <var>v</var> sta dentro quello di <var>u</var>: <var>v</var> è un discendente. Contraddizione.</p>
+</details></li>
+<li>I quattro tipi di archi e come si riconoscono dal colore di <var>v</var>. Teorema 22.10 con la dimostrazione in breve.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Rispetto alla foresta DF. <b>D'albero</b>: gli archi della foresta; <var>(u, v)</var> è d'albero se <var>v</var> viene scoperto esplorando <var>(u, v)</var>. <b>All'indietro</b>: collegano <var>u</var> a un suo antenato <var>v</var>; i cappi sono archi all'indietro. <b>In avanti</b>: collegano <var>u</var> a un suo discendente <var>v</var>, ma non sono archi d'albero. <b>Trasversali</b>: tutti gli altri; nello stesso albero purché nessuno dei due sia antenato dell'altro, oppure tra alberi diversi.</p>
+<p>Dal colore di <var>v</var> quando <var>(u, v)</var> viene ispezionato per la prima volta: bianco, arco d'albero; grigio, arco all'indietro (i grigi sono gli antenati di <var>u</var>); nero, arco in avanti se <var>u.d &lt; v.d</var>, trasversale se <var>u.d &gt; v.d</var>.</p>
+<p><b>Teorema 22.10.</b> In una visita in profondità di un grafo non orientato gli archi possono essere solo archi d'albero o archi all'indietro. Dimostrazione: prendi un arco tra <var>u</var> e <var>v</var> con <var>u.d &lt; v.d</var>. Poiché <var>v</var> sta nella lista di <var>u</var>, <var>v</var> è scoperto e completato mentre <var>u</var> è grigio. Se l'arco è ispezionato prima da <var>u</var> verso <var>v</var>, <var>v</var> è ancora bianco (altrimenti l'arco sarebbe già stato ispezionato da <var>v</var>): arco d'albero. Se è ispezionato prima da <var>v</var> verso <var>u</var>, <var>u</var> è ancora grigio: arco all'indietro.</p>
+</details></li>
+<li>Lemma 22.11: enunciato e dimostrazione completa, nei due versi.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Un grafo orientato <var>G</var> è aciclico se e soltanto se una visita in profondità di <var>G</var> non genera archi all'indietro.</p>
+<p>Primo verso (se c'è un arco all'indietro, c'è un ciclo). Sia <var>(u, v)</var> un arco all'indietro. Allora <var>v</var> è un antenato di <var>u</var> nella foresta DF, quindi esiste un cammino da <var>v</var> a <var>u</var> nel grafo, e l'arco <var>(u, v)</var> completa un ciclo.</p>
+<p>Secondo verso (se c'è un ciclo, c'è un arco all'indietro). Sia <var>c</var> un ciclo, <var>v</var> il primo vertice di <var>c</var> che viene scoperto e <var>(u, v)</var> l'arco che lo precede in <var>c</var>. Al tempo <var>v.d</var> i vertici di <var>c</var> formano un cammino di vertici bianchi da <var>v</var> a <var>u</var>. Per il teorema del cammino bianco <var>u</var> diventa un discendente di <var>v</var>. Dunque <var>(u, v)</var> va da un discendente a un antenato: è un arco all'indietro.</p>
+<p>Si prende il primo vertice scoperto del ciclo perché solo così tutti gli altri vertici del ciclo sono ancora bianchi.</p>
+</details></li>
+<li><span class="proc">TOPOLOGICAL-SORT</span>: definizione di ordinamento topologico, algoritmo, costo, Teorema 22.12 con dimostrazione. Poi a mano: dag con <var>Adj[a] = ⟨b, c⟩</var>, <var>Adj[b] = ⟨d⟩</var>, <var>Adj[c] = ⟨d⟩</var>, <var>Adj[e] = ⟨c, f⟩</var>, vertici in ordine alfabetico: che lista esce?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Un ordinamento topologico di un dag (grafo orientato aciclico) <var>G = (V, E)</var> è un ordinamento lineare di tutti i suoi vertici tale che, se <var>G</var> contiene un arco <var>(u, v)</var>, allora <var>u</var> appare prima di <var>v</var>. Se il grafo ha un ciclo non esiste.</p>
+<pre class="lett-code">TOPOLOGICAL-SORT(G)
+1  Chiama DFS(G) per calcolare i tempi di completamento v.f
+       per ciascun vertice v
+2  Una volta completata l'ispezione di un vertice,
+       inserisce il vertice in testa a una lista concatenata
+3  return la lista concatenata dei vertici</pre>
+<p>I vertici escono in ordine di <var>v.f</var> decrescente. Costo <var>Θ(V + E)</var>: la DFS costa <var>Θ(V + E)</var> e ognuno dei <var>|V|</var> inserimenti in testa costa <var>O(1)</var>.</p>
+<p><b>Teorema 22.12.</b> <span class="proc">TOPOLOGICAL-SORT</span><var>(G)</var> produce un ordinamento topologico di un grafo orientato aciclico <var>G</var>. Dimostrazione: basta far vedere che per ogni arco <var>(u, v)</var> vale <var>v.f &lt; u.f</var>. Quando l'arco viene ispezionato, <var>v</var> non può essere grigio: sarebbe un antenato di <var>u</var> e <var>(u, v)</var> un arco all'indietro, contro il Lemma 22.11. Se <var>v</var> è bianco, diventa un discendente di <var>u</var>, quindi <var>v.f &lt; u.f</var>. Se <var>v</var> è nero, <var>v.f</var> è già stato assegnato mentre <var>u.f</var> non ancora: quando lo sarà, <var>v.f &lt; u.f</var>.</p>
+<p>Simulazione: tempi <var>a</var> 1/8, <var>b</var> 2/5, <var>d</var> 3/4, <var>c</var> 6/7, <var>e</var> 9/12, <var>f</var> 10/11; lista <var>e, f, a, c, b, d</var>. (Calcolato, non dal libro.)</p>
+<p>Tranelli: l'ordinamento non è unico; l'ordine è per <var>v.f</var> decrescente (non per <var>v.f</var> crescente); ordinare per <var>v.d</var> non funziona.</p>
+</details></li>
+<li>Confronto tipico (non è tra le trasversali del programma): confronta BFS e DFS.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>BFS: avanza a onde e usa una coda; parte da una sorgente <var>s</var> e visita solo ciò che <var>s</var> raggiunge; i predecessori formano un albero BF; <var>v.d</var> è la distanza da <var>s</var>; costo <var>O(V + E)</var>; serve per i cammini minimi da una sorgente.</p>
+<p>DFS: va a fondo lungo un cammino e poi torna indietro, con la ricorsione; riparte da ogni vertice bianco e visita tutto il grafo; i predecessori formano una foresta DF; <var>v.d</var> è il tempo di scoperta e c'è anche <var>v.f</var>, il tempo di completamento; costo <var>Θ(V + E)</var>; serve per classificare gli archi, trovare i cicli (Lemma 22.11) e fare l'ordinamento topologico.</p>
+<p>Tranello: <var>v.d</var> ha lo stesso nome nelle due visite, ma è una distanza nella BFS e un tempo nella DFS.</p>
+</details></li>
+</ol>
+</div>
+<p>Poi apri le risposte una alla volta e confronta: ogni cosa che manca o è sbagliata la segni in rosso. Mandami il foglio (anche una foto) in un unico messaggio: quello che non ricordi va nell'error log e torna nel riscaldamento di domani.</p>
+</div>
+</details>
 <!--LETTURE:END-->
     </section>
 

@@ -3224,13 +3224,12 @@ FREE-OBJECT(x)
 </div>
 </details>
 
-<!-- Lettura: Blocco 6a, hashing (indirizzamento diretto, concatenamento, funzioni hash). Fonte: Cormen 3ª ed. it., cap. 11, pp. 209–219. BOZZA dall'OCR: le citazioni sono confrontate con l'OCR e con l'estratto, NON ancora con le immagini delle pagine (manca pdftoppm nella devShell). Formato: vedi AGENTS.md in questa cartella. Iniettata da build_docs.py -->
+<!-- Lettura: Blocco 6a, hashing (indirizzamento diretto, concatenamento, funzioni hash). Fonte: Cormen 3ª ed. it., cap. 11, pp. 209–219. Citazioni e pseudocodice confrontati con le immagini delle pagine il 04/12. Formato: vedi AGENTS.md in questa cartella. Iniettata da build_docs.py -->
 <details class="block lett" id="lettura-6a">
 <summary><h3>Blocco <span class="mono">6a</span> · Hashing: la tavola che calcola dove guardare</h3><span class="sec">Cormen pp. 209–219 · nucleo ⭐ ≈ 1 h 50 di studio · 🔹 ≈ 7'</span></summary>
 <div class="lett-body">
 
 <p class="note">Due passate. Alla prima leggi solo il nucleo ⭐ e salti le parti che cominciano con 🔹. Alla fine del 🍅 1 trovi tre domande ✍️ da fare senza guardare. ✂️ Fuori dal 20% (puoi saltare): gli esercizi, il calcolo con le parole di <var>w</var> bit del metodo della moltiplicazione (Figura 11.4), le dimostrazioni dei Teoremi 11.3 e 11.5 e del Corollario 11.4, la costruzione di una classe universale, l'hashing perfetto (11.5). L'indirizzamento aperto (11.4) è il blocco <span class="mono">6b</span>.</p>
-<p class="note">⚠️ Lezione in bozza: i 📖 sono ricopiati dall'OCR del capitolo e non sono ancora stati confrontati con le immagini delle pagine. Enunciati e pseudocodice sono stati confrontati anche con l'estratto del libro.</p>
 
 <!-- ================= 🍅 1 ================= -->
 <h4>🍅 1 · Indirizzamento diretto, concatenamento, Teorema 11.1</h4>
@@ -3273,7 +3272,7 @@ DIRECT-ADDRESS-DELETE(T, x)
 </div>
 <div class="lett-book">
 <p class="lett-kicker">📖 Il libro dice <span class="pg">pp. 211–212</span></p>
-<p>«Con l'indirizzamento diretto, un elemento con chiave <var>k</var> è memorizzato nella cella <var>k</var>. Con l'hashing, questo elemento è memorizzato nella cella <var>h(k)</var>: cioè, utilizziamo una <b><i>funzione hash</i></b> <var>h</var> per calcolare la cella dalla chiave <var>k</var>. Qui <var>h</var> associa l'universo <var>U</var> delle chiavi alle celle di una <b><i>tavola hash</i></b> <var>T[0..m − 1]</var>:</p>
+<p>«Con l'indirizzamento diretto, un elemento con chiave <var>k</var> è memorizzato nella cella <var>k</var>. Con l'hashing, questo elemento è memorizzato nella cella <var>h(k)</var>; cioè, utilizziamo una <b><i>funzione hash</i></b> <var>h</var> per calcolare la cella dalla chiave <var>k</var>. Qui <var>h</var> associa l'universo <var>U</var> delle chiavi alle celle di una <b><i>tavola hash</i></b> <var>T[0..m − 1]</var>:</p>
 <p class="book-eq">h : U → {0, 1, …, m − 1}</p>
 <p>dove la dimensione <var>m</var> della tavola hash è generalmente molto più piccola di <var>|U|</var>.»</p>
 <p>«C'è un problema: due chiavi possono essere mappate nella stessa cella. Questo evento si chiama <b><i>collisione</i></b>.»</p>
@@ -3519,7 +3518,7 @@ DIRECT-ADDRESS-DELETE(T, x)
 <li>Funzione hash, collisione (perché è inevitabile), concatenamento: INSERT, SEARCH, DELETE e i loro costi.
 <details><summary>Risposta (apri dopo aver scritto)</summary>
 <p><b>Funzione hash.</b> È una funzione <var>h : U → {0, 1, …, m − 1}</var> che manda l'universo delle chiavi nelle celle di una tavola hash <var>T[0..m − 1]</var>, con <var>m</var> di solito molto più piccolo di <var>|U|</var>. L'elemento di chiave <var>k</var> sta nella cella <var>h(k)</var>, il valore hash di <var>k</var>. È deterministica: la stessa chiave va sempre nella stessa cella. Lo spazio scende da <var>Θ(|U|)</var> a <var>Θ(|K|)</var>, se <var>m</var> è proporzionale a <var>|K|</var>.</p>
-<p><b>Collisione.</b> «C'è un problema: due chiavi possono essere mappate nella stessa cella. Questo evento si chiama <b><i>collisione</i></b>.» <span class="pg">pp. 211–212</span> È inevitabile perché <var>|U| &gt; m</var>: almeno due chiavi dell'universo hanno lo stesso valore hash. Non si può evitare, si può solo gestire: con il concatenamento o con l'indirizzamento aperto.</p>
+<p><b>Collisione.</b> «C'è un problema: due chiavi possono essere mappate nella stessa cella. Questo evento si chiama <b><i>collisione</i></b>.» <span class="pg">p. 212</span> È inevitabile perché <var>|U| &gt; m</var>: almeno due chiavi dell'universo hanno lo stesso valore hash. Non si può evitare, si può solo gestire: con il concatenamento o con l'indirizzamento aperto.</p>
 <p><b>Concatenamento.</b> Tutti gli elementi mandati nella stessa cella stanno in una lista concatenata. La cella <var>j</var> contiene il puntatore alla testa della lista degli elementi con valore hash <var>j</var>, oppure NIL se non ce ne sono.</p>
 <pre class="lett-code">CHAINED-HASH-INSERT(T, x)
    inserisce x in testa alla lista T[h(x.key)]
@@ -3536,7 +3535,7 @@ CHAINED-HASH-DELETE(T, x)
 <details><summary>Risposta (apri dopo aver scritto)</summary>
 <p><b>Fattore di carico.</b> In una tavola hash <var>T</var> con <var>m</var> celle e <var>n</var> elementi memorizzati, <var>α = n/m</var>: elementi diviso celle, cioè il numero medio di elementi in una lista. Può essere minore, uguale o maggiore di 1: con il concatenamento le liste si allungano e basta.</p>
 <p><b>Caso peggiore della ricerca.</b> <var>h</var> manda tutte le <var>n</var> chiavi nella stessa cella: una sola lista lunga <var>n</var>, e la ricerca costa <var>Θ(n)</var>, come in una lista qualsiasi.</p>
-<p><b>Hashing uniforme semplice.</b> È l'ipotesi che serve per parlare del caso medio: qualsiasi elemento ha la stessa probabilità di essere mandato in una qualsiasi delle <var>m</var> celle, indipendentemente dalle celle in cui sono mandati gli altri elementi (pp. 213–214). È il dado equo con <var>m</var> facce, lanciato di nuovo per ogni chiave.</p>
+<p><b>Hashing uniforme semplice.</b> È l'ipotesi che serve per parlare del caso medio: qualsiasi elemento ha la stessa probabilità di essere mandato in una qualsiasi delle <var>m</var> celle, indipendentemente dalle celle in cui sono mandati gli altri elementi (p. 214). È il dado equo con <var>m</var> facce, lanciato di nuovo per ogni chiave.</p>
 <p>Conseguenza: se <var>n<sub>j</sub></var> è la lunghezza della lista <var>T[j]</var>, ognuno degli <var>n</var> elementi cade nella cella <var>j</var> con probabilità <var>1/m</var>, quindi <var>E[n<sub>j</sub>] = n/m = α</var> per ogni cella.</p>
 </details></li>
 <li>Teorema 11.1 con la dimostrazione. Teorema 11.2 con l'idea: chi sta davanti a <var>x</var> nella lista? Perché <var>Θ(1 + α)</var> e non <var>Θ(α)</var>? Quando la ricerca è <var>O(1)</var> in media?
@@ -3571,13 +3570,12 @@ CHAINED-HASH-DELETE(T, x)
 </div>
 </details>
 
-<!-- Lettura: Blocco 6b, hashing (indirizzamento aperto: ispezione lineare, quadratica, doppio hashing, DELETED, Teoremi 11.6 e 11.8, Corollario 11.7). Fonte: Cormen 3ª ed. it., cap. 11, pp. 223–229. BOZZA dall'OCR: le citazioni sono confrontate con l'OCR e con l'estratto, NON ancora con le immagini delle pagine (manca pdftoppm nella devShell). Formato: vedi AGENTS.md in questa cartella. Iniettata da build_docs.py -->
+<!-- Lettura: Blocco 6b, hashing (indirizzamento aperto: ispezione lineare, quadratica, doppio hashing, DELETED, Teoremi 11.6 e 11.8, Corollario 11.7). Fonte: Cormen 3ª ed. it., cap. 11, pp. 223–229. Citazioni, pseudocodice e Figura 11.5 confrontati con le immagini delle pagine il 04/12. Formato: vedi AGENTS.md in questa cartella. Iniettata da build_docs.py -->
 <details class="block lett" id="lettura-6b">
 <summary><h3>Blocco <span class="mono">6b</span> · Indirizzamento aperto: tutto dentro la tavola</h3><span class="sec">Cormen pp. 223–229 · nucleo ⭐ ≈ 2 h di studio · 🔹 ≈ 45'</span></summary>
 <div class="lett-body">
 
 <p class="note">Due passate. Alla prima leggi solo il nucleo ⭐ e salti le parti che cominciano con 🔹. Alla fine del 🍅 1 trovi tre domande ✍️ da fare senza guardare. ✂️ Fuori dal 20% (puoi saltare): gli esercizi che la lezione non usa, il Problema 11-3 (come scegliere le costanti dell'ispezione quadratica), la densità <var>φ(m)/m</var> di p. 227, l'hashing perfetto (11.5). Indirizzamento diretto, concatenamento e funzioni hash sono nel blocco <span class="mono">6a</span>.</p>
-<p class="note">⚠️ Lezione in bozza: i 📖 sono ricopiati dall'OCR del capitolo e non sono ancora stati confrontati con le immagini delle pagine. Enunciati e pseudocodice sono stati confrontati anche con l'estratto del libro. La tavola della Figura 11.5 è ricostruita dalla didascalia e dai valori hash, perché l'OCR perde le figure.</p>
 
 <!-- ================= 🍅 1 ================= -->
 <h4>🍅 1 · Ispezioni, tre modi di calcolarle, cancellazione</h4>

@@ -3971,6 +3971,547 @@ HASH-SEARCH(T, k)
 <p>Poi apri le risposte una alla volta e confronta: ogni cosa che manca o è sbagliata la segni in rosso. Mandami il foglio (anche una foto) in un unico messaggio: quello che non ricordi va nell'error log e torna nel riscaldamento di domani.</p>
 </div>
 </details>
+
+<!-- Lettura: Blocco 7, alberi binari di ricerca. Fonte: Cormen 3ª ed. it., cap. 12, pp. 237–248 (citazioni verificate sulle immagini delle pagine il 04/12, indice PDF = pagina + 20). Formato: vedi AGENTS.md in questa cartella. Iniettata da build_docs.py -->
+<details class="block lett" id="lettura-7">
+<summary><h3>Blocco 7 · Alberi binari di ricerca</h3><span class="sec">Cormen pp. 237–248 · nucleo ⭐ ≈ 2 h 10 di studio · 🔹 ≈ 45'</span></summary>
+<div class="lett-body">
+
+<p class="note">Due passate. Alla prima leggi solo il nucleo ⭐ e salti le parti che cominciano con 🔹. Alla fine del 🍅 1 trovi tre domande ✍️ da fare senza guardare. ✂️ Fuori dal 20% (puoi saltare): gli esercizi di fine paragrafo, la dimostrazione del Teorema 12.4 (★: basta l'enunciato e l'idea), gli alberi rosso-neri e i B-alberi citati a p. 237.</p>
+
+<!-- ================= 🍅 1 ================= -->
+<h4>🍅 1 · La proprietà, la visita simmetrica, le interrogazioni</h4>
+<div class="lett-start"><span>Copre le pp. 237–242 · 55 minuti</span><button type="button" class="tmr" data-min="55" data-done="⏰ Fine 🍅 1: fai le tre domande, poi pausa">▶ Avvia 🍅 1 (55')</button></div>
+
+<div class="lett-intuit">
+<p class="lett-kicker">💡 Parole che servono</p>
+<p><b>Albero binario</b> con i puntatori: è quello del blocco 5. Ogni nodo <var>x</var> ha <var>x.key</var>, <var>x.left</var>, <var>x.right</var> e <var>x.p</var> (il padre); un figlio che manca è NIL; <var>T.root</var> è la radice, l'unico nodo con <var>p = NIL</var>. <b>Sottoalbero sinistro di <var>x</var></b>: il figlio sinistro di <var>x</var> con tutti i suoi discendenti, non solo il figlio. <b>Antenato</b> di <var>x</var>: un nodo sul cammino da <var>x</var> alla radice; per il libro ogni nodo è antenato anche di sé stesso (p. 243). <b>Altezza</b> <var>h</var>: il numero di archi del cammino più lungo dalla radice a una foglia; un albero con un solo nodo ha altezza 0. <b>Cammino semplice</b>: un cammino che non passa due volte dallo stesso nodo.</p>
+</div>
+
+<h4>⭐ La proprietà degli alberi binari di ricerca</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Un albero genealogico con una regola d'ordine: a ogni nodo, <i>tutto</i> quello che sta sotto a sinistra è minore o uguale, <i>tutto</i> quello che sta sotto a destra è maggiore o uguale. Così a ogni nodo sai da che parte andare, come quando cerchi una parola nel dizionario: apri, guardi, scarti una parte (qui un sottoalbero: non è detto che sia metà, lo vedi nel 🍅 2). D'ora in poi lo chiamo BST (<i>binary search tree</i>).</p>
+<p>Questo è l'albero della Figura 12.2 (p. 240). Lo userai per tutta la lezione: <b>ricopialo su un foglio</b>.</p>
+<pre class="lett-code">            15
+          /    \
+         6      18
+        / \    /  \
+       3   7  17  20
+      / \   \
+     2   4   13
+            /
+           9</pre>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice: la proprietà <span class="pg">p. 237</span></p>
+<p>«Sia <var>x</var> un nodo in un albero binario di ricerca. Se <var>y</var> è un nodo nel sottoalbero sinistro di <var>x</var>, allora <var>y.key ≤ x.key</var>. Se <var>y</var> è un nodo nel sottoalbero destro di <var>x</var>, allora <var>y.key ≥ x.key</var>.»</p>
+</div>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 Il controesempio da tenere pronto</p>
+<p>Nell'albero qui sopra metti 16 al posto di 13. I controlli "figlio contro padre" passano tutti: 16 è figlio destro di 7 e <var>16 &gt; 7</var>; 9 è figlio sinistro di 16 e <var>9 &lt; 16</var>. Eppure non è più un BST: il 16 sta nel sottoalbero <b>sinistro</b> di 15, e <var>16 &gt; 15</var>. La proprietà parla di <i>tutti i nodi del sottoalbero</i>, non solo dei figli.</p>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "Per ogni nodo <var>x</var>: ogni chiave del sottoalbero sinistro è <var>≤ x.key</var>, ogni chiave del sottoalbero destro è <var>≥ x.key</var>." Il tranello: dire "il figlio sinistro è minore del padre e il destro è maggiore". Non basta: la proprietà vale per tutto il sottoalbero. Secondo tranello: le disuguaglianze sono larghe, quindi le chiavi uguali sono ammesse.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "che differenza c'è con la proprietà dell'heap?" (Esercizio 12.1-2; il libro lo chiede per il min-heap, dove vale lo stesso discorso a specchio.) Nel max-heap del blocco 2 il padre è maggiore o uguale a <i>tutti e due</i> i figli, e tra sinistra e destra non c'è nessun ordine. Nel BST il nodo sta <i>in mezzo</i>: sinistra ≤ nodo ≤ destra. Per questo dal BST si stampano le chiavi in ordine in <var>Θ(n)</var> (lo vedi qui sotto), dall'heap no: se si potesse, si costruirebbe l'heap in <var>O(n)</var> e si ordinerebbe in <var>O(n)</var> con soli confronti, contro il limite <var>Ω(n lg n)</var> del blocco 4. (Ragionamento mio, non dal libro.)</p>
+
+<h4>⭐ INORDER-TREE-WALK: la visita simmetrica</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Se tutto ciò che sta a sinistra viene prima di me e tutto ciò che sta a destra viene dopo, per stampare in ordine basta: prima tutta la sinistra, poi io, poi tutta la destra. La stessa regola vale dentro ogni sottoalbero, quindi la procedura è ricorsiva. Il libro la chiama <i>attraversamento simmetrico</i> (inorder), perché la radice si stampa in mezzo; qui dico anche "visita simmetrica", è la stessa cosa. Se la radice la stampi prima dei due sottoalberi è l'attraversamento <i>anticipato</i> (preorder), se la stampi dopo è il <i>posticipato</i> (postorder).</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Pseudocodice <span class="pg">p. 238</span></p>
+<pre class="lett-code">INORDER-TREE-WALK(x)
+1  if x ≠ NIL
+2      INORDER-TREE-WALK(x.left)
+3      stampa x.key
+4      INORDER-TREE-WALK(x.right)</pre>
+</div>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> Esegui a mano <var>INORDER-TREE-WALK(T.root)</var> sull'albero della Figura 12.2. In che ordine escono le chiavi? Qual è la prima chiave stampata, e perché proprio quella?</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<p>2, 3, 4, 6, 7, 9, 13, 15, 17, 18, 20: le chiavi in ordine crescente.</p>
+<p>La prima è 2. La chiamata su 15 scende subito a sinistra (riga 2) su 6, poi su 3, poi su 2, senza stampare niente. Il nodo 2 chiama il suo figlio sinistro, che è NIL e ritorna subito; solo allora si esegue la riga 3 e si stampa 2. Occhio al pezzo <var>7 → 13 → 9</var>: 7 non ha figlio sinistro, quindi si stampa 7; poi si va a destra su 13, che prima visita 9. Esce 7, 9, 13.</p>
+</details>
+</div>
+
+<h4>⭐ Teorema 12.1: la visita costa Θ(n)</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Ogni nodo riceve una chiamata e ne fa due, una per figlio (anche se il figlio è NIL). Fuori dalle chiamate ricorsive ogni chiamata fa un lavoro costante. Quindi il tempo è proporzionale al numero di chiamate, che è proporzionale a <var>n</var>. La dimostrazione lo dice con una ricorrenza. La novità rispetto a merge sort: i due sottoalberi non sono due metà. Uno ha <var>k</var> nodi, l'altro <var>n − k − 1</var> (tolgo la radice), con <var>k</var> qualsiasi. La dimostrazione deve funzionare per ogni <var>k</var>.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice: Teorema 12.1 <span class="pg">p. 238</span></p>
+<p>«Se <var>x</var> è la radice di un sottoalbero di <var>n</var> nodi, la chiamata <span class="proc">INORDER-TREE-WALK</span>(<var>x</var>) richiede il tempo <var>Θ(n)</var>.»</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Dimostrazione <span class="pg">pp. 238–239</span></p>
+<p>«Sia <var>T(n)</var> il tempo richiesto dalla procedura <span class="proc">INORDER-TREE-WALK</span> quando viene chiamata per la radice di un sottoalbero di <var>n</var> nodi. Poiché <span class="proc">INORDER-TREE-WALK</span> visita tutti gli <var>n</var> nodi del sottoalbero, si ha <var>T(n) = Ω(n)</var>. Resta da dimostrare che <var>T(n) = O(n)</var>.</p>
+<p><span class="proc">INORDER-TREE-WALK</span> richiede una piccola quantità costante di tempo con un sottoalbero vuoto (per il test <var>x ≠ NIL</var>), quindi <var>T(0) = c</var> per qualche costante positiva <var>c</var>.</p>
+<p>Per <var>n &gt; 0</var>, supponete che <span class="proc">INORDER-TREE-WALK</span> sia chiamata per un nodo <var>x</var> il cui sottoalbero sinistro ha <var>k</var> nodi e il cui sottoalbero destro ha <var>n − k − 1</var> nodi. Il tempo per eseguire <span class="proc">INORDER-TREE-WALK</span>(<var>x</var>) è <var>T(n) ≤ T(k) + T(n − k − 1) + d</var> per qualche costante positiva <var>d</var> che rappresenta un limite superiore per il tempo per eseguire <span class="proc">INORDER-TREE-WALK</span>(<var>x</var>), escludendo il tempo impiegato nelle chiamate ricorsive.</p>
+<p>Applichiamo il metodo di sostituzione per provare che <var>T(n) = Θ(n)</var> dimostrando che <var>T(n) ≤ (c + d)n + c</var>. Per <var>n = 0</var>, abbiamo <var>(c + d) · 0 + c = c = T(0)</var>. Per <var>n &gt; 0</var>, abbiamo</p>
+<p class="book-eq">T(n) ≤ T(k) + T(n − k − 1) + d<br>
+= ((c + d)k + c) + ((c + d)(n − k − 1) + c) + d<br>
+= (c + d)n + c − (c + d) + c + d<br>
+= (c + d)n + c</p>
+<p>che completa la dimostrazione.»</p>
+</div>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 La dimostrazione in tre righe (e, alla seconda passata, i passaggi)</p>
+<p><b>Limite inferiore:</b> la procedura visita tutti gli <var>n</var> nodi, quindi <var>T(n) = Ω(n)</var>. <b>Limite superiore:</b> su un sottoalbero vuoto fa solo il test, <var>T(0) = c</var>; su un nodo con <var>k</var> nodi a sinistra e <var>n − k − 1</var> a destra, <var>T(n) ≤ T(k) + T(n − k − 1) + d</var>. Con il <b>metodo di sostituzione</b> (si propone una stima e la si verifica per induzione) si dimostra <var>T(n) ≤ (c + d)n + c</var>, che è <var>O(n)</var>.</p>
+<p>🔹 Il passo induttivo: si usa l'ipotesi due volte, su <var>k</var> e su <var>n − k − 1</var>, che sono tutti e due minori di <var>n</var>. Nella formula del libro è il passaggio dalla prima alla seconda riga: lì è stampato =, ma il passaggio è un ≤. Poi si raccoglie: <var>(c + d)k + (c + d)(n − k − 1) = (c + d)(n − 1) = (c + d)n − (c + d)</var>. Il <var>k</var> è sparito: per questo la dimostrazione vale per qualsiasi forma dell'albero. Restano le costanti: <var>− (c + d) + c + c + d = c</var>. In tutto <var>(c + d)n + c</var>.</p>
+<p>🔹 Perché il <var>+ c</var> finale nella stima? Perché il caso base è <var>T(0) = c</var>, non 0: anche una chiamata su NIL costa qualcosa. Con la sola stima <var>(c + d)n</var> il caso <var>n = 0</var> darebbe <var>T(0) ≤ 0</var>, falso.</p>
+<p>🔹 Da dove viene la stima: le chiamate sui nodi sono <var>n</var> e costano al più <var>d</var> l'una; le chiamate su NIL sono <var>n + 1</var> (lo vedi nell'incalzo qui sotto) e costano <var>c</var> l'una. In tutto <var>dn + c(n + 1) = (c + d)n + c</var>.</p>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "La visita simmetrica stampa il sottoalbero sinistro, poi la radice, poi il destro: per la proprietà del BST le chiavi escono in ordine crescente. Costa <var>Θ(n)</var>: <var>Ω(n)</var> perché visita tutti i nodi; <var>O(n)</var> perché <var>T(0) = c</var>, <var>T(n) ≤ T(k) + T(n − k − 1) + d</var>, e per sostituzione <var>T(n) ≤ (c + d)n + c</var>." Tranello: "costa <var>Θ(n)</var> anche se l'albero è una catena?" Sì: la dimostrazione non usa l'altezza, <var>k</var> è qualsiasi.</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "quante chiamate fa, esattamente?" <var>2n + 1</var>: una per ogni nodo e una per ogni puntatore NIL. I puntatori ai figli sono <var>2n</var>; di questi, <var>n − 1</var> puntano a un nodo vero (ogni nodo tranne la radice è figlio di qualcuno), quindi i NIL sono <var>n + 1</var>. In tutto <var>n + (n + 1) = 2n + 1</var>. Sull'albero della Figura 12.2: <var>n = 11</var>, 23 chiamate. (Calcolato e controllato con uno script, non dal libro.)</p>
+
+
+<h4>⭐ TREE-SEARCH: scendere scartando un sottoalbero alla volta</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Cerco <var>k</var> partendo dalla radice. A ogni nodo <var>x</var>: se <var>k = x.key</var> ho finito; se <var>k &lt; x.key</var> scendo a sinistra, perché a destra ci sono solo chiavi <var>≥ x.key</var>, quindi maggiori di <var>k</var>; altrimenti scendo a destra. Se arrivo a NIL la chiave non c'è. Faccio un passo per livello: al più <var>h + 1</var> nodi, cioè tempo <var>O(h)</var>.</p>
+<p>Esempio svolto, cerco 13 nella Figura 12.2: <var>13 &lt; 15</var>, sinistra; <var>13 &gt; 6</var>, destra; <var>13 &gt; 7</var>, destra; trovato. Il percorso è <var>15 → 6 → 7 → 13</var> (è nella didascalia della figura).</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Pseudocodice <span class="pg">p. 240</span></p>
+<pre class="lett-code">TREE-SEARCH(x, k)
+1  if x == NIL or k == x.key
+2      return x
+3  if k &lt; x.key
+4      return TREE-SEARCH(x.left, k)
+5  else return TREE-SEARCH(x.right, k)</pre>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "Parto dalla radice. A ogni nodo <var>x</var>: se <var>k = x.key</var> ho finito; se <var>k &lt; x.key</var> scendo a sinistra, altrimenti a destra; se arrivo a NIL la chiave non c'è. Restituisce un puntatore al nodo, oppure NIL. I nodi che incontro formano un cammino semplice che scende dalla radice: tempo <var>O(h)</var>, con <var>h</var> l'altezza." Tranello: è <var>O(h)</var>, non <var>O(lg n)</var>.</p>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice: il costo <span class="pg">p. 240</span></p>
+<p>«I nodi incontrati durante la ricorsione formano un cammino semplice verso il basso dalla radice dell'albero, quindi il tempo di esecuzione di <span class="proc">TREE-SEARCH</span> è <var>O(h)</var>, dove <var>h</var> è l'altezza dell'albero.»</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Pseudocodice: la versione iterativa <span class="pg">p. 240</span></p>
+<pre class="lett-code">ITERATIVE-TREE-SEARCH(x, k)
+1  while x ≠ NIL and k ≠ x.key
+2      if k &lt; x.key
+3          x = x.left
+4      else x = x.right
+5  return x</pre>
+</div>
+<div class="lett-try">
+<p><b>🔹 🔮 Prevedi.</b> Sull'albero della Figura 12.2: quali nodi tocca <var>TREE-SEARCH(T.root, 8)</var>? Che cosa restituisce? Con quanti nodi ha confrontato la chiave, rispetto all'altezza?</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<p>🔹 <var>15 → 6 → 7 → 13 → 9</var>: <var>8 &lt; 15</var> sinistra; <var>8 &gt; 6</var> destra; <var>8 &gt; 7</var> destra; <var>8 &lt; 13</var> sinistra; <var>8 &lt; 9</var> sinistra, ma <var>9.left = NIL</var>: restituisce NIL. Ha confrontato 8 con 5 nodi: l'altezza è <var>h = 4</var>, quindi <var>h + 1</var>, il massimo possibile. È il caso peggiore della ricerca senza successo.</p>
+</details>
+</div>
+
+<h4>⭐ TREE-MINIMUM e TREE-MAXIMUM</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Il minimo è il nodo più a sinistra: scendi con <var>left</var> finché puoi. Perché: se <var>x</var> ha un sottoalbero sinistro, lì ci sono chiavi <var>≤ x.key</var> e a destra chiavi <var>≥ x.key</var>, quindi il minimo si può cercare a sinistra; se non ce l'ha, il minimo è <var>x</var> stesso. Il massimo è simmetrico: sempre a destra. Nota bene: il nodo restituito da TREE-MINIMUM <b>non ha figlio sinistro</b> (il ciclo si ferma proprio per questo). Ti servirà nella cancellazione.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Pseudocodice <span class="pg">p. 241</span></p>
+<pre class="lett-code">TREE-MINIMUM(x)
+1  while x.left ≠ NIL
+2      x = x.left
+3  return x
+
+TREE-MAXIMUM(x)
+1  while x.right ≠ NIL
+2      x = x.right
+3  return x</pre>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "Minimo: seguo i puntatori <var>left</var> dalla radice fino a un nodo senza figlio sinistro; massimo: seguo <var>right</var>. Nell'albero della Figura 12.2 sono 2 e 20. Costano <var>O(h)</var>, perché scendo lungo un cammino semplice." Tranello: il minimo non è per forza una foglia (può avere un figlio destro), e non confrontiamo mai le chiavi.</p>
+
+<h4>⭐ TREE-SUCCESSOR: i due casi</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Il successore di <var>x</var> è il nodo che la visita simmetrica stampa subito dopo <var>x</var>. Dove sta? Due casi.</p>
+<p><b>Caso 1: <var>x</var> ha un sottoalbero destro.</b> Dopo <var>x</var> la visita entra nel sottoalbero destro e stampa per primo il suo minimo. Quindi il successore è <var>TREE-MINIMUM(x.right)</var>: un passo a destra, poi tutto a sinistra.</p>
+<p><b>Caso 2: <var>x</var> non ha un sottoalbero destro.</b> Con <var>x</var> la visita ha finito un intero sottoalbero e torna indietro. Finché risalgo "da destra" (sono il figlio destro di mio padre), quel padre è già stato stampato prima di me: non è lui. La prima volta che risalgo "da sinistra", quel padre aspettava che finisse il suo sottoalbero sinistro: tocca a lui. Quindi: salgo finché sono un figlio destro; il primo padre che raggiungo da un figlio sinistro è il successore. Se arrivo oltre la radice (NIL), <var>x</var> era il massimo e il successore non c'è.</p>
+<p>Esempio svolto, il successore di 4 nella Figura 12.2: 4 non ha figlio destro. 4 è figlio destro di 3: salgo. 3 è figlio sinistro di 6: mi fermo, il successore è 6. Controllo sulla visita: …, 3, 4, 6, …</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Pseudocodice <span class="pg">p. 241</span></p>
+<pre class="lett-code">TREE-SUCCESSOR(x)
+1  if x.right ≠ NIL
+2      return TREE-MINIMUM(x.right)
+3  y = x.p
+4  while y ≠ NIL and x == y.right
+5      x = y
+6      y = y.p
+7  return y</pre>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice: definizione e i due casi <span class="pg">pp. 241–242</span></p>
+<p>«Se tutte le chiavi sono distinte, il successore di un nodo <var>x</var> è il nodo con la più piccola chiave che è maggiore di <var>x.key</var>. La struttura di un albero binario di ricerca ci consente di determinare il successore di un nodo senza mai confrontare le chiavi.» <span class="pg">p. 241</span></p>
+<p>«Se il sottoalbero destro del nodo <var>x</var> non è vuoto, allora il successore di <var>x</var> è proprio il nodo più a sinistra nel sottoalbero destro, che viene trovato nella riga 2 chiamando <span class="proc">TREE-MINIMUM</span>(<var>x.right</var>).» <span class="pg">p. 241</span></p>
+<p>«[…] se il sottoalbero destro del nodo <var>x</var> è vuoto e <var>x</var> ha un successore <var>y</var>, allora <var>y</var> è l'antenato più prossimo di <var>x</var> il cui figlio sinistro è anche antenato di <var>x</var>.» <span class="pg">p. 242</span></p>
+</div>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> Sull'albero della Figura 12.2 trova il successore di 15, di 13 e di 20. Per ognuno di' quale caso è e segui lo pseudocodice riga per riga (i valori di <var>x</var> e <var>y</var>).</p>
+<details><summary>Apri dopo averci provato (15 e 13 sono nella didascalia della Figura 12.2; i passi e il 20 sono calcolati e controllati con uno script)</summary>
+<p><b>15</b>, caso 1: <var>15.right = 18 ≠ NIL</var>, quindi <var>TREE-MINIMUM(18)</var>: <var>18 → 17</var>, e 17 non ha figlio sinistro. Successore: 17.</p>
+<p><b>13</b>, caso 2: <var>13.right = NIL</var>. Riga 3: <var>y = 7</var>. 13 è figlio destro di 7: <var>x = 7</var>, <var>y = 6</var>. 7 è figlio destro di 6: <var>x = 6</var>, <var>y = 15</var>. 6 è figlio <i>sinistro</i> di 15: il ciclo si ferma. Successore: 15. Con le parole del libro: 15 è l'antenato più prossimo di 13 il cui figlio sinistro (6) è anche antenato di 13.</p>
+<p><b>20</b>, caso 2: <var>y = 18</var>; 20 è figlio destro: <var>x = 18</var>, <var>y = 15</var>; 18 è figlio destro: <var>x = 15</var>, <var>y = NIL</var>. Il ciclo si ferma perché <var>y = NIL</var>: restituisce NIL. 20 è il massimo.</p>
+</details>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice: Teorema 12.2 <span class="pg">p. 242</span></p>
+<p>«Le operazioni sugli insiemi dinamici <span class="proc">SEARCH</span>, <span class="proc">MINIMUM</span>, <span class="proc">MAXIMUM</span>, <span class="proc">SUCCESSOR</span> e <span class="proc">PREDECESSOR</span> possono essere svolte nel tempo <var>O(h)</var> in un albero binario di ricerca di altezza <var>h</var>.»</p>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "Il successore di <var>x</var> è il nodo che segue <var>x</var> nella visita simmetrica. Due casi. Se <var>x</var> ha il sottoalbero destro, è il minimo di quel sottoalbero. Se non ce l'ha, risalgo finché <var>x</var> è figlio destro di suo padre: il primo antenato che raggiungo arrivando da un figlio sinistro è il successore; se arrivo a NIL, <var>x</var> era il massimo. Costa <var>O(h)</var>: o scendo lungo un cammino semplice, o salgo. E non confronto mai le chiavi: uso solo la forma dell'albero." Il predecessore è simmetrico: se c'è il sottoalbero sinistro è il suo <i>massimo</i>; altrimenti risalgo finché sono figlio <i>sinistro</i>.</p>
+<div class="lett-try">
+<p><b>🔹 🔮 Prevedi.</b> Scrivi TREE-PREDECESSOR scambiando i ruoli di sinistra e destra (Esercizio 12.2-3). Poi trova il predecessore di 9 e di 2 nella Figura 12.2.</p>
+<details><summary>Apri dopo averci provato (scritto da me per simmetria e controllato con uno script, non dal libro)</summary>
+<pre class="lett-code">TREE-PREDECESSOR(x)
+1  if x.left ≠ NIL
+2      return TREE-MAXIMUM(x.left)
+3  y = x.p
+4  while y ≠ NIL and x == y.left
+5      x = y
+6      y = y.p
+7  return y</pre>
+<p>🔹 Predecessore di 9: 9 non ha figlio sinistro; 9 è figlio sinistro di 13: salgo; 13 è figlio destro di 7: mi fermo. È 7. Predecessore di 2: <var>2 → 3 → 6 → 15 → NIL</var>, sempre da figlio sinistro: NIL, perché 2 è il minimo.</p>
+</details>
+</div>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "perché nel caso 2 il successore è proprio quell'antenato?" (Esercizio 12.2-6, chiavi distinte.) Sia <var>y</var> il primo antenato raggiunto da un figlio sinistro. Allora <var>x</var> sta nel sottoalbero sinistro di <var>y</var>, quindi <var>x.key &lt; y.key</var>. Può esserci un nodo <var>w</var> con <var>x.key &lt; w.key &lt; y.key</var>? Dovrebbe stare nel sottoalbero sinistro di <var>y</var>. Infatti nel sottoalbero destro di <var>y</var> le chiavi sono maggiori di <var>y.key</var>. E un nodo fuori dal sottoalbero di <var>y</var> vede <var>x</var> e <var>y</var> dalla stessa parte: è un antenato di <var>y</var>, oppure sta nell'altro sottoalbero di un antenato di <var>y</var>. Quindi è maggiore di tutti e due o minore di tutti e due. Ma nel sottoalbero sinistro di <var>y</var> il massimo è <var>x</var>: da <var>x</var> fino al figlio sinistro di <var>y</var> si risale sempre da destra, quindi <var>x</var> è maggiore di tutti quegli antenati e dei loro sottoalberi sinistri, e sotto <var>x</var> a destra non c'è niente. Dunque nessuna chiave sta in mezzo, e <var>y</var> è il successore. (Ragionamento mio, non dal libro.)</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "stampo le chiavi in ordine con TREE-MINIMUM e poi <var>n − 1</var> chiamate di TREE-SUCCESSOR: quanto costa?" (Esercizio 12.2-7.) <var>Θ(n)</var>, non <var>Θ(n · h)</var>. Le singole chiamate costano fino a <var>O(h)</var>, ma nel complesso ogni arco dell'albero viene percorso al più due volte, una scendendo e una salendo, e gli archi sono <var>n − 1</var>. Perché: si scende lungo un arco solo per entrare in un sottoalbero non ancora stampato, e si risale solo quando quel sottoalbero è finito; poi non ci si torna più. (Ragionamento mio, non dal libro.)</p>
+
+<div class="lett-try">
+<p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>
+<ol>
+<li>Enuncia la proprietà degli alberi binari di ricerca. Qual è l'errore tipico nel dirla?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Per ogni nodo <var>x</var>: se <var>y</var> è un nodo nel sottoalbero sinistro di <var>x</var>, allora <var>y.key ≤ x.key</var>; se <var>y</var> è un nodo nel sottoalbero destro di <var>x</var>, allora <var>y.key ≥ x.key</var>. L'errore tipico: confrontare solo i figli con il padre. La proprietà vale per tutti i nodi del sottoalbero (nell'esempio, un 16 al posto del 13 passa i controlli figlio-padre ma sta nel sottoalbero sinistro di 15).</p>
+</details></li>
+<li>Che cosa fa INORDER-TREE-WALK, in che ordine? Quanto costa e perché (ricorrenza e stima)?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Se <var>x ≠ NIL</var>: visita il sottoalbero sinistro, stampa <var>x.key</var>, visita il sottoalbero destro. Per la proprietà del BST le chiavi escono in ordine crescente.</p>
+<p>Costa <var>Θ(n)</var> (Teorema 12.1). <var>Ω(n)</var>: visita tutti gli <var>n</var> nodi. <var>O(n)</var>: <var>T(0) = c</var>; con <var>k</var> nodi a sinistra e <var>n − k − 1</var> a destra, <var>T(n) ≤ T(k) + T(n − k − 1) + d</var>; per sostituzione <var>T(n) ≤ (c + d)n + c</var>. Vale per qualsiasi forma dell'albero, anche la catena.</p>
+</details></li>
+<li>Scrivi TREE-SUCCESSOR e spiega i due casi. Quanto costa?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">TREE-SUCCESSOR(x)
+1  if x.right ≠ NIL
+2      return TREE-MINIMUM(x.right)
+3  y = x.p
+4  while y ≠ NIL and x == y.right
+5      x = y
+6      y = y.p
+7  return y</pre>
+<p>Caso 1, <var>x</var> ha il sottoalbero destro: il successore è il minimo di quel sottoalbero (un passo a destra, poi tutto a sinistra). Caso 2, non ce l'ha: risalgo finché <var>x</var> è figlio destro di suo padre; il primo antenato raggiunto da un figlio sinistro è il successore. Se arrivo a NIL, <var>x</var> era il massimo. Costo <var>O(h)</var>: seguo un cammino semplice che scende oppure uno che sale. Non si confrontano mai le chiavi.</p>
+</details></li>
+</ol>
+<p class="note">Scrivi tutte e tre le risposte, poi apri i box. Segna quelle sbagliate: tornano nel riscaldamento di domani.</p>
+</div>
+
+<div class="lett-pause">
+<b>⏸ Pausa 10'</b>
+<span>Alzati. Dopo: l'albero cambia. Inserire è facile, cancellare ha un caso delicato.</span>
+<button type="button" class="tmr" data-min="10" data-done="⏰ Pausa finita: 🍅 2">▶ Avvia pausa (10')</button>
+</div>
+
+<!-- ================= 🍅 2 ================= -->
+<h4>🍅 2 · Inserire, cancellare, e quanto è alto l'albero</h4>
+<div class="lett-start"><span>Copre le pp. 243–248 · 50 minuti</span><button type="button" class="tmr" data-min="50" data-done="⏰ Fine 🍅 2: pausa breve, poi chiusura">▶ Avvia 🍅 2 (50')</button></div>
+
+<h4>⭐ TREE-INSERT: una ricerca che finisce su un NIL</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Il nuovo nodo <var>z</var> diventa sempre una <b>foglia</b>. Scendo dalla radice come nella ricerca, confrontando <var>z.key</var> con ogni nodo, finché cado su un NIL: quello è il posto di <var>z</var>. Problema: quando <var>x</var> è NIL non so più chi era suo padre. Per questo un secondo puntatore, <var>y</var>, insegue <var>x</var> restando un passo indietro. Alla fine <var>y</var> è il padre di <var>z</var>, e un ultimo confronto decide se <var>z</var> va a sinistra o a destra di <var>y</var>. Se <var>y</var> è rimasto NIL, l'albero era vuoto e <var>z</var> è la radice.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Pseudocodice <span class="pg">p. 244</span></p>
+<pre class="lett-code">TREE-INSERT(T, z)
+ 1  y = NIL
+ 2  x = T.root
+ 3  while x ≠ NIL
+ 4      y = x
+ 5      if z.key &lt; x.key
+ 6          x = x.left
+ 7      else x = x.right
+ 8  z.p = y
+ 9  if y == NIL
+10      T.root = z        // L'albero T era vuoto
+11  elseif z.key &lt; y.key
+12      y.left = z
+13  else y.right = z</pre>
+<p>«Ci serve un puntatore inseguitore <var>y</var> perché, quando arriviamo a trovare il NIL dove mettere <var>z</var>, la ricerca è andata un passo oltre il nodo che deve essere modificato.» <span class="pg">p. 243</span></p>
+</div>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> (a) L'albero della Figura 12.3 è: radice 12; figli di 12: 5 e 18; figli di 5: 2 e 9; figli di 18: 15 e 19; 15 ha solo il figlio destro 17. Disegnalo e inserisci un nodo <var>z</var> con chiave 13: scrivi <var>x</var> e <var>y</var> a ogni giro del ciclo e di' quale riga attacca <var>z</var>. (b) Parti da un albero vuoto e inserisci nell'ordine 1, 2, 3, 4, 5. Che forma ha l'albero? Quanto è alto?</p>
+<details><summary>Apri dopo averci provato ((a) è la Figura 12.3 del libro, p. 244; i passi e (b) sono calcolati e controllati con uno script)</summary>
+<pre class="lett-code">(a)  inizio:  y = NIL, x = 12
+     giro 1:  y = 12;  13 ≥ 12  →  x = 18
+     giro 2:  y = 18;  13 &lt; 18  →  x = 15
+     giro 3:  y = 15;  13 &lt; 15  →  x = 15.left = NIL   (fine del ciclo)
+     riga 8:  z.p = 15
+     riga 11: 13 &lt; 15  →  riga 12: 15.left = z
+
+            12
+          /    \
+         5      18
+        / \    /  \
+       2   9  15  19
+             /  \
+            13  17</pre>
+<p>(b) Ogni chiave è maggiore di tutte quelle già presenti, quindi scende sempre a destra: l'albero è una catena <var>1 → 2 → 3 → 4 → 5</var> di soli figli destri. Altezza 4, cioè <var>n − 1</var>.</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "TREE-INSERT scende dalla radice come una ricerca, con due puntatori: <var>x</var> avanti e l'inseguitore <var>y</var>, che resta sul padre di <var>x</var>. Quando <var>x</var> diventa NIL, <var>y</var> è il padre del nuovo nodo: imposto <var>z.p = y</var> e attacco <var>z</var> a sinistra o a destra di <var>y</var> secondo la chiave; se <var>y</var> è NIL l'albero era vuoto e <var>z</var> diventa la radice. Il nuovo nodo è sempre una foglia. Costo <var>O(h)</var>." Tranello: una chiave uguale a una già presente va a destra (riga 7: l'<span class="mono">else</span> prende anche il caso =).</p>
+
+<h4>⭐ L'altezza: tutto dipende da lei</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Tutte le operazioni viste (la visita no: quella è sempre <var>Θ(n)</var>) costano <var>O(h)</var>. Ma <var>h</var> non la scegli tu: la decide l'ordine degli inserimenti. Lo hai appena visto: le chiavi inserite in ordine crescente danno una catena, <var>h = n − 1</var>, e il BST lavora come una lista: ricerca <var>Θ(n)</var> nel caso peggiore. Nel caso migliore l'albero è <i>completo</i>, cioè ha tutti i livelli pieni, e <var>h</var> è circa <var>lg n</var>. Meno di così non si può: un albero binario di altezza <var>h</var> ha al più <var>2<sup>h+1</sup> − 1</var> nodi (1 + 2 + 4 + … + <var>2<sup>h</sup></var>), quindi con <var>n</var> nodi serve <var>h ≥ ⌊lg n⌋</var>.</p>
+<p>🔹 Il conto: <var>n ≤ 2<sup>h+1</sup> − 1 &lt; 2<sup>h+1</sup></var>, quindi <var>lg n &lt; h + 1</var>; siccome <var>h</var> è intero, <var>h ≥ ⌊lg n⌋</var>.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice <span class="pg">p. 248</span></p>
+<p>«Per esempio, se gli elementi vengono inseriti in ordine strettamente crescente, l'albero sarà una catena di altezza <var>n − 1</var>. D'altra parte, l'Esercizio B.5-4 dimostra che <var>h ≥ ⌊lg n⌋</var>.»</p>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale:</b> "Le operazioni del BST costano <var>O(h)</var>. L'altezza va da <var>⌊lg n⌋</var> a <var>n − 1</var>: quando è <var>n − 1</var>, per esempio con inserimenti in ordine crescente, l'albero è una catena e le operazioni costano <var>Θ(n)</var> nel caso peggiore. Il BST semplice non garantisce niente sull'altezza; lo fanno le varianti bilanciate, come gli alberi rosso-neri, che sono fuori programma. ★ Se però le <var>n</var> chiavi distinte vengono inserite in ordine casuale, con tutte le <var>n!</var> permutazioni equiprobabili, l'altezza attesa è <var>O(lg n)</var>: è il Teorema 12.4." Tranello: "la ricerca in un BST costa <var>O(lg n)</var>" detta così è <b>falsa</b>: è <var>O(h)</var>, e <var>h</var> può essere <var>n − 1</var>.</p>
+<div class="lett-book">
+<p class="lett-kicker">🔹 📖 Il libro dice: BST costruiti in modo casuale e Teorema 12.4 (★) <span class="pg">p. 248</span></p>
+<p>«Definiamo quindi un <b><i>albero binario di ricerca costruito in modo casuale</i></b> con <var>n</var> chiavi come quello che si ottiene inserendo in ordine casuale le chiavi in un albero inizialmente vuoto, dove ciascuna delle <var>n!</var> permutazioni delle chiavi di input ha la stessa probabilità […].»</p>
+<p>«L'altezza attesa di un albero binario di ricerca costruito in modo casuale con <var>n</var> chiavi distinte è <var>O(lg n)</var>.» (Teorema 12.4)</p>
+</div>
+<p class="lett-oral">🔹 🗣️ <b>L'idea del Teorema 12.4, quanto basta all'orale:</b> "Se le <var>n</var> chiavi distinte arrivano in ordine casuale, con tutte le <var>n!</var> permutazioni equiprobabili, l'altezza attesa è <var>O(lg n)</var>. L'idea è la stessa di quicksort randomizzato: la prima chiave inserita diventa la radice e ha la stessa probabilità <var>1/n</var> di essere la più piccola, la seconda, …, la più grande. Se è la <var>i</var>-esima, a sinistra finiscono <var>i − 1</var> chiavi e a destra <var>n − i</var>, come attorno a un pivot scelto a caso; e i due sottoalberi sono a loro volta costruiti in modo casuale. Divisioni molto sbilanciate a ogni livello sono improbabili, quindi in media l'albero è basso." Il libro lo dimostra studiando l'altezza esponenziale <var>Y<sub>n</sub> = 2<sup>X<sub>n</sub></sup></var>, dove <var>X<sub>n</sub></var> è l'altezza, con la relazione <var>Y<sub>n</sub> = 2 · max(Y<sub>i−1</sub>, Y<sub>n−i</sub>)</var> (p. 248); il resto della dimostrazione è fuori dal 20%. Attenzione a che cosa è casuale: l'ordine degli inserimenti, non la forma dell'albero. E vale per alberi fatti di soli inserimenti: il libro dice che dell'altezza media con inserimenti e cancellazioni insieme si sa poco (p. 248).</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "si può ordinare con un BST?" (Esercizio 12.3-3.) Sì: <var>n</var> inserimenti e poi una visita simmetrica, che costa <var>Θ(n)</var>. Il costo lo decidono gli inserimenti. Caso peggiore, input già ordinato: l'<var>i</var>-esimo inserimento attraversa <var>i − 1</var> nodi, in tutto <var>0 + 1 + … + (n − 1) = n(n − 1)/2</var>, cioè <var>Θ(n²)</var>. Caso migliore, albero che resta bilanciato: ogni inserimento costa <var>O(lg n)</var>, in tutto <var>O(n lg n)</var>. E meno non si può: un inserimento costa quanto la profondità a cui finisce il nodo, e a profondità minore di <var>d</var> ci stanno al più <var>2<sup>d</sup> − 1</var> nodi; quindi più di metà dei nodi finisce a profondità <var>≥ ⌊lg n⌋ − 1</var>, e il totale è <var>Ω(n lg n)</var>. In tutto <var>Θ(n lg n)</var>. (Ragionamento mio, non dal libro.)</p>
+
+<h4>⭐ TRANSPLANT: sostituire un sottoalbero con un altro</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Prima della cancellazione serve un attrezzo. <var>TRANSPLANT(T, u, v)</var> dice al padre di <var>u</var>: "da adesso tuo figlio, al posto di <var>u</var>, è <var>v</var>". Tre possibilità per <var>u</var>: è la radice (allora cambia <var>T.root</var>), è un figlio sinistro, è un figlio destro. Poi, se <var>v</var> non è NIL, gli dice chi è il suo nuovo padre. Tutto qui: sistema il collegamento <i>dall'alto</i>. I figli di <var>v</var> non li tocca, e non tocca nemmeno i puntatori di <var>u</var>.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Pseudocodice <span class="pg">p. 245</span></p>
+<pre class="lett-code">TRANSPLANT(T, u, v)
+1  if u.p == NIL
+2      T.root = v
+3  elseif u == u.p.left
+4      u.p.left = v
+5  else u.p.right = v
+6  if v ≠ NIL
+7      v.p = u.p</pre>
+<p>«Si noti che <span class="proc">TRANSPLANT</span> non aggiorna <var>v.left</var> e <var>v.right</var>; fare ciò, o non farlo, è compito della procedura che chiama <span class="proc">TRANSPLANT</span>.» <span class="pg">p. 245</span></p>
+</div>
+
+<h4>⭐ TREE-DELETE: tre casi a parole, quattro nel codice</h4>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 L'idea</p>
+<p>Devo togliere il nodo <var>z</var> e lasciare un BST.</p>
+<p><b><var>z</var> senza figli:</b> lo stacco, il padre punta a NIL. <b><var>z</var> con un solo figlio:</b> il figlio sale al posto di <var>z</var>. Va bene perché tutto il sottoalbero del figlio stava già dalla parte giusta di ogni antenato.</p>
+<p><b><var>z</var> con due figli:</b> non posso far salire un figlio, perché resterebbe l'altro sottoalbero senza padre. Mi serve un nodo che possa stare al posto di <var>z</var>: maggiore o uguale a tutto il sottoalbero sinistro, minore o uguale a tutto il resto del destro. È il <b>successore</b> <var>y</var> di <var>z</var>, cioè il minimo del sottoalbero destro. E <var>y</var> è facile da staccare: essendo un minimo, non ha figlio sinistro, quindi ha al più un figlio.</p>
+<p>Il codice organizza i casi in quattro (Figura 12.4):</p>
+<pre class="lett-code">(a) z senza figlio sinistro         (b) z con il solo figlio sinistro
+      q            q                      q            q
+      |            |                      |            |
+      z     →      r                      z     →      l
+    /   \                               /   \
+  NIL    r   (r può essere NIL)        l    NIL
+
+(c) due figli, y = z.right          (d) due figli, y più in basso nel sottoalbero destro
+      q            q                      q                q
+      |            |                      |                |
+      z     →      y                      z        →       y
+    /   \        /   \                  /   \            /   \
+   l     y      l     x                l     r          l     r
+       /   \                                / \              / \
+     NIL    x                              y   …            x   …
+                                         /   \
+                                       NIL    x</pre>
+<p>In (a) e (b) basta una TRANSPLANT. In (c) <var>y</var> sale al posto di <var>z</var>, tiene il suo figlio destro <var>x</var> e adotta <var>l</var> a sinistra. In (d) servono due mosse: prima <var>x</var> prende il posto di <var>y</var> e <var>y</var> adotta <var>r</var> come figlio destro; a quel punto si è nel caso (c).</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice: i tre casi <span class="pg">p. 244</span></p>
+<ul>
+<li>«Se <var>z</var> non ha figli, modifichiamo suo padre <var>p[z]</var> per sostituire <var>z</var> con NIL come suo figlio.»</li>
+<li>«Se il nodo <var>z</var> ha un solo figlio, eleviamo questo figlio in modo da occupare la posizione di <var>z</var> nell'albero, modificando il padre di <var>z</var> per sostituire <var>z</var> con il figlio di <var>z</var>.»</li>
+<li>«Se il nodo <var>z</var> ha due figli, troviamo il successore <var>y</var> di <var>z</var> – che deve trovarsi nel sottoalbero destro di <var>z</var> – e facciamo in modo che <var>y</var> assuma la posizione di <var>z</var> nell'albero. […]»</li>
+</ul>
+<p class="note">Nota mia: <var>p[z]</var> è stampato così nel libro; è <var>z.p</var>, il padre di <var>z</var>.</p>
+</div>
+<div class="lett-book">
+<p class="lett-kicker">📖 Pseudocodice <span class="pg">p. 245</span></p>
+<pre class="lett-code">TREE-DELETE(T, z)
+ 1  if z.left == NIL
+ 2      TRANSPLANT(T, z, z.right)
+ 3  elseif z.right == NIL
+ 4      TRANSPLANT(T, z, z.left)
+ 5  else y = TREE-MINIMUM(z.right)
+ 6      if y.p ≠ z
+ 7          TRANSPLANT(T, y, y.right)
+ 8          y.right = z.right
+ 9          y.right.p = y
+10      TRANSPLANT(T, z, y)
+11      y.left = z.left
+12      y.left.p = y</pre>
+<p>«Ogni riga di <span class="proc">TREE-DELETE</span>, incluse le chiamate di <span class="proc">TRANSPLANT</span>, richiede un tempo costante, tranne la chiamata di <span class="proc">TREE-MINIMUM</span> nella riga 5. Quindi, la procedura <span class="proc">TREE-DELETE</span> viene eseguita nel tempo <var>O(h)</var> in un albero di altezza <var>h</var>.» <span class="pg">p. 247</span></p>
+</div>
+<div class="lett-intuit">
+<p class="lett-kicker">💡 Le righe e i casi</p>
+<p>Righe 1–2: caso (a). Prendono anche "<var>z</var> senza figli": allora <var>z.right</var> è NIL e il padre di <var>z</var> riceve NIL. Righe 3–4: caso (b). Riga 5: <var>z</var> ha due figli, <var>y</var> è il suo successore. Riga 6: il test che distingue (c) da (d). Righe 7–9: solo nel caso (d), <var>y</var> viene staccato (al suo posto va il suo figlio destro) e riceve come figlio destro tutto il vecchio sottoalbero destro di <var>z</var>. Righe 10–12: casi (c) e (d), <var>y</var> va al posto di <var>z</var> e adotta il sottoalbero sinistro di <var>z</var>.</p>
+<p>🔹 Le righe 9 e 12 non controllano NIL, mentre TRANSPLANT sì (la sua riga 6, <var>if v ≠ NIL</var>): a quelle righe si arriva solo se <var>z</var> ha due figli, quindi <var>z.right</var> e <var>z.left</var> esistono.</p>
+<p><b>Esempio svolto: cancello 6 dall'albero della Figura 12.2.</b> 6 ha due figli (3 e 7). Riga 5: <var>y = TREE-MINIMUM(7) = 7</var>, perché 7 non ha figlio sinistro. Riga 6: <var>y.p = z</var>, è il caso (c), le righe 7–9 si saltano. Riga 10, <var>TRANSPLANT(T, 6, 7)</var>: 6 è figlio sinistro di 15, quindi <var>15.left = 7</var> e <var>7.p = 15</var>. Righe 11–12: <var>7.left = 3</var> e <var>3.p = 7</var>. Il figlio destro di 7, il 13, non si tocca.</p>
+<pre class="lett-code">Dopo:       15
+          /    \
+         7      18
+        / \    /  \
+       3  13  17  20
+      / \  /
+     2  4 9</pre>
+</div>
+<div class="lett-try">
+<p><b>🔮 Prevedi.</b> Riparti ogni volta dall'albero originale della Figura 12.2 e cancella: (1) il nodo 13; (2) il nodo 15, la radice. Per ognuno di' quale caso è, quali righe si eseguono, quali puntatori cambiano, e disegna l'albero dopo.</p>
+<details><summary>Apri dopo averci provato (calcolato e controllato con uno script, non dal libro)</summary>
+<p><b>(1) 13</b>: ha il figlio sinistro 9 e nessun figlio destro: caso (b), righe 3–4. <var>TRANSPLANT(T, 13, 9)</var>: 13 è figlio destro di 7, quindi <var>7.right = 9</var> e <var>9.p = 7</var>.</p>
+<p><b>(2) 15</b>: due figli. Riga 5: <var>y = TREE-MINIMUM(18) = 17</var>. Riga 6: <var>y.p = 18 ≠ z</var>: caso (d). Riga 7, <var>TRANSPLANT(T, 17, NIL)</var>, perché <var>17.right = NIL</var>: 17 è figlio sinistro di 18, quindi <var>18.left = NIL</var>. Righe 8–9: <var>17.right = 18</var> e <var>18.p = 17</var>. Riga 10, <var>TRANSPLANT(T, 15, 17)</var>: 15 è la radice, quindi <var>T.root = 17</var> e <var>17.p = NIL</var>. Righe 11–12: <var>17.left = 6</var> e <var>6.p = 17</var>.</p>
+<pre class="lett-code">(1) senza 13             (2) senza 15
+        15                       17
+      /    \                   /    \
+     6      18                6      18
+    / \    /  \              / \       \
+   3   7  17  20            3   7      20
+  / \   \                  / \   \
+ 2   4   9                2   4   13
+                                 /
+                                9</pre>
+<p>🔹 Per esercizio, il caso (a): cancella 7 dall'albero originale. 7 non ha figlio sinistro: righe 1–2, <var>TRANSPLANT(T, 7, 13)</var>; 7 è figlio destro di 6, quindi <var>6.right = 13</var> e <var>13.p = 6</var>. Il 9 resta figlio sinistro di 13.</p>
+<p>Controllo: la visita simmetrica di ognuno dà le chiavi di prima, in ordine, meno quella cancellata.</p>
+</details>
+</div>
+<p class="lett-oral">🗣️ <b>All'orale, perché proprio il successore:</b> "Con due figli devo mettere al posto di <var>z</var> un nodo che rispetti la proprietà con tutti e due i sottoalberi. Il successore <var>y</var> è il minimo del sottoalbero destro di <var>z</var>. Sta a destra di <var>z</var>, quindi <var>y.key ≥ z.key</var>, e <var>z.key</var> è maggiore o uguale a tutto il sottoalbero sinistro: <var>y</var> può fare da padre a <var>l</var>. È il minimo del sottoalbero destro: tutto ciò che resta lì è <var>≥ y.key</var>, e <var>y</var> può fare da padre al resto. Rispetto agli antenati di <var>z</var> non cambia nulla: <var>y</var> stava già nel sottoalbero di <var>z</var>. Secondo motivo: <var>y</var> non ha figlio sinistro, perché TREE-MINIMUM si ferma solo su un nodo con <var>left = NIL</var>; quindi staccarlo è il caso facile, basta far salire il suo figlio destro."</p>
+<div class="lett-book">
+<p class="lett-kicker">📖 Il libro dice: Teorema 12.3 <span class="pg">p. 247</span></p>
+<p>«Le operazioni sugli insiemi dinamici <span class="proc">INSERT</span> e <span class="proc">DELETE</span> possono essere svolte nel tempo <var>O(h)</var> in un albero binario di ricerca di altezza <var>h</var>.»</p>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Affermazione</th><th>Vera?</th><th>Perché</th></tr></thead>
+<tbody>
+<tr><td>Nel caso con due figli il successore <var>y</var> può avere due figli</td><td>❌</td><td><var>y</var> è un minimo: non ha figlio sinistro. Ha al più il figlio destro</td></tr>
+<tr><td>Il successore di <var>z</var> sta sempre nel sottoalbero destro di <var>z</var></td><td>❌ in generale</td><td>Solo se <var>z</var> ha un figlio destro (caso 1 di TREE-SUCCESSOR). In TREE-DELETE si arriva alla riga 5 solo con due figli, quindi lì è vero</td></tr>
+<tr><td>TREE-DELETE costa <var>O(1)</var> perché TRANSPLANT è <var>O(1)</var></td><td>❌</td><td>La riga 5 chiama TREE-MINIMUM, che costa <var>O(h)</var>. Solo quando <var>z</var> non ha due figli (righe 1–4) il lavoro è <var>O(1)</var></td></tr>
+<tr><td>TREE-DELETE cerca la chiave da cancellare</td><td>❌</td><td>Riceve il puntatore al nodo <var>z</var>. Se parti dalla chiave, prima serve TREE-SEARCH: altri <var>O(h)</var></td></tr>
+</tbody></table></div>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "e se usassi il predecessore?" (Esercizio 12.3-6.) Funziona allo stesso modo, a specchio: il predecessore di un nodo con due figli è il massimo del sottoalbero sinistro, non ha figlio destro, e può stare al posto di <var>z</var> per lo stesso ragionamento. Nel codice si scambiano <var>left</var> e <var>right</var> e TREE-MINIMUM diventa TREE-MAXIMUM. (Ragionamento mio, non dal libro.)</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "perché nel caso (d) non basta una TRANSPLANT?" Se facessi subito <var>TRANSPLANT(T, z, y)</var>, <var>y</var> salirebbe portandosi dietro solo il suo figlio destro <var>x</var>, e il resto del sottoalbero destro di <var>z</var> (da <var>r</var> in giù) resterebbe staccato. Per questo prima si mette <var>x</var> al posto di <var>y</var>, poi <var>y</var> adotta <var>r</var> (righe 7–9): ora <var>y</var> è la radice di tutto il vecchio sottoalbero destro, e può salire. (Ragionamento mio, non dal libro.)</p>
+
+<h4>⭐ Le due domande trasversali</h4>
+<p class="lett-oral">🗣️ <b>Domanda trasversale, la riga del BST:</b> "che strutture conosci per un dizionario?" BST: SEARCH, INSERT e DELETE in <var>O(h)</var>, con <var>h</var> l'altezza. Quindi <var>Θ(n)</var> nel caso peggiore se l'albero è una catena; <var>Θ(lg n)</var> se è completo, perché anche lì l'operazione più sfortunata scende per tutta l'altezza. In più, rispetto alla tavola hash, tiene le chiavi in ordine: minimo, massimo, successore e predecessore in <var>O(h)</var>, e la stampa ordinata in <var>Θ(n)</var>. La tavola hash vince sulla ricerca in media (<var>Θ(1 + α)</var>), ma non sa niente dell'ordine. Le altre righe sono nel blocco 5 (lista, array ordinato) e nel blocco <span class="mono">6a</span> (tavola hash).</p>
+<p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "un BST può fare da coda di priorità?" Sì, lo dice il libro a p. 237. MAXIMUM in <var>O(h)</var>; EXTRACT-MAX è MAXIMUM seguito da DELETE, <var>O(h)</var>; INSERT in <var>O(h)</var>. Ma l'heap del blocco 2 garantisce <var>O(lg n)</var>, il BST semplice no, perché <var>h</var> può arrivare a <var>n − 1</var>. (Ragionamento mio, tranne il rimando a p. 237.)</p>
+<p class="lett-oral">🗣️ <b>Domanda trasversale, l'analisi probabilistica:</b> "dove compare nel programma?" Tre posti: quicksort randomizzato (tempo atteso <var>O(n lg n)</var>, blocco 3), hashing (Teoremi 11.1 e 11.2 con il concatenamento, 11.6 e 11.8 con l'indirizzamento aperto, blocchi <span class="mono">6a</span> e <span class="mono">6b</span>), BST costruiti in modo casuale (altezza attesa <var>O(lg n)</var>, Teorema 12.4).</p>
+<p class="lett-oral">🔹 🗣️ <b>Differenza da saper dire:</b> in quicksort randomizzato la casualità la mette l'algoritmo, con RANDOM; nel BST costruito in modo casuale e nell'hashing uniforme la casualità sta in un'ipotesi (permutazioni di input equiprobabili, hashing uniforme). Eccezione: l'hashing universale ★ del blocco <span class="mono">6a</span>, dove la funzione hash è scelta a caso dall'algoritmo.</p>
+
+<div class="lett-pause">
+<b>⏸ Pausa 5'</b>
+<span>Breve. Poi l'ultimo pezzo: tirare fuori tutto senza guardare.</span>
+<button type="button" class="tmr" data-min="5" data-done="⏰ Pausa finita: chiusura 🍓">▶ Avvia pausa (5')</button>
+</div>
+
+<!-- ================= 🍓 ================= -->
+<h4>🍓 Chiusura · Adesso chiudi tutto</h4>
+<div class="lett-start"><span>25 minuti, risposte chiuse</span><button type="button" class="tmr" data-min="25" data-done="⏰ Fine sessione: apri le risposte e confronta">▶ Avvia 🍓 (25')</button></div>
+<p>Su un foglio (o in <span class="mono">schede/bst.md</span>) scrivi, <b>senza guardare</b> e senza aprire le risposte:</p>
+<div class="lett-try">
+<ol>
+<li>La proprietà del BST. INORDER-TREE-WALK e il Teorema 12.1 con la ricorrenza e la stima.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p><b>Proprietà.</b> «Sia <var>x</var> un nodo in un albero binario di ricerca. Se <var>y</var> è un nodo nel sottoalbero sinistro di <var>x</var>, allora <var>y.key ≤ x.key</var>. Se <var>y</var> è un nodo nel sottoalbero destro di <var>x</var>, allora <var>y.key ≥ x.key</var>.» <span class="pg">p. 237</span> Vale per tutti i nodi dei sottoalberi, non solo per i figli; le chiavi uguali sono ammesse.</p>
+<pre class="lett-code">INORDER-TREE-WALK(x)
+1  if x ≠ NIL
+2      INORDER-TREE-WALK(x.left)
+3      stampa x.key
+4      INORDER-TREE-WALK(x.right)</pre>
+<p>Stampa il sottoalbero sinistro, poi la radice, poi il destro: per la proprietà le chiavi escono in ordine crescente.</p>
+<p><b>Teorema 12.1.</b> Se <var>x</var> è la radice di un sottoalbero di <var>n</var> nodi, la chiamata costa <var>Θ(n)</var>. <var>T(n) = Ω(n)</var> perché visita tutti gli <var>n</var> nodi. Per <var>O(n)</var>: <var>T(0) = c</var> (il test <var>x ≠ NIL</var>); per <var>n &gt; 0</var>, con <var>k</var> nodi a sinistra e <var>n − k − 1</var> a destra, <var>T(n) ≤ T(k) + T(n − k − 1) + d</var>. Per sostituzione si dimostra <var>T(n) ≤ (c + d)n + c</var>. Vale per qualsiasi forma dell'albero, anche la catena.</p>
+<p>🔹 Base: <var>(c + d) · 0 + c = c = T(0)</var>. Passo: <var>T(n) ≤ ((c + d)k + c) + ((c + d)(n − k − 1) + c) + d = (c + d)n − (c + d) + 2c + d = (c + d)n + c</var>. Il <var>k</var> sparisce.</p>
+</details></li>
+<li>SEARCH, MINIMUM, MAXIMUM: come funzionano e perché costano <var>O(h)</var>.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">TREE-SEARCH(x, k)
+1  if x == NIL or k == x.key
+2      return x
+3  if k &lt; x.key
+4      return TREE-SEARCH(x.left, k)
+5  else return TREE-SEARCH(x.right, k)
+
+TREE-MINIMUM(x)
+1  while x.left ≠ NIL
+2      x = x.left
+3  return x</pre>
+<p>SEARCH: a ogni nodo, se <var>k &lt; x.key</var> scendo a sinistra, perché a destra ci sono solo chiavi <var>≥ x.key</var>; altrimenti a destra. Restituisce il nodo, o NIL se la chiave non c'è. MINIMUM: seguo <var>left</var> finché c'è; il nodo restituito non ha figlio sinistro. MAXIMUM è simmetrico, con <var>right</var>. Tutte <var>O(h)</var>: i nodi incontrati formano un cammino semplice che scende dalla radice, al più <var>h + 1</var> nodi.</p>
+</details></li>
+<li>TREE-SUCCESSOR: pseudocodice, i due casi, il costo. E il predecessore?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">TREE-SUCCESSOR(x)
+1  if x.right ≠ NIL
+2      return TREE-MINIMUM(x.right)
+3  y = x.p
+4  while y ≠ NIL and x == y.right
+5      x = y
+6      y = y.p
+7  return y</pre>
+<p>Il successore è il nodo che segue <var>x</var> nella visita simmetrica; con chiavi distinte, il nodo con la più piccola chiave maggiore di <var>x.key</var>. Caso 1, sottoalbero destro non vuoto: è il minimo del sottoalbero destro (nella Figura 12.2 il successore di 15 è 17). Caso 2, sottoalbero destro vuoto: è l'antenato più prossimo di <var>x</var> il cui figlio sinistro è anche antenato di <var>x</var>; si trova risalendo finché <var>x</var> è figlio destro (il successore di 13 è 15). Se si arriva a NIL, <var>x</var> è il massimo. Costo <var>O(h)</var>: un cammino semplice che scende o uno che sale. Non si confrontano le chiavi. Il predecessore è simmetrico: massimo del sottoalbero sinistro, oppure si risale finché si è figlio sinistro. Teorema 12.2: SEARCH, MINIMUM, MAXIMUM, SUCCESSOR e PREDECESSOR in <var>O(h)</var>.</p>
+</details></li>
+<li>TREE-INSERT: pseudocodice, a che cosa serve <var>y</var>, il costo. Poi inserisci 1, 2, 3, 4, 5 in un albero vuoto: che forma viene?
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">TREE-INSERT(T, z)
+ 1  y = NIL
+ 2  x = T.root
+ 3  while x ≠ NIL
+ 4      y = x
+ 5      if z.key &lt; x.key
+ 6          x = x.left
+ 7      else x = x.right
+ 8  z.p = y
+ 9  if y == NIL
+10      T.root = z        // L'albero T era vuoto
+11  elseif z.key &lt; y.key
+12      y.left = z
+13  else y.right = z</pre>
+<p>Si scende dalla radice come in una ricerca finché <var>x</var> diventa NIL: lì va <var>z</var>, che diventa una foglia. <var>y</var> è il puntatore inseguitore: resta sul padre di <var>x</var>, perché quando <var>x</var> è NIL la ricerca è andata un passo oltre il nodo da modificare. Alla fine <var>z.p = y</var> e <var>z</var> si attacca a sinistra o a destra di <var>y</var>; se <var>y</var> è NIL l'albero era vuoto. Costo <var>O(h)</var>. Con 1, 2, 3, 4, 5 ogni chiave scende sempre a destra: viene una catena di soli figli destri, di altezza <var>4 = n − 1</var>.</p>
+</details></li>
+<li>TRANSPLANT e TREE-DELETE: i tre casi a parole, i quattro del codice, perché il successore, il costo.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<pre class="lett-code">TRANSPLANT(T, u, v)
+1  if u.p == NIL
+2      T.root = v
+3  elseif u == u.p.left
+4      u.p.left = v
+5  else u.p.right = v
+6  if v ≠ NIL
+7      v.p = u.p
+
+TREE-DELETE(T, z)
+ 1  if z.left == NIL
+ 2      TRANSPLANT(T, z, z.right)
+ 3  elseif z.right == NIL
+ 4      TRANSPLANT(T, z, z.left)
+ 5  else y = TREE-MINIMUM(z.right)
+ 6      if y.p ≠ z
+ 7          TRANSPLANT(T, y, y.right)
+ 8          y.right = z.right
+ 9          y.right.p = y
+10      TRANSPLANT(T, z, y)
+11      y.left = z.left
+12      y.left.p = y</pre>
+<p>TRANSPLANT mette <var>v</var> al posto di <var>u</var> come figlio del padre di <var>u</var> (o come radice) e, se <var>v ≠ NIL</var>, aggiorna <var>v.p</var>. Non tocca <var>v.left</var> e <var>v.right</var>.</p>
+<p>Tre casi a parole: <var>z</var> senza figli (il padre riceve NIL); un solo figlio (il figlio sale al posto di <var>z</var>); due figli (il successore <var>y</var> prende il posto di <var>z</var>). Quattro nel codice: (a) niente figlio sinistro, <var>z</var> è sostituito dal figlio destro, che può essere NIL (righe 1–2); (b) solo il figlio sinistro (righe 3–4); (c) due figli e <var>y</var> è il figlio destro di <var>z</var>: <var>y</var> sale e adotta il sottoalbero sinistro di <var>z</var> (righe 10–12); (d) due figli e <var>y</var> è più in basso: prima il figlio destro di <var>y</var> prende il posto di <var>y</var> e <var>y</var> adotta il figlio destro di <var>z</var> (righe 7–9), poi come in (c).</p>
+<p>Perché il successore: è il minimo del sottoalbero destro di <var>z</var>, quindi è <var>≥</var> di tutto il sottoalbero sinistro e <var>≤</var> di tutto il resto del destro, e può stare al posto di <var>z</var>. E non ha figlio sinistro (TREE-MINIMUM si ferma su un nodo con <var>left = NIL</var>), quindi staccarlo è facile. Costo <var>O(h)</var>: tutto è costante tranne TREE-MINIMUM alla riga 5 (Teorema 12.3: INSERT e DELETE in <var>O(h)</var>).</p>
+</details></li>
+<li>L'altezza: caso peggiore e caso migliore. Il Teorema 12.4 (solo enunciato). La riga del BST nella domanda sul dizionario e i tre posti dell'analisi probabilistica.
+<details><summary>Risposta (apri dopo aver scritto)</summary>
+<p>Le operazioni (tranne la visita) costano <var>O(h)</var>. Caso peggiore: l'albero è una catena, per esempio con le chiavi inserite in ordine strettamente crescente; <var>h = n − 1</var> e le operazioni costano <var>Θ(n)</var> nel caso peggiore. All'altro estremo <var>h ≥ ⌊lg n⌋</var>: in un albero binario completo le operazioni costano <var>Θ(lg n)</var> nel caso peggiore. Dire "la ricerca in un BST è <var>O(lg n)</var>" è sbagliato: è <var>O(h)</var>.</p>
+<p>★ Teorema 12.4: l'altezza attesa di un BST costruito in modo casuale con <var>n</var> chiavi distinte (inserite in ordine casuale, tutte le <var>n!</var> permutazioni equiprobabili) è <var>O(lg n)</var>.</p>
+<p>🔹 Idea: la radice è come il pivot di quicksort randomizzato, ha probabilità <var>1/n</var> di essere la <var>i</var>-esima chiave.</p>
+<p>Dizionario con un BST: SEARCH, INSERT, DELETE in <var>O(h)</var>; in più minimo, massimo, successore e predecessore in <var>O(h)</var> e stampa ordinata in <var>Θ(n)</var>, cose che la tavola hash non dà. Analisi probabilistica nel programma: quicksort randomizzato, hashing, BST casuali.</p>
+</details></li>
+</ol>
+</div>
+<p>Poi apri le risposte una alla volta e confronta: ogni cosa che manca o è sbagliata la segni in rosso. Mandami il foglio (anche una foto) in un unico messaggio: quello che non ricordi va nell'error log e torna nel riscaldamento di domani.</p>
+</div>
+</details>
 <!--LETTURE:END-->
     </section>
 

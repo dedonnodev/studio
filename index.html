@@ -3364,6 +3364,16 @@ T[8]  17</pre>
 <p class="lett-oral">🗣️ <b>All'orale (dimostrazione in tre mosse):</b> "Uno: per l'hashing uniforme semplice la chiave <var>k</var>, che non è nella tavola, finisce in ciascuna delle <var>m</var> celle con la stessa probabilità. Due: una ricerca senza successo scorre tutta la lista <var>T[h(k)]</var>, che ha lunghezza attesa <var>α</var>. Tre: aggiungo il tempo per calcolare <var>h(k)</var> e accedere alla cella, che suppongo <var>O(1)</var>. Totale <var>Θ(1 + α)</var>." Dove usi l'ipotesi? Nella mossa uno, e per dire che la lunghezza attesa di ogni lista è <var>α</var>.</p>
 <p class="lett-oral">🗣️ <b>Tranello:</b> "perché <var>Θ(1 + α)</var> e non <var>Θ(α)</var>?" Perché <var>α</var> può essere minore di 1, anche vicino a 0 (tavola quasi vuota), ma il tempo non scende sotto una costante: <var>h(k)</var> va calcolata e la cella va guardata comunque. Nel 🔮 la ricerca di 13 esaminava 0 elementi, ma non costava zero.</p>
 <p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "e quanto costa calcolare <var>h(k)</var>?" È un'ipotesi dell'analisi: il libro suppone che basti un tempo <var>O(1)</var> (p. 214). Senza questa ipotesi l'1 di <var>Θ(1 + α)</var> non sarebbe una costante.</p>
+<div class="lett-intuit">
+<p class="lett-kicker">🔹 💡 Chiarimenti (6/12): il 🍅 1 in un'altra immagine</p>
+<p><b>Il guardaroba.</b> Indirizzamento diretto: un gancio per ogni tessera possibile, e la tessera <var>k</var> va al gancio <var>k</var>. È veloce, ma tieni migliaia di ganci vuoti. Tavola hash: solo <var>m</var> ganci, e una regola <var>h</var> che dalla tessera ricava il gancio <var>h(k)</var>. Due tessere sullo stesso gancio fanno una collisione. Concatenamento: su ogni gancio è appesa una fila di cappotti, e la ricerca costa quanto è lunga la fila. <var>α = n/m</var> è il numero medio di cappotti per gancio.</p>
+<p><b>Tre errori da non fare.</b></p>
+<ul>
+<li>Il gancio è <var>h(k)</var>, non <var>k</var>. L'1 di <var>Θ(1 + α)</var> è il costo di <b>calcolare</b> <var>h(k)</var> e raggiungere la cella.</li>
+<li>L'ipotesi di hashing uniforme semplice non serve per l'1, che è costante con qualunque <var>h</var>. Serve per l'<var>α</var>: dice che la lista <var>T[h(k)]</var> è lunga <b>in media</b> <var>n/m</var>. Senza l'ipotesi, nel caso peggiore quella lista è lunga <var>n</var> e la ricerca costa <var>Θ(n)</var>.</li>
+<li>Da <var>n = O(m)</var> non segue <var>α = 1</var>. Segue che <var>α = n/m</var> è <var>O(1)</var>, cioè limitato da una costante (anche <var>α = 3</var> va bene). Quindi la ricerca costa <var>O(1)</var> in media.</li>
+</ul>
+</div>
 
 <div class="lett-try">
 <p><b>✍️ Senza guardare</b> (5 minuti, su un foglio, senza scorrere in su).</p>

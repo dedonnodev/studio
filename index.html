@@ -3124,6 +3124,18 @@ R
 <p class="lett-oral">🗣️ <b>All'orale:</b> "Albero binario: ogni nodo ha <var>p</var>, <var>left</var>, <var>right</var>, e <var>T.root</var> punta alla radice. Con un numero di figli illimitato uso la rappresentazione figlio sinistro, fratello destro: ogni nodo ha <var>p</var>, il figlio più a sinistra e il fratello immediatamente a destra. Spazio <var>O(n)</var> per qualsiasi albero di <var>n</var> nodi."</p>
 <p class="lett-oral">🔹 Collegamento: l'heap del blocco 2 è un altro modo di rappresentare un albero, con un array e senza puntatori (p. 205).</p>
 <p class="lett-oral">🔹 🗣️ <b>Incalzo:</b> "che cosa costa questa rappresentazione?" Raggiungere il padre resta <var>O(1)</var> grazie a <var>p</var>. Raggiungere l'<var>i</var>-esimo figlio costa <var>i</var> passi, perché scorri i fratelli: con un array di figli sarebbe <var>O(1)</var>. In cambio lo spazio è <var>O(n)</var> per qualsiasi albero. (Ragionamento mio; che il padre si raggiunga in tempo costante e i figli in tempo lineare nel numero dei figli lo dice anche l'Esercizio 10.4-6, p. 205.)</p>
+<div class="lett-intuit">
+<p class="lett-kicker">🔹 💡 Chiarimenti (4/12): il 🍅 2 passo per passo</p>
+<p><b>Nel 🍅 2 non ci sono liste nuove.</b> È la stessa lista doppia del 🍅 1, scritta senza puntatori veri. In più c'è una seconda lista, la free list, che tiene le righe vuote.</p>
+<p><b>Che cosa vuol dire <var>L = 7</var>.</b> <var>L</var> è il "puntatore" alla testa: il primo elemento sta nella riga 7. Le righe non sono in ordine. L'ordine lo decide <var>next</var>, non la posizione nella tabella: 7 → 5 → 2 → 3 dà le chiavi 9, 16, 4, 1.</p>
+<p><b>Un solo array = la tabella "srotolata".</b> Le tre celle di ogni oggetto stanno una dopo l'altra: <var>key</var>, poi <var>next</var>, poi <var>prev</var>. Esempio mio, non la Figura 10.6:</p>
+<pre class="lett-code">cella  1   2   3   4   5   6   7   8   9
+A      16  4   7   4   /   1   9   1   /
+L = 7:  oggetto 7 = celle 7, 8, 9  → key 9,  next 1, prev /
+        oggetto 1 = celle 1, 2, 3  → key 16, next 4, prev 7
+        oggetto 4 = celle 4, 5, 6  → key 4,  next /, prev 1</pre>
+<p><b>Alberi: si conta dal nodo che hai in mano.</b> Il terzo figlio di <var>B</var> si raggiunge con <var>B.left-child</var>, poi due <var>right-sibling</var>: 3 passi, non si riparte dalla radice. Con un array <var>figli[1..k]</var> basterebbe <var>figli[3]</var>, cioè <var>O(1)</var>, ma non sai quanto farlo grande.</p>
+</div>
 
 <div class="lett-pause">
 <b>⏸ Pausa 5'</b>

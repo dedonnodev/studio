@@ -3527,6 +3527,24 @@ T[8]  17</pre>
 </div>
 <p class="lett-oral">🔹 🗣️ <b>All'orale (★):</b> "Una collezione finita <var>ℋ</var> di funzioni hash da <var>U</var> a <var>{0, …, m − 1}</var> è universale se, per ogni coppia di chiavi distinte, le funzioni che le fanno collidere sono al più <var>|ℋ|/m</var>: scegliendo <var>h</var> a caso in <var>ℋ</var>, la probabilità di collisione è al più <var>1/m</var>. Serve contro l'input scelto da un avversario: la casualità non è più un'ipotesi sulle chiavi, ma sta nella scelta di <var>h</var>, come in quicksort randomizzato. Con il concatenamento la lista in cui cade la chiave cercata ha lunghezza attesa al più <var>α</var> se la chiave non è nella tavola, al più <var>1 + α</var> se c'è (Teorema 11.3)."</p>
 
+<h4>🔹 Trappole emerse in sessione (09/12)</h4>
+<p class="note">🔹 Gli errori fatti studiando questo blocco, con la correzione. Rileggili prima del riscaldamento e prima della simulazione.</p>
+<div class="scroll"><table>
+<thead><tr><th>Ho detto</th><th>Corretto</th><th>Perché</th></tr></thead>
+<tbody>
+<tr><td>Caso peggiore di SEARCH con concatenamento: <var>Θ(1 + α)</var></td><td><var>Θ(n)</var>, più il calcolo di <var>h</var></td><td><var>Θ(1 + α)</var> è il caso <i>medio</i>. Il peggiore è quando tutte le chiavi finiscono nella stessa lista</td></tr>
+<tr><td>Il Teorema 11.1 vale per la ricerca con e senza successo</td><td>11.1: solo <i>senza</i> successo. 11.2: <i>con</i> successo</td><td>Il risultato è lo stesso, <var>Θ(1 + α)</var>, ma il ragionamento cambia: senza successo scorri tutta la lista, con successo ti fermi a <var>k</var></td></tr>
+<tr><td>Hashing uniforme semplice = celle indipendenti</td><td><b>Stessa probabilità</b> per ogni cella <b>e</b> indipendenza dagli altri elementi</td><td>Un dado truccato ha lanci indipendenti ma non è uniforme</td></tr>
+<tr><td><var>α</var> &gt; 1 se l'hashing non è uniforme</td><td><var>α</var> &gt; 1 quando <var>n</var> &gt; <var>m</var>, con qualsiasi <var>h</var></td><td><var>α = n/m</var> non dipende da <var>h</var>, e una lista non ha limite di capienza</td></tr>
+<tr><td>Media delle lunghezze: <var>n</var> diviso le celle non vuote</td><td><var>n</var> diviso <b>tutte</b> le <var>m</var> celle</td><td>La somma delle lunghezze è <var>n</var>, e la media si fa su tutte le liste, anche quelle vuote</td></tr>
+<tr><td>Un elemento finisce nella cella di <var>k</var> con probabilità <var>n/m</var></td><td><var>1/m</var></td><td><var>n/m</var> è un <i>numero</i> di elementi (<var>α</var>), non una probabilità. Le celle sono <var>m</var>, tutte equiprobabili</td></tr>
+<tr><td>Davanti a <var>k</var> ci sono gli elementi inseriti prima di lui</td><td>Quelli inseriti <b>dopo</b></td><td>Si inserisce in testa. Per l'<var>i</var>-esimo inserito gli elementi esaminati in media sono <var>1 + (n − i)/m</var>; mediando su <var>i</var> si arriva a circa <var>1 + α/2</var> (calcolato, non dal libro)</td></tr>
+<tr><td>pt in base 128 = <var>112 · 128 + 116 · 128</var></td><td><var>112 · 128 + 116</var> = 14452</td><td>Notazione posizionale: l'ultima cifra si moltiplica per <var>128⁰ = 1</var>. In pts la p vale <var>112 · 128²</var></td></tr>
+<tr><td>Nella divisione <var>m</var> deve stare lontano da un multiplo di 2</td><td><var>m</var> <b>primo</b>, non troppo vicino a una <b>potenza</b> di 2</td><td>Con <var>m = 2ᵖ</var>, <var>h(k)</var> sono solo gli ultimi <var>p</var> bit di <var>k</var>. Il 6 è un multiplo di 2 ma non una potenza</td></tr>
+<tr><td>"Se costa <var>O(1)</var>, allora <var>n</var> e <var>m</var> sono proporzionali"</td><td>Ipotesi <var>n = O(m)</var> ⇒ <var>α = O(1)</var> ⇒ ricerca <var>O(1)</var> in media</td><td>All'orale si parte dall'ipotesi, non dalla conclusione</td></tr>
+<tr><td><var>h : U → T[0..m − 1]</var></td><td><var>h : U → {0, 1, …, m − 1}</var></td><td><var>h</var> restituisce un indice. L'elemento sta in <var>T[h(k)]</var></td></tr>
+</tbody></table></div>
+
 <div class="lett-pause">
 <b>⏸ Pausa 5'</b>
 <span>Breve. Poi l'ultimo pezzo: tirare fuori tutto senza guardare.</span>
